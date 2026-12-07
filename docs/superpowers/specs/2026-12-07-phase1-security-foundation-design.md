@@ -52,7 +52,9 @@ Phase 1 membangun fondasi keamanan yang menjadi alas seluruh fase berikutnya: sk
 - Helper DEK (disiapkan Phase 2, diuji sekarang): `AES-256-GCM(VMK, DEK, nonce acak, AAD = objectId ‖ purpose)`.
 
 **Layout `vault.header` v1 (little-endian):**
-`magic "NISKVLT1"`(8) ‖ `headerVersion u32=1` ‖ `vaultId`(16) ‖ `kdfId u32=1` ‖ `kdfMemKiB u32` ‖ `kdfIterations u32` ‖ `kdfParallelism u32` ‖ `passwordSalt`(32) ‖ `recoverySalt`(32) ‖ `wrappedVmkPassword`(nonce12 ‖ len u32 ‖ ct32 ‖ tag16) ‖ `wrappedVmkRecovery`(sama) ‖ `headerSha256`(32) dari semua byte sebelumnya.
+`magic "NISKVLT1"`(8) ‖ `headerVersion u32=1` ‖ `vaultId`(16) ‖ `kdfId u32=1` ‖ `kdfMemKiB u32` ‖ `kdfIterations u32` ‖ `kdfParallelism u32` ‖ `passwordSalt`(32) ‖ `recoverySalt`(32) ‖ `wrappedVmkPassword`(nonce12 ‖ ct32 ‖ tag16 = 60) ‖ `wrappedVmkRecovery`(60, sama) ‖ `headerSha256`(32) dari 228 byte sebelumnya = **260 byte**.
+
+**Tanpa field panjang di slot wrap (keputusan saya saat P3):** semula layout menulis `len u32`, tetapi itu membuat slot 64 B dan header 268 B — bertentangan dengan total 260 yang jadi acuan. Karena VMK selalu 32 B dan tag selalu 16 B untuk versi 1, panjang bersifat implisit; checksum header + tag GCM sudah mendeteksi pemotongan/penyisipan. Jika kelak panjang kunci berubah, itu menjadi header version baru.
 
 **Definisi `headerPrefix` (keputusan saya):** semua byte header dari offset 0 sampai akhir `recoverySalt` — yaitu magic(8), versi(4), vaultId(16), field KDF(16), kedua salt(64) = **108 byte**; semua kecuali dua blok wrap dan `headerSha256`. `AAD` kedua wrap = `headerPrefix(108) ‖ purpose`. Konsekuensi yang diterima: mengubah salah satu salt (rewrap Phase 4) membatalkan **kedua** wrap — rotasi merapikan keduanya sekaligus; tidak ada byte header yang tidak terautentikasi kecuali blok wrap itu sendiri dan checksum.
 
