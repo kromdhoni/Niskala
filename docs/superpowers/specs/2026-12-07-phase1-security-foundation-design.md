@@ -47,14 +47,14 @@ Phase 1 membangun fondasi keamanan yang menjadi alas seluruh fase berikutnya: sk
 - Argon2id default: memory **64 MiB**, iterations **3**, parallelism **2**, output **32 B** (PRD §4.2) — angka hasil benchmark dicatat dan disimpan di header; parameter harus dibaca dari header saat unlock, bukan hardcode.
 - `passwordSalt` 32 B dan `recoverySalt` 32 B acak per vault.
 - `KEKp = Argon2id(password, passwordSalt, params)`; `KEKr = Argon2id(recoveryKey, recoverySalt, params)`.
-- Wrap: `AES-256-GCM(KEK, VMK, nonce 12 B acak, AAD = vaultId ‖ headerPrefix ‖ purpose)` dengan purpose `"vmk:password"` / `"vmk:recovery"`.
+- Wrap: `AES-256-GCM(KEK, VMK, nonce 12 B acak, AAD = headerPrefix ‖ purpose)` dengan purpose `"vmk:password"` / `"vmk:recovery"` (vaultId sudah termasuk di dalam `headerPrefix`; lihat definisi di bawah).
 - Recovery Key = 32 byte acak → Base32 RFC4648 tanpa padding (52 karakter), ditampilkan sebagai 8×6+4 grup. Verifikasi = keberhasilan GCM unwrap (tanpa verifier terpisah).
 - Helper DEK (disiapkan Phase 2, diuji sekarang): `AES-256-GCM(VMK, DEK, nonce acak, AAD = objectId ‖ purpose)`.
 
 **Layout `vault.header` v1 (little-endian):**
 `magic "NISKVLT1"`(8) ‖ `headerVersion u32=1` ‖ `vaultId`(16) ‖ `kdfId u32=1` ‖ `kdfMemKiB u32` ‖ `kdfIterations u32` ‖ `kdfParallelism u32` ‖ `passwordSalt`(32) ‖ `recoverySalt`(32) ‖ `wrappedVmkPassword`(nonce12 ‖ len u32 ‖ ct32 ‖ tag16) ‖ `wrappedVmkRecovery`(sama) ‖ `headerSha256`(32) dari semua byte sebelumnya.
 
-**Definisi `headerPrefix` (keputusan saya):** semua byte header dari offset 0 sampai akhir `recoverySalt` — yaitu magic, versi, vaultId, field KDF, kedua salt; semua kecuali dua blok wrap dan `headerSha256`. `AAD` kedua wrap = `headerPrefix ‖ purpose`. Konsekuensi yang diterima: mengubah salah satu salt (rewrap Phase 4) membatalkan **kedua** wrap — rotasi merapikan keduanya sekaligus; tidak ada byte header yang tidak terautentikasi kecuali blok wrap itu sendiri dan checksum.
+**Definisi `headerPrefix` (keputusan saya):** semua byte header dari offset 0 sampai akhir `recoverySalt` — yaitu magic(8), versi(4), vaultId(16), field KDF(16), kedua salt(64) = **108 byte**; semua kecuali dua blok wrap dan `headerSha256`. `AAD` kedua wrap = `headerPrefix(108) ‖ purpose`. Konsekuensi yang diterima: mengubah salah satu salt (rewrap Phase 4) membatalkan **kedua** wrap — rotasi merapikan keduanya sekaligus; tidak ada byte header yang tidak terautentikasi kecuali blok wrap itu sendiri dan checksum.
 
 **Validasi parameter KDF saat unlock (keputusan saya):** parameter yang dibaca dari header divalidasi ke batas aman — memory 1 MiB–1 GiB, iterations 1–10, parallelism 1–8. Di luar batas → unlock ditolak dengan pesan "format tidak valid" (tidak di-clamp diam-diam, agar vault sah berparameter lebih tinggi tidak terbuka dengan parameter salah); batas atas membatasi DoS pre-auth dari header yang dimodifikasi.
 
