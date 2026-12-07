@@ -12,9 +12,12 @@ Tanggal: 2026-12-08 · Mesin referensi: Windows 11 Pro 26300, .NET 10.0.404
 
 ## Alur lengkap (create → salin recovery key → lock → unlock → recovery)
 
-**Belum dijalankan otomatis** — interaksi UI (mengetik password, centang, tombol) memerlukan operator manusia.
-Perilaku alur ini tercakup oleh test integrasi ViewModel terhadap `VaultService` asli (`ViewModelTests`):
-create + commit + unlock + recovery + lock + idle + delay, semua pada Argon2 parameter produksi.
+**Upaya otomatisasi UIA dihentikan** (2026-12-08): pencarian elemen UIA rapuh di environment ini
+(judul window ber-em-dash, AutomationId PasswordBox tidak terekspose konsisten, dan app process
+exit tanpa jejak log pada satu percobaan). Dihentikan sebelum memakan anggaran sesi — sesuai mode CEPAT.
+Bukti sisi logika tetap kuat: test integrasi ViewModel menjalankan alur penuh create → commit →
+unlock → recovery → lock → idle → delay terhadap `VaultService` asli (Argon2 parameter produksi,
+header nyata di disk). Konfirmasi visual menjadi tugas human partner (bukti visual hibrida, spec §11).
 
 Cara mencoba manual:
 
