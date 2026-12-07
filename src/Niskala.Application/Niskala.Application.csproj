@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Niskala.Domain\Niskala.Domain.csproj" />
+    <ProjectReference Include="..\Niskala.Security\Niskala.Security.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
