@@ -1,0 +1,27 @@
+<Window x:Class="Niskala.Desktop.Views.UnlockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource WindowBaseStyle}"
+        Title="NISKALA — Buka Vault"
+        Width="460" Height="400"
+        ResizeMode="NoResize">
+    <StackPanel Margin="36,30">
+        <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
+        <TextBlock Text="Buka Vault" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+        <TextBlock Text="Masukkan password untuk membuka vault."
+                   Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
+
+        <TextBlock Text="Password" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,6" />
+        <PasswordBox x:Name="PasswordBox" Style="{StaticResource InputBoxStyle}"
+                     KeyDown="OnPasswordKeyDown" />
+
+        <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorTextStyle}" Margin="0,12,0,0"
+                   Visibility="Collapsed" />
+
+        <Button x:Name="UnlockButton" Content="Buka" Style="{StaticResource PrimaryButtonStyle}"
+                Margin="0,22,0,0" HorizontalAlignment="Left" MinWidth="140" />
+
+        <Button x:Name="RecoveryLinkButton" Content="Gunakan Recovery Key" Style="{StaticResource LinkButtonStyle}"
+                Margin="0,16,0,0" HorizontalAlignment="Left" />
+    </StackPanel>
+</Window>

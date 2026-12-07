@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <data name="AppName" xml:space="preserve">
+    <value>NISKALA</value>
+  </data>
+  <data name="CreateVaultTitle" xml:space="preserve">
+    <value>Buat Vault</value>
+  </data>
+  <data name="CreateVaultInstruction" xml:space="preserve">
+    <value>Pilih password minimal 12 karakter. Password ini membuka vault Anda.</value>
+  </data>
+  <data name="PasswordLabel" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="ConfirmPasswordLabel" xml:space="preserve">
+    <value>Konfirmasi password</value>
+  </data>
+  <data name="GenerateButton" xml:space="preserve">
+    <value>Buat vault</value>
+  </data>
+  <data name="RecoveryKeyTitle" xml:space="preserve">
+    <value>Recovery Key Anda</value>
+  </data>
+  <data name="RecoveryKeyShownOnce" xml:space="preserve">
+    <value>Recovery Key hanya ditampilkan SEKALI ini. Simpan di tempat aman (catat kertas, jangan screenshot). Tanpa password dan recovery key, isi vault tidak dapat dipulihkan.</value>
+  </data>
+  <data name="CopyButton" xml:space="preserve">
+    <value>Salin</value>
+  </data>
+  <data name="TypeGroupsInstruction" xml:space="preserve">
+    <value>Ketik ulang grup yang diminta untuk membuktikan Anda sudah menyimpan kunci.</value>
+  </data>
+  <data name="AcknowledgeLabel" xml:space="preserve">
+    <value>Saya sudah menyimpan Recovery Key di tempat aman</value>
+  </data>
+  <data name="CommitButton" xml:space="preserve">
+    <value>Selesaikan pembuatan vault</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Batalkan</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>Buka Vault</value>
+  </data>
+  <data name="UnlockInstruction" xml:space="preserve">
+    <value>Masukkan password untuk membuka vault.</value>
+  </data>
+  <data name="UnlockButton" xml:space="preserve">
+    <value>Buka</value>
+  </data>
+  <data name="RecoveryLink" xml:space="preserve">
+    <value>Gunakan Recovery Key</value>
+  </data>
+  <data name="WrongPassword" xml:space="preserve">
+    <value>Password salah.</value>
+  </data>
+  <data name="WrongRecoveryKey" xml:space="preserve">
+    <value>Recovery Key salah.</value>
+  </data>
+  <data name="VaultInUse" xml:space="preserve">
+    <value>Vault sedang terbuka di proses lain.</value>
+  </data>
+  <data name="InvalidVaultFormat" xml:space="preserve">
+    <value>Berkas vault tidak valid atau rusak.</value>
+  </data>
+  <data name="RetryAfterFormat" xml:space="preserve">
+    <value>Terlalu banyak percobaan. Coba lagi dalam {0} detik.</value>
+  </data>
+  <data name="RecoveryTitle" xml:space="preserve">
+    <value>Pulihkan dengan Recovery Key</value>
+  </data>
+  <data name="RecoveryInstruction" xml:space="preserve">
+    <value>Masukkan Recovery Key 52 karakter (spasi diabaikan).</value>
+  </data>
+  <data name="RecoverButton" xml:space="preserve">
+    <value>Pulihkan</value>
+  </data>
+  <data name="ShellStatusUnlocked" xml:space="preserve">
+    <value>Vault terbuka</value>
+  </data>
+  <data name="LockButton" xml:space="preserve">
+    <value>Kunci</value>
+  </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="NavMyMedia" xml:space="preserve">
+    <value>Media Saya</value>
+  </data>
+  <data name="NavSecurity" xml:space="preserve">
+    <value>Keamanan</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Tersedia pada fase berikutnya.</value>
+  </data>
+  <data name="VaultUnavailable" xml:space="preserve">
+    <value>Berkas vault tidak dapat dibaca:</value>
+  </data>
+  <data name="VaultPickerTitle" xml:space="preserve">
+    <value>Pilih vault</value>
+  </data>
+  <data name="PickButton" xml:space="preserve">
+    <value>Pilih</value>
+  </data>
+  <data name="GroupPlaceholder" xml:space="preserve">
+    <value>6 karakter</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>Password minimal 12 karakter.</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>Password dan konfirmasi tidak sama.</value>
+  </data>
+</root>
