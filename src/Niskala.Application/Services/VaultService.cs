@@ -120,10 +120,12 @@ public sealed class VaultService : IDisposable
         }
         catch (IOException error)
         {
-            // We just created this header; removing it keeps creation atomic from the caller's view.
-            TryDeleteFile(headerPath);
+            // The header is complete and atomic. Keep it: it holds the only wrapped copy of the
+            // VMK, and the user has just acknowledged the recovery key. Deleting it would destroy
+            // a usable vault because of a transient lock. Creation ends here; the vault can be
+            // opened later with the password the user chose.
             throw new InvalidOperationException(
-                "The vault header is open in another process.",
+                "The vault header is open in another process. The vault was written and can be unlocked later.",
                 error);
         }
 
@@ -350,23 +352,6 @@ public sealed class VaultService : IDisposable
         }
 
         return builder.ToString();
-    }
-
-    private static void TryDeleteFile(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
     }
 
     private void ThrowIfDisposed()

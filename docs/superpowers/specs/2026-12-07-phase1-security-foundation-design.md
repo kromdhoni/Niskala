@@ -62,6 +62,8 @@ Phase 1 membangun fondasi keamanan yang menjadi alas seluruh fase berikutnya: sk
 
 **Urutan pembuatan vault (keputusan saya):** generate VMK + salts → tampilkan Recovery Key **sekali** → user mengetik ulang 3 grup acak + mencentang persetujuan → baru `vault.header` ditulis atomik (file temp + rename). Batal/crash sebelum penulisan = tidak ada vault; tidak pernah ada vault setengah jadi.
 
+**Kegagalan setelah header ditulis (keputusan saya saat P4):** bila header sudah tertulis lengkap tetapi akuisisi kunci eksklusif gagal (proses lain memegangnya), header **dipertahankan** dan operasi mengembalikan error jelas. Header bersifat atomik dan memuat satu-satunya VMK terbungkus; menghapusnya akan menghancurkan vault yang baru saja diakui user karena lock sementara. Vault dapat dibuka belakangan dengan password yang dipilih.
+
 ## 6. Sesi & Lock
 
 - `IVaultSession`: `IsUnlocked`, `Lock()`, event `Locked`; VMK hanya hidup di `SecureBuffer` milik sesi; `Lock()` men-zero VMK dan menolak semua operasi lanjutan.

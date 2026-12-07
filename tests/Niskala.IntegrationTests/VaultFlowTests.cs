@@ -315,7 +315,7 @@ public sealed class VaultFlowTests
     }
 
     [Fact]
-    public void Commit_AcquireExclusiveFails_ThrowsAndLeavesNoFile()
+    public void Commit_AcquireExclusiveFails_ThrowsButKeepsUsableVault()
     {
         using var temp = new P4TempDirectory();
         var clock = new FakeClock(VaultHarness.StartUtc);
@@ -337,9 +337,22 @@ public sealed class VaultFlowTests
             acknowledged: true));
 
         Assert.IsType<IOException>(error.InnerException);
-        Assert.Empty(inner.EnumerateVaultHeaders(temp.Root));
-        Assert.Empty(Directory.GetFiles(temp.Root, "vault.header", SearchOption.AllDirectories));
+
+        // The header is complete and holds the only wrapped VMK: a transient lock must not
+        // destroy the vault the user just acknowledged.
+        var headerPath = Assert.Single(inner.EnumerateVaultHeaders(Path.Combine(temp.Root, "vaults")));
         service.CancelCreate(pending);
+
+        using var reopened = new VaultService(
+            inner,
+            new VaultKeyManager(kdf, new AesGcmCryptoService()),
+            audit,
+            clock,
+            temp.Root);
+        var result = reopened.Unlock(headerPath, Password);
+
+        Assert.True(result.Success, result.ErrorCode);
+        Assert.True(reopened.Session.IsUnlocked);
     }
 
     [Fact]
