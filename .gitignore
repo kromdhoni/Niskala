@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+.vs/
+*.user
+
+# Controller workspace (not part of the repo)
+.superpowers/
+
+# Spike artifacts: ignore everything except JSON reports and logs
+spikes/VideoPlayerSpike/artifacts/**
+!spikes/VideoPlayerSpike/artifacts/**/
+!spikes/VideoPlayerSpike/artifacts/**/*.json
+!spikes/VideoPlayerSpike/artifacts/**/*.log
+
+# Test media and traces
+spikes/VideoPlayerSpike/artifacts/**/*.avi
+spikes/VideoPlayerSpike/artifacts/**/*.mp4
+spikes/VideoPlayerSpike/artifacts/**/*.nisk
+spikes/VideoPlayerSpike/artifacts/**/*.etl
