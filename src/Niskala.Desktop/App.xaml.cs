@@ -179,7 +179,7 @@ public partial class App : System.Windows.Application
     private void ShowShell()
     {
         var viewModel = _services!.GetRequiredService<ShellViewModel>();
-        var shell = new ShellWindow(viewModel, _services.GetRequiredService<IClock>());
+        var shell = new ShellWindow(viewModel, _services!.GetRequiredService<IClock>());
         viewModel.Locked += (_, _) =>
         {
             // Return to the unlock screen for the same vault.
