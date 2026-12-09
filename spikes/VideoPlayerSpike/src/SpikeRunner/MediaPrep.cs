@@ -37,6 +37,15 @@ public static class MediaPrep
         Directory.CreateDirectory(mediaDir);
         var manifest = Load(mediaDir);
 
+        // Entries persisted from an earlier (pre-canary) prep run may lack a
+        // canary hex; the scanner refuses an empty one, so backfill a fresh
+        // pattern. Scan results for such entries honestly report "not found".
+        foreach (var key in manifest.Items.Keys.Where(k => string.IsNullOrEmpty(manifest.Items[k].CanaryHex)).ToList())
+        {
+            var old = manifest.Items[key];
+            manifest.Items[key] = old with { CanaryHex = Convert.ToHexString(Canary.CreatePattern()) };
+        }
+
         EnsureAvi(manifest, mediaDir, "small", 320, 240, 10, 512 * 1024, log);
         EnsurePhoneMp4(manifest, mediaDir, log);
         EnsureAvi(manifest, mediaDir, "large", 640, 360, 10, largeBytes, log);
@@ -54,7 +63,23 @@ public static class MediaPrep
         }
 
         var loaded = JsonSerializer.Deserialize<MediaManifest>(File.ReadAllText(path));
-        return loaded ?? new MediaManifest(new Dictionary<string, MediaEntry>(StringComparer.OrdinalIgnoreCase));
+        if (loaded?.Items is null)
+        {
+            // Foreign/older manifest shape: start over (containers are re-encrypted
+            // from the plaintext files that already exist).
+            return new MediaManifest(new Dictionary<string, MediaEntry>(StringComparer.OrdinalIgnoreCase));
+        }
+
+        // Entries persisted from an earlier (pre-canary) prep run may lack a
+        // canary hex; the scanner refuses an empty one, so backfill a fresh
+        // pattern. Scan results for such entries honestly report "not found".
+        foreach (var key in loaded.Items.Keys.Where(k => string.IsNullOrEmpty(loaded.Items[k].CanaryHex)).ToList())
+        {
+            var old = loaded.Items[key];
+            loaded.Items[key] = old with { CanaryHex = Convert.ToHexString(Canary.CreatePattern()) };
+        }
+
+        return loaded;
     }
 
     private static void Save(string mediaDir, MediaManifest manifest)
@@ -73,19 +98,27 @@ public static class MediaPrep
         }
 
         var aviPath = Path.Combine(mediaDir, key + ".avi");
+        var canaryHex = ExistingCanary(manifest, key);
         if (!File.Exists(aviPath))
         {
             log.WriteLine("[prep] generating " + key + ".avi (" + targetBytes / (1024 * 1024) + " MiB)...");
             var canary = Canary.CreatePattern();
             var media = new AviMjpegGenerator().Generate(aviPath, width, height, fps, targetBytes, canary);
+            canaryHex = Convert.ToHexString(canary);
             log.WriteLine("[prep] " + key + ".avi: " + media.SizeBytes + " bytes, " + media.FrameCount + " frames");
         }
 
-        EncryptEntry(manifest, mediaDir, key, aviPath, log);
+        EncryptEntry(manifest, mediaDir, key, aviPath, canaryHex, log);
+    }
+
+    private static string ExistingCanary(MediaManifest manifest, string key)
+    {
+        return manifest.Items.TryGetValue(key, out var entry) ? entry.CanaryHex : string.Empty;
     }
 
     private static void EnsurePhoneMp4(MediaManifest manifest, string mediaDir, TextWriter log)
     {
+        var existing = ExistingCanary(manifest, "phone-mp4");
         if (manifest.Items.ContainsKey("phone-mp4") && File.Exists(manifest.Items["phone-mp4"].ContainerPath))
         {
             log.WriteLine("[prep] phone-mp4 container exists, reusing");
@@ -116,10 +149,11 @@ public static class MediaPrep
             }
         }
 
-        EncryptEntry(manifest, mediaDir, "phone-mp4", mp4Path, log);
+        EncryptEntry(manifest, mediaDir, "phone-mp4", mp4Path, existing, log);
     }
 
-    private static void EncryptEntry(MediaManifest manifest, string mediaDir, string key, string plainPath, TextWriter log)
+    private static void EncryptEntry(
+        MediaManifest manifest, string mediaDir, string key, string plainPath, string existingCanary, TextWriter log)
     {
         var containerPath = Path.Combine(mediaDir, key + ".container");
         log.WriteLine("[prep] encrypting " + key + " ...");
@@ -155,7 +189,7 @@ public static class MediaPrep
         // The generator plants the canary in JUNK chunks; read the first 8 MiB
         // and locate a 64-byte high-entropy segment following a 'JUNK' tag.
         using var stream = new FileStream(aviPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        Span<byte> header = stackalloc byte[4];
+        Span<byte> header = stackalloc byte[8];
         var position = 0L;
         var length = stream.Length;
         var buffer = new byte[256];
@@ -163,13 +197,13 @@ public static class MediaPrep
         while (position + 12 < Math.Min(length, 256L * 1024 * 1024))
         {
             stream.Position = position;
-            if (stream.Read(header) != 4)
+            if (stream.Read(header) != 8)
             {
                 break;
             }
 
-            var chunkSize = BitConverter.ToUInt32(header[2..]);
-            if (header[0] == 'J' && header[1] == 'U' && header[2] == 'N' && header[3] == 'K' && chunkSize >= 64)
+            var chunkSize = BitConverter.ToUInt32(header.Slice(4));
+            if (header[0] == (byte)'J' && header[1] == (byte)'U' && header[2] == (byte)'N' && header[3] == (byte)'K' && chunkSize >= 64)
             {
                 if (stream.Read(buffer, 0, 64) == 64)
                 {

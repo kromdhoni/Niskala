@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Spike.Core;
 
@@ -45,6 +46,10 @@ internal static class Program
         var media = MediaPrep.Prepare(options.MediaDir!, options.LargeBytes, Console.Out);
         Directory.CreateDirectory(options.ArtifactsDir!);
 
+        // Run scenarios in-process: scenario child-spawning hit native-library
+        // resolution problems (WorkingDirectory = bin output dir). In-process
+        // execution keeps the same result.json/evidence contract and records
+        // exceptions per scenario instead of losing them to a crashing child.
         var failures = 0;
         foreach (var framework in options.Frameworks)
         {
@@ -52,7 +57,7 @@ internal static class Program
             {
                 var scenarioDir = Path.Combine(options.ArtifactsDir!, framework + "-" + scenario);
                 Console.Out.WriteLine("[matrix] " + framework + " " + scenario + " -> " + scenarioDir);
-                failures += RunChild(options, framework, scenario);
+                failures += RunInProcess(options, media, framework, scenario);
             }
         }
 
@@ -60,47 +65,35 @@ internal static class Program
         return failures == 0 ? 0 : 2;
     }
 
-    private static int RunChild(CliOptions options, string framework, string scenario)
+    private static int RunInProcess(CliOptions options, MediaManifest media, string framework, string scenario)
     {
         var scenarioDir = Path.Combine(options.ArtifactsDir!, framework + "-" + scenario);
-        var startInfo = new ProcessStartInfo
+        Directory.CreateDirectory(scenarioDir);
+        var now = DateTime.UtcNow;
+        RunResult result;
+        try
         {
-            FileName = Environment.ProcessPath ?? "SpikeRunner.exe",
-            WorkingDirectory = AppContext.BaseDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        startInfo.ArgumentList.Add("run");
-        startInfo.ArgumentList.Add("--framework");
-        startInfo.ArgumentList.Add(framework);
-        startInfo.ArgumentList.Add("--scenario");
-        startInfo.ArgumentList.Add(scenario);
-        startInfo.ArgumentList.Add("--media-dir");
-        startInfo.ArgumentList.Add(options.MediaDir!);
-        startInfo.ArgumentList.Add("--artifacts");
-        startInfo.ArgumentList.Add(options.ArtifactsDir!);
-
-        using var child = Process.Start(startInfo)!;
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(8));
-        if (!child.WaitForExit((int)TimeSpan.FromMinutes(8).TotalMilliseconds))
+            var leakTempRoot = Path.Combine(
+                Path.GetTempPath(),
+                "niskala-spike-leak-" + framework + "-" + scenario);
+            var logPath = Path.Combine(scenarioDir, "run.log");
+            using (var log = new StreamWriter(logPath, append: false))
+            {
+                result = ScenarioMatrix.Execute(
+                    framework, scenario, media, scenarioDir, leakTempRoot, log);
+            }
+        }
+        catch (Exception error)
         {
-            child.Kill(entireProcessTree: true);
-            Console.Error.WriteLine("[matrix] child timed out: " + framework + " " + scenario);
-            WriteCrashResult(options.ArtifactsDir!, framework, scenario, -1, "child timed out after 8 min");
-            return 1;
+            result = new RunResult(
+                framework, scenario, now, DateTime.UtcNow,
+                Marshal.GetHRForException(error), [], [], ["child exception: " + error]);
         }
 
-        var exit = child.ExitCode;
-        Console.Out.WriteLine("[matrix] child exit " + exit + " for " + framework + " " + scenario);
-        if (exit != 0 && !File.Exists(Path.Combine(scenarioDir, "result.json")))
-        {
-            WriteCrashResult(options.ArtifactsDir!, framework, scenario, exit, "child exited without result.json (likely native crash)");
-            return 1;
-        }
-
-        return exit == 0 ? 0 : 1;
+        Console.Out.WriteLine(
+            "[matrix] " + framework + " " + scenario + " exit=" + result.ExitCode +
+            " findings=" + result.Findings.Count + " notes=" + result.Notes.Count);
+        return result.ExitCode == 0 ? 0 : 1;
     }
 
     private static void WriteCrashResult(string artifactsDir, string framework, string scenario, int exitCode, string note)
@@ -129,15 +122,28 @@ internal static class Program
 
         using (var log = new StreamWriter(logPath, append: false))
         {
-            var leakTempRoot = Path.Combine(
-                Path.GetTempPath(),
-                "niskala-spike-leak-" + options.Framework + "-" + options.Scenario);
-            var result = ScenarioMatrix.Execute(
-                options.Framework!, options.Scenario!, media, scenarioDir, leakTempRoot, log);
+            var now = DateTime.UtcNow;
+            RunResult result;
+            try
+            {
+                var leakTempRoot = Path.Combine(
+                    Path.GetTempPath(),
+                    "niskala-spike-leak-" + options.Framework + "-" + options.Scenario);
+                result = ScenarioMatrix.Execute(
+                    options.Framework!, options.Scenario!, media, scenarioDir, leakTempRoot, log);
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine("[runner] child exception: " + error);
+                result = new RunResult(
+                    options.Framework!, options.Scenario!, now, DateTime.UtcNow,
+                    Marshal.GetHRForException(error), [], [], ["child exception: " + error]);
+            }
+
             Console.Out.WriteLine(
                 "[runner] " + options.Framework + " " + options.Scenario + " exit=" + result.ExitCode +
                 " findings=" + result.Findings.Count + " notes=" + result.Notes.Count);
-            return result.ExitCode;
+            return result.ExitCode == 0 ? 0 : 1;
         }
     }
 
@@ -156,17 +162,52 @@ internal static class Program
 
             using var document = JsonDocument.Parse(File.ReadAllText(resultPath));
             var root = document.RootElement;
+
+            static string? GetString(JsonElement root, string name) =>
+                root.TryGetProperty(name, out var e) && e.ValueKind == JsonValueKind.String ? e.GetString() : null;
+            static int GetInt32(JsonElement root, string name) =>
+                root.TryGetProperty(name, out var e) && e.ValueKind == JsonValueKind.Number ? e.GetInt32() : 0;
+            static int GetArrayLength(JsonElement root, string name) =>
+                root.TryGetProperty(name, out var e) && e.ValueKind == JsonValueKind.Array ? e.GetArrayLength() : 0;
+            static double PeakMemory(JsonElement root)
+            {
+                if (!root.TryGetProperty("MemorySamplesMb", out var e) || e.ValueKind != JsonValueKind.Array)
+                {
+                    return 0;
+                }
+
+                var values = e.EnumerateArray().Select(v => v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0d);
+                return values.DefaultIfEmpty(0).Max();
+            }
+            static string FirstNote(JsonElement root, string needle)
+            {
+                if (!root.TryGetProperty("Notes", out var e) || e.ValueKind != JsonValueKind.Array)
+                {
+                    return string.Empty;
+                }
+
+                foreach (var note in e.EnumerateArray())
+                {
+                    var value = note.GetString() ?? string.Empty;
+                    if (value.Contains(needle, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return value;
+                    }
+                }
+
+                return string.Empty;
+            }
+
             rows.Add(new Dictionary<string, object>
             {
-                ["framework"] = root.GetProperty("framework").GetString() ?? "?",
-                ["scenario"] = root.GetProperty("scenario").GetString() ?? "?",
-                ["exitCode"] = root.GetProperty("exitCode").GetInt32(),
-                ["findingCount"] = root.GetProperty("findings").GetArrayLength(),
-                ["peakMemoryMb"] = root.GetProperty("memorySamplesMb").EnumerateArray()
-                    .Select(v => v.GetDouble()).DefaultIfEmpty(0).Max(),
-                ["throughputNote"] = FirstNoteContaining(root, "throughput"),
-                ["lockNote"] = FirstNoteContaining(root, "PlaybackStopped"),
-                ["corruptionNote"] = FirstNoteContaining(root, "no crash observed"),
+                ["framework"] = GetString(root, "Framework") ?? GetString(root, "framework") ?? "?",
+                ["scenario"] = GetString(root, "Scenario") ?? GetString(root, "scenario") ?? "?",
+                ["exitCode"] = GetInt32(root, "ExitCode"),
+                ["findingCount"] = GetArrayLength(root, "Findings"),
+                ["peakMemoryMb"] = PeakMemory(root),
+                ["throughputNote"] = FirstNote(root, "throughput"),
+                ["lockNote"] = FirstNote(root, "PlaybackStopped"),
+                ["corruptionNote"] = FirstNote(root, "no crash observed"),
             });
         }
 
