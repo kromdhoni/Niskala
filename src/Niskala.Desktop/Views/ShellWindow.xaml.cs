@@ -85,6 +85,18 @@ public partial class ShellWindow : Window
         imageViewer.ShowDialog();
     }
 
+    private void OnSecurityClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.SecurityCenter is null)
+        {
+            return;
+        }
+
+        var securityCenter = new SecurityCenterView();
+        securityCenter.Owner = this;
+        securityCenter.ShowDialog();
+    }
+
     private void OnLogoutClick(object sender, RoutedEventArgs e)
     {
         _viewModel.LockCommand.Execute(null);

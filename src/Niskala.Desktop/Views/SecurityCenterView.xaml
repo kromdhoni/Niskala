@@ -1,0 +1,84 @@
+<Window x:Class="Niskala.Desktop.Views.SecurityCenterView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        Style="{StaticResource WindowBaseStyle}"
+        Title="NISKALA — Keamanan"
+        Width="900" Height="600"
+        WindowStartupLocation="CenterScreen"
+        mc:Ignorable="d">
+    <Grid Margin="36,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  Header  -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
+            <TextBlock Text="Security Center" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+            <TextBlock Text="Status enkripsi, integritas objek, dan manajemen kunci."
+                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
+        </StackPanel>
+
+        <!--  Statistik  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Total Objek" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding TotalObjects}" Style="{StaticResource TitleTextStyle}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="8,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Kategori" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding TotalCategories}" Style="{StaticResource TitleTextStyle}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="8,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Utuh" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding HealthyObjects}" Style="{StaticResource TitleTextStyle}"
+                               Foreground="{StaticResource EmeraldBrush}" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="8,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Rusak" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding CorruptObjects}" Style="{StaticResource TitleTextStyle}"
+                               Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!--  Aksi  -->
+        <StackPanel Grid.Row="2" Margin="0,24,0,0">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Perbarui Statistik" Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding RefreshStatsCommand}" MinWidth="140" Margin="0,0,12,0" />
+                <Button Content="Pindai Integritas Semua Objek" Style="{StaticResource GhostButtonStyle}"
+                        Command="{Binding ScanIntegrityCommand}" MinWidth="220" Margin="0,0,12,0" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
+                       Margin="0,12,0,0" Foreground="{StaticResource MutedBrush}" />
+
+            <TextBlock Text="{Binding IntegrityStatus}" Style="{StaticResource BaseTextStyle}"
+                       Margin="0,8,0,0" FontWeight="SemiBold" />
+        </StackPanel>
+    </Grid>
+</Window>

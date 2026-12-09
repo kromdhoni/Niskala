@@ -51,6 +51,7 @@ public sealed partial class ShellViewModel : ObservableObject
             var stream = (DecryptedObjectStream)_storage!.OpenObject(objectId);
             return new VlcMediaPlayer(stream);
         });
+        SecurityCenter = _storage is not null ? new SecurityCenterViewModel(_storage) : null;
     }
 
     public string StatusText => Properties.Strings.ShellStatusUnlocked;
@@ -72,6 +73,8 @@ public sealed partial class ShellViewModel : ObservableObject
     public ImageViewerViewModel ImageViewer { get; }
 
     public VideoPlayerViewModel VideoPlayer { get; }
+
+    public SecurityCenterViewModel SecurityCenter { get; }
 
     [RelayCommand]
     private void Lock() => DoLock();
