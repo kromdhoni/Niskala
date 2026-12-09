@@ -8,6 +8,7 @@ using Niskala.Security.KeyDerivation;
 using Niskala.Security.KeyManagement;
 using Niskala.Security.MemoryProtection;
 using Niskala.Storage;
+using Niskala.Storage.Backup;
 using Niskala.Storage.Database;
 using Niskala.Storage.ObjectStorage;
 
@@ -58,6 +59,12 @@ public static class CompositionRoot
 
         services.AddSingleton<CreateVaultViewModel>();
         services.AddTransient<ShellViewModel>();
+        services.AddTransient(sp =>
+        {
+            var crypto = new AesGcmCryptoService();
+            return new BackupService(Path.Combine(dataRoot, "vaults"), crypto);
+        });
+        services.AddTransient<BackupViewModel>();
 
         return services.BuildServiceProvider();
     }

@@ -6,6 +6,7 @@ using Niskala.Domain.Contracts;
 using Niskala.Media.Streaming;
 using Niskala.Security.ChunkedStorage;
 using Niskala.Security.MemoryProtection;
+using Niskala.Storage.Backup;
 using Niskala.Storage.ObjectStorage;
 
 namespace Niskala.Desktop.ViewModels;
@@ -33,7 +34,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         VaultService service,
         IdleLockController idle,
         IClock clock,
-        Func<ISecureBuffer, ObjectStorageService> storageFactory)
+        Func<ISecureBuffer, ObjectStorageService> storageFactory,
+        BackupViewModel backupViewModel)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
         _idle = idle ?? throw new ArgumentNullException(nameof(idle));
@@ -55,6 +57,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             return player;
         });
         SecurityCenter = _storage is not null ? new SecurityCenterViewModel(_storage) : null;
+        Backup = backupViewModel;
     }
 
     public string StatusText => Properties.Strings.ShellStatusUnlocked;
@@ -78,6 +81,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public VideoPlayerViewModel VideoPlayer { get; }
 
     public SecurityCenterViewModel SecurityCenter { get; }
+
+    public BackupViewModel Backup { get; }
 
     [RelayCommand]
     private void Lock() => DoLock();
