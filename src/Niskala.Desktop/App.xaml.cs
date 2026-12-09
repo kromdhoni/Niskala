@@ -19,6 +19,8 @@ public partial class App : System.Windows.Application
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "NiskalaData");
 
+    public static IServiceProvider? Services { get; private set; }
+
     private VaultService? _vaultService;
     private IServiceProvider? _services;
 
@@ -31,6 +33,7 @@ public partial class App : System.Windows.Application
         try
         {
             _services = CompositionRoot.Build(DataRoot);
+            Services = _services;
             _vaultService = _services.GetRequiredService<VaultService>();
         }
         catch (Exception error)

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Style="{StaticResource WindowBaseStyle}"
         Title="NISKALA"
-        Width="960" Height="640"
+        Width="1100" Height="700"
         MinWidth="720" MinHeight="480"
         PreviewMouseDown="OnUserActivity"
         PreviewKeyDown="OnUserActivityKey">
@@ -30,42 +30,44 @@
                     <TextBlock Text="{Binding StatusText}" Style="{StaticResource CaptionTextStyle}"
                                Margin="8,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
-                <Button Grid.Column="2" Content="Kunci" Style="{StaticResource PrimaryButtonStyle}"
-                        Command="{Binding LockCommand}" MinWidth="110" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Kunci" Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding LockCommand}" MinWidth="110" Margin="0,0,12,0" />
+                    <Button Content="Keluar" Style="{StaticResource GhostButtonStyle}"
+                            Click="OnLogoutClick" MinWidth="100" />
+                </StackPanel>
             </Grid>
         </Border>
 
-        <!--  Body: placeholder navigation  -->
-        <Grid Grid.Row="1" Margin="0">
+        <!--  Body: navigasi kiri + konten kanan  -->
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="200" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
+            <!--  Navigasi  -->
             <StackPanel Grid.Column="0" Background="{StaticResource SurfaceBrush}" Margin="0">
                 <StackPanel.Resources>
                     <Style x:Key="NavItem" TargetType="Button" BasedOn="{StaticResource GhostButtonStyle}">
                         <Setter Property="HorizontalAlignment" Value="Stretch" />
                         <Setter Property="Margin" Value="16,8" />
                         <Setter Property="HorizontalContentAlignment" Value="Left" />
-                        <Setter Property="IsEnabled" Value="False" />
                     </Style>
                 </StackPanel.Resources>
-                <Button Content="Dashboard" Style="{StaticResource NavItem}" />
-                <Button Content="Media Saya" Style="{StaticResource NavItem}" />
-                <Button Content="Keamanan" Style="{StaticResource NavItem}" />
+                <TextBlock Text="NAVIGASI" Style="{StaticResource CaptionTextStyle}"
+                           Margin="16,16,16,8" Foreground="{StaticResource MutedBrush}" />
+                <Button Content="Dashboard" Style="{StaticResource NavItem}"
+                        Click="OnDashboardClick" />
+                <Button Content="Media Saya" Style="{StaticResource NavItem}"
+                        Click="OnGalleryClick" />
+                <Button Content="Impor" Style="{StaticResource NavItem}" IsEnabled="False" />
+                <Button Content="Ekspor" Style="{StaticResource NavItem}" IsEnabled="False" />
+                <Button Content="Pengaturan" Style="{StaticResource NavItem}" IsEnabled="False" />
             </StackPanel>
 
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="Vault terbuka" Style="{StaticResource TitleTextStyle}"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="Media terenkripsi akan tampil di sini pada fase berikutnya."
-                           Style="{StaticResource BaseTextStyle}" Margin="0,10,0,0"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="{Binding VaultId, StringFormat='Vault {0}'}"
-                           Style="{StaticResource CaptionTextStyle}" Margin="0,14,0,0"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
+            <!--  Konten konten: placeholder untuk halaman yang belum diimplementasi  -->
+            <ContentControl Grid.Column="1" x:Name="ContentArea" />
         </Grid>
     </Grid>
 </Window>

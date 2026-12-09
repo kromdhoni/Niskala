@@ -6,12 +6,18 @@ using Niskala.Domain.Contracts;
 using Niskala.Security.Encryption;
 using Niskala.Security.KeyDerivation;
 using Niskala.Security.KeyManagement;
+using Niskala.Security.MemoryProtection;
 using Niskala.Storage;
+using Niskala.Storage.Database;
+using Niskala.Storage.ObjectStorage;
 
 namespace Niskala.Desktop;
 
 /// <summary>
-/// Wires the Phase 1 object graph: one vault root, one audit log, one session.
+/// Wires the Phase 1+2 object graph: one vault root, one audit log, one session.
+/// ObjectStorageService is created lazily after unlock (it needs the live VMK from
+/// the session), so it is exposed as a factory <see cref="Func{ISecureBuffer,
+/// ObjectStorageService}"/>.
 /// </summary>
 public static class CompositionRoot
 {
@@ -34,6 +40,19 @@ public static class CompositionRoot
             sp.GetRequiredService<AuditLog>(),
             sp.GetRequiredService<IClock>(),
             dataRoot));
+
+        // ObjectStorageService butuh VMK live dari sesi, jadi dibuat lewat factory
+        // yang dipanggil ShellViewModel setelah unlock.
+        services.AddSingleton<Func<ISecureBuffer, ObjectStorageService>>(sp => vmk =>
+        {
+            var objectsRoot = Path.Combine(dataRoot, "objects");
+            var metaStore = new EncryptedObjectStore(
+                new SqliteDbConnectionFactory(Path.Combine(dataRoot, "database", "vault.db")),
+                new AesGcmCryptoService(),
+                vmk);
+            return new ObjectStorageService(objectsRoot, metaStore, sp.GetRequiredService<VaultKeyManager>(), vmk);
+        });
+
         services.AddSingleton<CreateVaultViewModel>();
 
         return services.BuildServiceProvider();

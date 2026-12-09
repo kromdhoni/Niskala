@@ -7,6 +7,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <c:ByteToImageConverter x:Key="ByteToImageConverter" xmlns:c="clr-namespace:Niskala.Desktop.Converters" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

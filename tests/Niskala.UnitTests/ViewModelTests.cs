@@ -201,7 +201,7 @@ public sealed class ViewModelTests : IDisposable
         Assert.True(_service.Session.IsUnlocked);
 
         var idle = new IdleLockController();
-        var vm = new ShellViewModel(_service, idle, _clock);
+        var vm = new ShellViewModel(_service, idle, _clock, _ => null!);
         var lockEvents = 0;
         vm.Locked += (_, _) => lockEvents++;
 
@@ -220,7 +220,7 @@ public sealed class ViewModelTests : IDisposable
         Assert.True(_service.Session.IsUnlocked);
 
         var idle = new IdleLockController();
-        var vm = new ShellViewModel(_service, idle, _clock);
+        var vm = new ShellViewModel(_service, idle, _clock, _ => null!);
         var lockEvents = 0;
         vm.Locked += (_, _) => lockEvents++;
 

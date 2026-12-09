@@ -33,6 +33,9 @@ public partial class ShellWindow : Window
         };
         _timer.Tick += (_, _) => _viewModel.EvaluateIdle(_clock.UtcNow);
         _timer.Start();
+
+        // Tampilkan dashboard sebagai halaman awal.
+        ContentArea.Content = new DashboardView { DataContext = _viewModel.Dashboard };
     }
 
     private void OnUserActivity(object sender, MouseEventArgs args)
@@ -48,6 +51,29 @@ public partial class ShellWindow : Window
         }
 
         _viewModel.TouchActivity(_clock.UtcNow);
+    }
+
+    private void OnDashboardClick(object sender, RoutedEventArgs e)
+    {
+        ContentArea.Content = new DashboardView();
+    }
+
+    private void OnGalleryClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.Gallery is null)
+        {
+            return;
+        }
+
+        var gallery = new GalleryView(_viewModel.Gallery);
+        gallery.Owner = this;
+        gallery.ShowDialog();
+    }
+
+    private void OnLogoutClick(object sender, RoutedEventArgs e)
+    {
+        _viewModel.LockCommand.Execute(null);
+        Close();
     }
 
     private void CloseWithLock() => DialogResult = false;
