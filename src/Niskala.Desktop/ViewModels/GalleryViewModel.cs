@@ -30,6 +30,9 @@ public sealed partial class GalleryViewModel : ObservableObject
     private string? _filterCategory;
 
     [ObservableProperty]
+    private string? _searchText;
+
+    [ObservableProperty]
     private string? _statusMessage;
 
     [ObservableProperty]
@@ -74,13 +77,26 @@ public sealed partial class GalleryViewModel : ObservableObject
         ApplyFilter();
     }
 
+    partial void OnSearchTextChanged(string? value)
+    {
+        ApplyFilter();
+    }
+
     private void ApplyFilter()
     {
         Items.Clear();
 
-        var filtered = string.IsNullOrWhiteSpace(FilterCategory)
-            ? _allRecords
-            : _allRecords.Where(r => r.Category == FilterCategory).ToList();
+        var search = (SearchText ?? string.Empty).Trim();
+        var category = FilterCategory;
+
+        var filtered = _allRecords.Where(r =>
+        {
+            var matchCategory = string.IsNullOrWhiteSpace(category)
+                || string.Equals(r.Category, category, StringComparison.OrdinalIgnoreCase);
+            var matchName = string.IsNullOrWhiteSpace(search)
+                || (r.Name ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase);
+            return matchCategory && matchName;
+        }).ToList();
 
         foreach (var record in filtered)
         {
@@ -92,7 +108,31 @@ public sealed partial class GalleryViewModel : ObservableObject
                 record.SizeBytes));
         }
 
-        StatusMessage = $"{Items.Count} item{(string.IsNullOrWhiteSpace(FilterCategory) ? "" : $" dalam kategori '{FilterCategory}'")}.";
+        var filterDesc = new List<string>();
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            filterDesc.Add($"kategori '{category}'");
+        }
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            filterDesc.Add($"pencarian '{search}'");
+        }
+
+        StatusMessage = $"{Items.Count} item" + (filterDesc.Count > 0
+            ? $" ({string.Join(" dan ", filterDesc)})"
+            : ".");
+    }
+
+    public IReadOnlyList<string> GetCategories() => _storage.GetObjectCategories();
+
+    public bool UpdateObjectCategory(string objectId, string categoryName)
+    {
+        var ok = _storage.UpdateObjectCategory(objectId, categoryName);
+        if (ok)
+        {
+            LoadItems();
+        }
+        return ok;
     }
 
     private static string GuessMediaType(string? contentType)
@@ -106,11 +146,4 @@ public sealed partial class GalleryViewModel : ObservableObject
         };
     }
 
-    public IEnumerable<string> GetCategories()
-    {
-        return _allRecords
-            .Select(r => r.Category)
-            .Distinct()
-            .OrderBy(c => c);
-    }
 }

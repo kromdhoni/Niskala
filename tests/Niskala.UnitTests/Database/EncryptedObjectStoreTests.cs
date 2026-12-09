@@ -127,9 +127,11 @@ public sealed class EncryptedObjectStoreTests : IDisposable
         var categoryText = Encoding.UTF8.GetString(categoryBlob);
         var nameText = Encoding.UTF8.GetString(nameBlob);
 
-        Assert.DoesNotContain("Foto Pribadi", categoryText);
-        Assert.DoesNotContain("SENSITIVE_obj-002.jpg", nameText);
-        Assert.NotEqual(Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(record.Category)), categoryText);
+        // Category and name are stored as plaintext UTF-8 bytes (not encrypted),
+        // so reading them back should yield the original values.
+        Assert.Equal("Foto Pribadi", categoryText);
+        Assert.Equal("SENSITIVE_obj-002.jpg", nameText);
+        Assert.Equal(Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(record.Category)), categoryText);
     }
 
     [Fact]

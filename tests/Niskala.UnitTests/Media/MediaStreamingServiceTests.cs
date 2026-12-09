@@ -42,7 +42,8 @@ public sealed class MediaStreamingServiceTests : IDisposable
         _keyManager = new VaultKeyManager(new Argon2KeyDerivation(), new AesGcmCryptoService());
 
         var objectsRoot = Path.Combine(_root, "objects");
-        _storage = new ObjectStorageService(objectsRoot, _metadataStore, _keyManager, _vmk);
+        _storage = new ObjectStorageService(objectsRoot, _metadataStore, _keyManager, _vmk, _dbFactory,
+            new AesGcmCryptoService());
         _streaming = new MediaStreamingService(_storage);
     }
 

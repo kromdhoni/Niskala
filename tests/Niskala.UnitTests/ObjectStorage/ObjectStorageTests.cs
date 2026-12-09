@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using Niskala.Security.ChunkedStorage;
 using Niskala.Security.Encryption;
@@ -40,7 +42,7 @@ public sealed class ObjectStorageTests : IDisposable
         _keyManager = new VaultKeyManager(new Argon2KeyDerivation(), _crypto);
 
         var objectsRoot = Path.Combine(_root, "objects");
-        _storage = new ObjectStorageService(objectsRoot, _metadataStore, _keyManager, _vmk);
+        _storage = new ObjectStorageService(objectsRoot, _metadataStore, _keyManager, _vmk, _dbFactory, _crypto);
     }
 
     public void Dispose()
@@ -197,6 +199,57 @@ public sealed class ObjectStorageTests : IDisposable
     public void Storage_OpenMissing_Throws()
     {
         Assert.Throws<FileNotFoundException>(() => _storage.OpenObject("nonexistent-id"));
+    }
+
+    [Fact]
+    public void Category_AddRenameDelete_Works()
+    {
+        using var store = _storage;
+
+        Assert.True(store.AddCategory("k1", "Kategori Satu", "#2ECC9B"));
+        Assert.True(store.AddCategory("k2", "Kategori Dua", "#10B981"));
+        Assert.False(store.AddCategory("k1", "Duplikat", "#000000")); // duplikat id
+
+        var categories = store.GetManagedCategories();
+        Assert.Equal(2, categories.Count(c => !c.IsSystem)); // default 5 + 2 baru = 7, non-sistem 2
+
+        Assert.True(store.RenameCategory("k1", "Kategori Satu Baru"));
+        var renamed = store.GetManagedCategories().First(c => c.Id == "k1");
+        Assert.Equal("Kategori Satu Baru", renamed.Name);
+
+        Assert.True(store.DeleteCategory("k2"));
+        Assert.True(store.DeleteCategory("k1"));
+        Assert.False(store.DeleteCategory("k1")); // sudah tidak ada
+    }
+
+    [Fact]
+    public void Category_UpdateObjectCategory_UpdatesRecord()
+    {
+        using var store = _storage;
+        var plaintext = RandomNumberGenerator.GetBytes(128);
+        using var ms = new MemoryStream(plaintext);
+        var record = store.StoreObject(ms, "Lama", "kat.jpg", "image/jpeg", plaintext.Length, Guid.NewGuid());
+
+        Assert.True(store.UpdateObjectCategory(record.ObjectId, "Baru"));
+
+        var updated = _metadataStore.Get(record.ObjectId);
+        Assert.Equal("Baru", updated.Category);
+    }
+
+    [Fact]
+    public void Category_GetObjectCategories_ReturnsDistinct()
+    {
+        using var store = _storage;
+        var plaintext = RandomNumberGenerator.GetBytes(64);
+        foreach (var name in new[] { "a.txt", "b.txt", "c.txt" })
+        {
+            using var ms = new MemoryStream(plaintext);
+            store.StoreObject(ms, "Kategori X", name, "text/plain", plaintext.Length, Guid.NewGuid());
+        }
+
+        var categories = store.GetObjectCategories();
+        Assert.Single(categories);
+        Assert.Equal("Kategori X", categories.Single());
     }
 
     [Fact]

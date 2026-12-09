@@ -24,8 +24,12 @@
                        Style="{StaticResource BaseTextStyle}" Margin="0,8,0,0" />
 
             <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <TextBlock Text="Cari:" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="SearchBox" Width="220" Margin="0,0,12,0"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="Kategori:" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <ComboBox x:Name="CategoryFilter" Width="200" Margin="0,0,12,0"
+                <ComboBox x:Name="CategoryFilter" Width="180" Margin="0,0,12,0"
+                          ItemsSource="{Binding Categories}"
                           SelectionChanged="OnCategoryFilterChanged" />
                 <Button Content="Muat Ulang" Style="{StaticResource GhostButtonStyle}"
                         Click="OnReloadClick" MinWidth="110" />

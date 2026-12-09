@@ -46,11 +46,14 @@ public static class CompositionRoot
         services.AddSingleton<Func<ISecureBuffer, ObjectStorageService>>(sp => vmk =>
         {
             var objectsRoot = Path.Combine(dataRoot, "objects");
+            var crypto = new AesGcmCryptoService();
             var metaStore = new EncryptedObjectStore(
                 new SqliteDbConnectionFactory(Path.Combine(dataRoot, "database", "vault.db")),
-                new AesGcmCryptoService(),
+                crypto,
                 vmk);
-            return new ObjectStorageService(objectsRoot, metaStore, sp.GetRequiredService<VaultKeyManager>(), vmk);
+            return new ObjectStorageService(objectsRoot, metaStore,
+                sp.GetRequiredService<VaultKeyManager>(), vmk,
+                new SqliteDbConnectionFactory(Path.Combine(dataRoot, "database", "vault.db")), crypto);
         });
 
         services.AddSingleton<CreateVaultViewModel>();
