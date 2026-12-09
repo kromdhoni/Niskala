@@ -166,6 +166,30 @@ public sealed class ObjectStorageService : IDisposable
         return _metadataStore.Delete(objectId);
     }
 
+    /// <summary>
+    /// Verifikasi integritas objek: setiap chunk ciphertext dicek SHA-256-nya
+    /// terhadap hash di manifest. Kembalikan true jika semua valid.
+    /// </summary>
+    public bool VerifyObjectIntegrity(string objectId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+
+        var record = _metadataStore.Get(objectId);
+        if (record == null)
+        {
+            return false;
+        }
+
+        var dek = _keyManager.UnwrapDek(
+            _vmk,
+            Guid.Parse(record.ObjectId),
+            record.DekNonce,
+            record.DekWrapped);
+
+        using var fileStream = new FileStream(record.ObjectPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return ObjectCryptoService.VerifyIntegrity(fileStream, dek, Guid.Parse(record.ObjectId));
+    }
+
     public IReadOnlyList<ObjectRecord> ListObjects()
     {
         return _metadataStore.ListAll();

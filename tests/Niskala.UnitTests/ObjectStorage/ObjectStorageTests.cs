@@ -200,6 +200,69 @@ public sealed class ObjectStorageTests : IDisposable
     }
 
     [Fact]
+    public void VerifyIntegrity_ValidObject_ReturnsTrue()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(2048);
+        using var ms = new MemoryStream(plaintext);
+
+        var record = _storage.StoreObject(
+            ms, "Kat", "integrity.pdf", "application/pdf", plaintext.Length, Guid.NewGuid());
+
+        Assert.True(_storage.VerifyObjectIntegrity(record.ObjectId));
+    }
+
+    [Fact]
+    public void VerifyIntegrity_TamperedByte_ReturnsFalse()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(2048);
+        using var ms = new MemoryStream(plaintext);
+
+        var record = _storage.StoreObject(
+            ms, "Kat", "integrity2.pdf", "application/pdf", plaintext.Length, Guid.NewGuid());
+
+        // Ubah 1 byte ciphertext di tengah file.
+        var bytes = File.ReadAllBytes(record.ObjectPath);
+        bytes[bytes.Length / 2] ^= 0xFF;
+        File.WriteAllBytes(record.ObjectPath, bytes);
+
+        Assert.False(_storage.VerifyObjectIntegrity(record.ObjectId));
+    }
+
+    [Fact]
+    public void VerifyIntegrity_TruncatedFile_ReturnsFalse()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(2048);
+        using var ms = new MemoryStream(plaintext);
+
+        var record = _storage.StoreObject(
+            ms, "Kat", "integrity3.pdf", "application/pdf", plaintext.Length, Guid.NewGuid());
+
+        // Potong file menjadi separuh.
+        var bytes = File.ReadAllBytes(record.ObjectPath);
+        File.WriteAllBytes(record.ObjectPath, bytes[..(bytes.Length / 2)]);
+
+        Assert.False(_storage.VerifyObjectIntegrity(record.ObjectId));
+    }
+
+    [Fact]
+    public void GetObjectMetadata_ReturnsRecord()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(100);
+        using var ms = new MemoryStream(plaintext);
+
+        var record = _storage.StoreObject(
+            ms, "Kat", "meta.pdf", "application/pdf", plaintext.Length, Guid.NewGuid());
+
+        var listed = _storage.ListObjects();
+        var found = listed.FirstOrDefault(r => r.ObjectId == record.ObjectId);
+        Assert.NotNull(found);
+        Assert.Equal("Kat", found.Category);
+        Assert.Equal("meta.pdf", found.Name);
+        Assert.Equal("application/pdf", found.ContentType);
+        Assert.Equal(plaintext.Length, found.SizeBytes);
+    }
+
+    [Fact]
     public void Import_Atomic_Success()
     {
         var plaintext = RandomNumberGenerator.GetBytes(2048);

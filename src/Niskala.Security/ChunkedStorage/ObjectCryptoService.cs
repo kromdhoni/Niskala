@@ -193,6 +193,129 @@ public static class ObjectCryptoService
         return new DecryptedObjectStream(encryptedSource, dek, objectId);
     }
 
+    /// <summary>
+    /// Verifikasi integritas objek chunked tanpa mendekripsi isi.
+    /// Setiap chunk ciphertext dicek SHA-256-nya terhadap hash di manifest.
+    /// Kembalikan true jika semua valid.
+    /// </summary>
+    public static bool VerifyIntegrity(Stream encryptedSource, byte[] dek, Guid objectId)
+    {
+        ArgumentNullException.ThrowIfNull(encryptedSource);
+        ArgumentNullException.ThrowIfNull(dek);
+
+        if (dek.Length != DekSize)
+        {
+            throw new ArgumentException($"DEK harus {DekSize} byte.", nameof(dek));
+        }
+
+        if (!encryptedSource.CanRead || !encryptedSource.CanSeek)
+        {
+            return false;
+        }
+
+        try
+        {
+            // Baca dan validasi header.
+            encryptedSource.Position = 0;
+            var header = new byte[HeaderSize];
+            if (encryptedSource.Read(header, 0, HeaderSize) != HeaderSize)
+            {
+                return false;
+            }
+
+            if (!header.AsSpan(0, 8).SequenceEqual(Encoding.UTF8.GetBytes(Magic)))
+            {
+                return false;
+            }
+
+            var version = BinaryPrimitives.ReadUInt16BigEndian(header.AsSpan(8, 2));
+            if (version != FormatVersion)
+            {
+                return false;
+            }
+
+            var totalChunks = BinaryPrimitives.ReadUInt64BigEndian(header.AsSpan(50, 8));
+            var noncePrefix = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(46, 4));
+            var headerObjectId = new Guid(header.AsSpan(30, 16));
+            if (headerObjectId != objectId)
+            {
+                return false;
+            }
+
+            // Baca manifest.
+            var fileLength = encryptedSource.Length;
+            encryptedSource.Position = fileLength - NonceSize;
+            var manifestNonce = new byte[NonceSize];
+            encryptedSource.ReadExactly(manifestNonce, 0, NonceSize);
+
+            var manifestCounter = BinaryPrimitives.ReadUInt64BigEndian(manifestNonce.AsSpan(4));
+            if (manifestCounter != totalChunks)
+            {
+                return false;
+            }
+
+            encryptedSource.Position = fileLength - NonceSize - 4;
+            var manifestLenBytes = new byte[4];
+            encryptedSource.ReadExactly(manifestLenBytes, 0, 4);
+            var manifestLen = BinaryPrimitives.ReadUInt32BigEndian(manifestLenBytes);
+
+            encryptedSource.Position = fileLength - NonceSize - 4 - manifestLen;
+            var manifestEncrypted = new byte[manifestLen];
+            encryptedSource.ReadExactly(manifestEncrypted, 0, manifestEncrypted.Length);
+
+            var aad = new byte[HeaderSize + 8];
+            header.CopyTo(aad, 0);
+            aad.AsSpan(HeaderSize, 8).Fill(0xFF);
+
+            using var crypto = new AesGcm(dek, TagSize);
+            var manifestCiphertext = new byte[manifestEncrypted.Length - TagSize];
+            var manifestTag = new byte[TagSize];
+            Buffer.BlockCopy(manifestEncrypted, 0, manifestCiphertext, 0, manifestCiphertext.Length);
+            Buffer.BlockCopy(manifestEncrypted, manifestCiphertext.Length, manifestTag, 0, TagSize);
+            var manifestBody = new byte[manifestCiphertext.Length];
+            crypto.Decrypt(manifestNonce, manifestCiphertext, manifestTag, manifestBody, aad);
+
+            var count = BinaryPrimitives.ReadUInt32BigEndian(manifestBody.AsSpan(0, 4));
+            if ((ulong)count != totalChunks)
+            {
+                return false;
+            }
+
+            // Verifikasi setiap chunk.
+            long fileOffset = HeaderSize;
+            var manifestOffset = 4;
+
+            for (var i = 0UL; i < count; i++)
+            {
+                var cipherLength = BinaryPrimitives.ReadUInt64BigEndian(manifestBody.AsSpan((int)manifestOffset, 8));
+                var expectedHash = new byte[32];
+                Buffer.BlockCopy(manifestBody, (int)manifestOffset + 8, expectedHash, 0, 32);
+                manifestOffset += 8 + 32;
+
+                encryptedSource.Position = fileOffset;
+                var ciphertextWithTag = new byte[cipherLength];
+                if (encryptedSource.Read(ciphertextWithTag, 0, (int)cipherLength) != (int)cipherLength)
+                {
+                    return false;
+                }
+
+                var actualHash = SHA256.HashData(ciphertextWithTag);
+                if (!actualHash.AsSpan().SequenceEqual(expectedHash))
+                {
+                    return false;
+                }
+
+                fileOffset += (long)cipherLength;
+            }
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static byte[] GetUInt32BytesBigEndian(uint value)
     {
         var bytes = new byte[4];
