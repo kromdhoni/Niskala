@@ -47,7 +47,8 @@
                     <Border Width="200" Height="220" Margin="8"
                             Background="{StaticResource SurfaceAltBrush}"
                             BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8">
+                            BorderThickness="1" CornerRadius="8"
+                            MouseLeftButtonUp="OnItemClick">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="140" />

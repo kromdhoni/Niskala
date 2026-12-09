@@ -30,4 +30,12 @@ public partial class GalleryView : Window
     {
         _viewModel.LoadItems();
     }
+
+    private void OnItemClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is System.Windows.FrameworkElement fe && fe.DataContext is MediaItemViewModel item)
+        {
+            _viewModel.SelectItem(item);
+        }
+    }
 }

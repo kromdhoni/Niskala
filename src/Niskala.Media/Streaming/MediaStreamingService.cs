@@ -12,9 +12,9 @@ public sealed class MediaStreamingService : IDisposable
     private readonly ObjectStorageService _storage;
     private bool _disposed;
 
-    public MediaStreamingService(ObjectStorageService storage)
+    public MediaStreamingService(ObjectStorageService? storage)
     {
-        _storage = storage ?? throw new ArgumentNullException(nameof(storage));
+        _storage = storage;
     }
 
     /// <summary>

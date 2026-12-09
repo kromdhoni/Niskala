@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Niskala.Application\Niskala.Application.csproj" />
+    <ProjectReference Include="..\Niskala.Media\Niskala.Media.csproj" />
     <ProjectReference Include="..\Niskala.Security\Niskala.Security.csproj" />
     <ProjectReference Include="..\Niskala.Storage\Niskala.Storage.csproj" />
   </ItemGroup>

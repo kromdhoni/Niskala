@@ -3,6 +3,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using Niskala.Desktop.ViewModels;
 using Niskala.Domain.Contracts;
+using Niskala.Storage.Database;
 
 namespace Niskala.Desktop.Views;
 
@@ -67,7 +68,21 @@ public partial class ShellWindow : Window
 
         var gallery = new GalleryView(_viewModel.Gallery);
         gallery.Owner = this;
+        _viewModel.Gallery.ItemSelected += OnGalleryItemSelected;
         gallery.ShowDialog();
+    }
+
+    private void OnGalleryItemSelected(object? sender, Niskala.Storage.Database.ObjectRecord? record)
+    {
+        if (record is null)
+        {
+            return;
+        }
+
+        var imageViewer = new ImageViewerView { DataContext = _viewModel.ImageViewer };
+        imageViewer.Owner = this;
+        _viewModel.ImageViewer.OpenCommand.Execute(record.ObjectId);
+        imageViewer.ShowDialog();
     }
 
     private void OnLogoutClick(object sender, RoutedEventArgs e)

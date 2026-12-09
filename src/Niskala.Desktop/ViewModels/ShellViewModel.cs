@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.Input;
 using Niskala.Application.Services;
 using Niskala.Desktop.ViewModels;
 using Niskala.Domain.Contracts;
+using Niskala.Media.Streaming;
+using Niskala.Security.ChunkedStorage;
 using Niskala.Security.MemoryProtection;
 using Niskala.Storage.ObjectStorage;
 
@@ -22,6 +24,7 @@ public sealed partial class ShellViewModel : ObservableObject
 
     private bool _idleFired;
     private ObjectStorageService? _storage;
+    private MediaStreamingService? _streaming;
 
     public event EventHandler? Locked;
 
@@ -36,10 +39,18 @@ public sealed partial class ShellViewModel : ObservableObject
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _storageFactory = storageFactory ?? throw new ArgumentNullException(nameof(storageFactory));
 
-        // Sesi sudah terbuka saat Shell dibuat: buat ObjectStorageService dan ViewModels turunan.
+        // Sesi sudah terbuka saat Shell dibuat: buat ObjectStorageService,
+        // media streaming service, dan ViewModels turunan.
         _storage = _service.Session.UseVmk(vmk => _storageFactory(SecureBuffer.From(vmk.ToArray())));
+        _streaming = new MediaStreamingService(_storage);
         Dashboard = new DashboardViewModel(_storage);
         Gallery = new GalleryViewModel(_storage);
+        ImageViewer = new ImageViewerViewModel(_streaming);
+        VideoPlayer = new VideoPlayerViewModel(objectId =>
+        {
+            var stream = (DecryptedObjectStream)_storage!.OpenObject(objectId);
+            return new VlcMediaPlayer(stream);
+        });
     }
 
     public string StatusText => Properties.Strings.ShellStatusUnlocked;
@@ -52,9 +63,15 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public ObjectStorageService? Storage => _storage;
 
+    public MediaStreamingService Streaming => _streaming;
+
     public DashboardViewModel Dashboard { get; }
 
     public GalleryViewModel Gallery { get; }
+
+    public ImageViewerViewModel ImageViewer { get; }
+
+    public VideoPlayerViewModel VideoPlayer { get; }
 
     [RelayCommand]
     private void Lock() => DoLock();

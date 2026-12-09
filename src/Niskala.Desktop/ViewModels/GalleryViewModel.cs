@@ -57,8 +57,7 @@ public sealed partial class GalleryViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void SelectItem(MediaItemViewModel? item)
+    public void SelectItem(MediaItemViewModel? item)
     {
         if (item is null)
         {
