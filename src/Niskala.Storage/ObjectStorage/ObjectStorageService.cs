@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Security.Cryptography;
 using Niskala.Domain.Contracts;
 using Niskala.Security.ChunkedStorage;
@@ -168,6 +169,58 @@ public sealed class ObjectStorageService : IDisposable
     public IReadOnlyList<ObjectRecord> ListObjects()
     {
         return _metadataStore.ListAll();
+    }
+
+    /// <summary>
+    /// Pemulihan saat startup: hapus berkas sementara (.tmp), berkas objek
+    /// yang tidak ada di basis data, dan catatan basis data yang berkas-nya
+    /// sudah hilang. Dipanggil setelah crash import untuk memastikan tidak
+    /// ada objek setengah jadi yang tersisa.
+    /// </summary>
+    public void RecoverOrphans()
+    {
+        // 1. Hapus semua berkas .tmp di objects/
+        foreach (var tmpFile in Directory.GetFiles(_objectsRoot, "*.tmp", SearchOption.AllDirectories))
+        {
+            try
+            {
+                File.Delete(tmpFile);
+            }
+            catch (IOException)
+            {
+            }
+        }
+
+        // 2. Kumpulkan semua path objek yang ada di basis data.
+        var dbRecords = _metadataStore.ListAll();
+        var dbPaths = new HashSet<string>(dbRecords.Select(r => r.ObjectPath), StringComparer.OrdinalIgnoreCase);
+
+        // 3. Hapus berkas objek yang tidak ada di basis data (orphaned file).
+        foreach (var dir in Directory.GetDirectories(_objectsRoot))
+        {
+            foreach (var file in Directory.GetFiles(dir, "*.nisk"))
+            {
+                if (!dbPaths.Contains(file))
+                {
+                    try
+                    {
+                        File.Delete(file);
+                    }
+                    catch (IOException)
+                    {
+                    }
+                }
+            }
+        }
+
+        // 4. Hapus catatan basis data yang berkas-nya sudah hilang (orphaned record).
+        foreach (var record in dbRecords.ToList())
+        {
+            if (!File.Exists(record.ObjectPath))
+            {
+                _metadataStore.Delete(record.ObjectId);
+            }
+        }
     }
 
     public void Dispose()

@@ -198,4 +198,84 @@ public sealed class ObjectStorageTests : IDisposable
     {
         Assert.Throws<FileNotFoundException>(() => _storage.OpenObject("nonexistent-id"));
     }
+
+    [Fact]
+    public void Import_Atomic_Success()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(2048);
+        using var ms = new MemoryStream(plaintext);
+
+        var record = _storage.StoreObject(
+            ms, "Dokumen", "rahasia.pdf", "application/pdf", plaintext.Length, Guid.NewGuid());
+
+        // File ada di disk dan record ada di DB.
+        Assert.True(File.Exists(record.ObjectPath));
+        var dbRecord = _metadataStore.Get(record.ObjectId);
+        Assert.NotNull(dbRecord);
+        Assert.Equal(record.ObjectId, dbRecord.ObjectId);
+
+        // Buka kembali dan verifikasi isi.
+        using var stream = _storage.OpenObject(record.ObjectId);
+        var readBack = new byte[plaintext.Length];
+        var totalRead = 0;
+        while (totalRead < readBack.Length)
+        {
+            var n = stream.Read(readBack, totalRead, readBack.Length - totalRead);
+            if (n == 0)
+            {
+                break;
+            }
+            totalRead += n;
+        }
+        Assert.Equal(plaintext, readBack);
+    }
+
+    [Fact]
+    public void RecoverOrphans_CleansTempFiles()
+    {
+        var tempFile = Path.Combine(_root, "objects", "xx", "orphan.tmp");
+        Directory.CreateDirectory(Path.GetDirectoryName(tempFile)!);
+        File.WriteAllBytes(tempFile, RandomNumberGenerator.GetBytes(16));
+
+        _storage.RecoverOrphans();
+
+        Assert.False(File.Exists(tempFile));
+    }
+
+    [Fact]
+    public void RecoverOrphans_CleansOrphanedFile()
+    {
+        var orphanPath = Path.Combine(_root, "objects", "yy", "orphan.nisk");
+        Directory.CreateDirectory(Path.GetDirectoryName(orphanPath)!);
+        File.WriteAllBytes(orphanPath, RandomNumberGenerator.GetBytes(16));
+
+        _storage.RecoverOrphans();
+
+        Assert.False(File.Exists(orphanPath));
+    }
+
+    [Fact]
+    public void RecoverOrphans_CleansOrphanedDbRecord()
+    {
+        // Simpan record ke DB tanpa berkas objek.
+        var record = new ObjectRecord(
+            ObjectId: Guid.NewGuid().ToString("N"),
+            VaultId: Guid.NewGuid().ToString("N"),
+            Category: "Kat",
+            Name: "missing.pdf",
+            ContentType: "application/pdf",
+            SizeBytes: 100,
+            CreatedAt: DateTime.UtcNow,
+            DekWrapped: RandomNumberGenerator.GetBytes(60),
+            DekNonce: RandomNumberGenerator.GetBytes(12),
+            ChunkCount: 1,
+            ManifestHash: RandomNumberGenerator.GetBytes(32),
+            ObjectPath: Path.Combine(_root, "objects", "zz", "missing.nisk"));
+
+        _metadataStore.Insert(record);
+
+        _storage.RecoverOrphans();
+
+        Assert.Null(_metadataStore.Get(record.ObjectId));
+    }
 }
