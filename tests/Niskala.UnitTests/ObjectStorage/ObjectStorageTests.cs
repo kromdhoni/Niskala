@@ -1,0 +1,201 @@
+using System.IO;
+using System.Security.Cryptography;
+using Niskala.Security.ChunkedStorage;
+using Niskala.Security.Encryption;
+using Niskala.Security.KeyDerivation;
+using Niskala.Security.KeyManagement;
+using Niskala.Security.MemoryProtection;
+using Niskala.Storage.Database;
+using Niskala.Storage.ObjectStorage;
+using Xunit;
+
+namespace Niskala.UnitTests.ObjectStorage;
+
+/// <summary>
+/// Uji ObjectCryptoService (enkripsi/dekripsi chunked) dan
+/// ObjectStorageService (simpan/baca objek terenkripsi ke berkas).
+/// </summary>
+public sealed class ObjectStorageTests : IDisposable
+{
+    private readonly string _root;
+    private readonly SqliteDbConnectionFactory _dbFactory;
+    private readonly VaultDbContext _dbContext;
+    private readonly EncryptedObjectStore _metadataStore;
+    private readonly AesGcmCryptoService _crypto;
+    private readonly SecureBuffer _vmk;
+    private readonly VaultKeyManager _keyManager;
+    private readonly ObjectStorageService _storage;
+
+    public ObjectStorageTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "niskala-objtest-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+
+        var dbPath = Path.Combine(_root, "database", "vault.db");
+        _dbFactory = new SqliteDbConnectionFactory(dbPath);
+        _dbContext = new VaultDbContext(_dbFactory);
+        _metadataStore = new EncryptedObjectStore(_dbFactory, new AesGcmCryptoService(), CreateVmK());
+        _vmk = CreateVmK();
+        _crypto = new AesGcmCryptoService();
+        _keyManager = new VaultKeyManager(new Argon2KeyDerivation(), _crypto);
+
+        var objectsRoot = Path.Combine(_root, "objects");
+        _storage = new ObjectStorageService(objectsRoot, _metadataStore, _keyManager, _vmk);
+    }
+
+    public void Dispose()
+    {
+        _storage.Dispose();
+        _vmk.Dispose();
+        _dbContext.Dispose();
+        _dbFactory.Dispose();
+
+        try
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private static SecureBuffer CreateVmK()
+    {
+        var bytes = RandomNumberGenerator.GetBytes(32);
+        return SecureBuffer.From(bytes);
+    }
+
+    [Fact]
+    public void Crypto_EncryptDecrypt_Roundtrip()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(10 * 1024 * 1024); // 10 MB
+        using var ms = new MemoryStream(plaintext);
+        var dek = RandomNumberGenerator.GetBytes(32);
+
+        using var output = new MemoryStream();
+        var result = ObjectCryptoService.Encrypt(ms, output, dek, Guid.NewGuid(), Guid.NewGuid());
+
+        Assert.True(result.EncryptedLength > plaintext.Length);
+
+        // Buka kembali dan verifikasi
+        output.Position = 0;
+        using var decrypted = ObjectCryptoService.OpenRead(output, dek, result.ObjectId);
+        var readBack = new byte[plaintext.Length];
+        var totalRead = 0;
+        while (totalRead < readBack.Length)
+        {
+            var n = decrypted.Read(readBack, totalRead, readBack.Length - totalRead);
+            if (n == 0)
+            {
+                break;
+            }
+            totalRead += n;
+        }
+
+        Assert.Equal(plaintext, readBack);
+    }
+
+    [Fact]
+    public void Crypto_AfterLock_ReadThrows()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(1024);
+        using var ms = new MemoryStream(plaintext);
+        var dek = RandomNumberGenerator.GetBytes(32);
+        var objectId = Guid.NewGuid();
+
+        using var output = new MemoryStream();
+        ObjectCryptoService.Encrypt(ms, output, dek, Guid.NewGuid(), objectId);
+        output.Position = 0;
+
+        using var stream = (DecryptedObjectStream)ObjectCryptoService.OpenRead(output, dek, objectId);
+        stream.Lock();
+
+        Assert.Throws<ObjectDisposedException>(() => stream.Read(new byte[10], 0, 10));
+        Assert.Throws<ObjectDisposedException>(() => stream.Seek(0, SeekOrigin.Begin));
+        Assert.True(stream.IsLocked);
+    }
+
+    [Fact]
+    public void Storage_StoreAndOpenObject_Roundtrip()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(5 * 1024 * 1024); // 5 MB
+        using var ms = new MemoryStream(plaintext);
+
+        var record = _storage.StoreObject(
+            ms,
+            "Foto Pribadi",
+            "foto_sensitif.jpg",
+            "image/jpeg",
+            plaintext.Length,
+            Guid.NewGuid());
+
+        Assert.NotNull(record);
+        Assert.Equal("Foto Pribadi", record.Category);
+        Assert.Equal("foto_sensitif.jpg", record.Name);
+        Assert.Equal("image/jpeg", record.ContentType);
+        Assert.Equal(plaintext.Length, record.SizeBytes);
+
+        // Buka kembali dan verifikasi isi
+        using var stream = _storage.OpenObject(record.ObjectId);
+        var readBack = new byte[plaintext.Length];
+        var totalRead = 0;
+        while (totalRead < readBack.Length)
+        {
+            var n = stream.Read(readBack, totalRead, readBack.Length - totalRead);
+            if (n == 0)
+            {
+                break;
+            }
+            totalRead += n;
+        }
+
+        Assert.Equal(plaintext, readBack);
+    }
+
+    [Fact]
+    public void Storage_DeleteObject_RemovesRecordAndFile()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(1024);
+        using var ms = new MemoryStream(plaintext);
+
+        var record = _storage.StoreObject(
+            ms, "Kat", "file.txt", "text/plain", plaintext.Length, Guid.NewGuid());
+
+        Assert.True(_storage.DeleteObject(record.ObjectId));
+        Assert.Null(_metadataStore.Get(record.ObjectId));
+        Assert.False(File.Exists(record.ObjectPath));
+    }
+
+    [Fact]
+    public void Storage_DeleteMissing_ReturnsFalse()
+    {
+        Assert.False(_storage.DeleteObject("nonexistent-id"));
+    }
+
+    [Fact]
+    public void Storage_ListObjects_ReturnsAll()
+    {
+        var records = new List<string>();
+        for (var i = 0; i < 3; i++)
+        {
+            var plaintext = RandomNumberGenerator.GetBytes(100);
+            using var ms = new MemoryStream(plaintext);
+            var record = _storage.StoreObject(
+                ms, "Kat", $"file{i}.txt", "text/plain", plaintext.Length, Guid.NewGuid());
+            records.Add(record.ObjectId);
+        }
+
+        var listed = _storage.ListObjects();
+        Assert.Equal(3, listed.Count);
+        foreach (var id in records)
+        {
+            Assert.Contains(listed, r => r.ObjectId == id);
+        }
+    }
+
+    [Fact]
+    public void Storage_OpenMissing_Throws()
+    {
+        Assert.Throws<FileNotFoundException>(() => _storage.OpenObject("nonexistent-id"));
+    }
+}
