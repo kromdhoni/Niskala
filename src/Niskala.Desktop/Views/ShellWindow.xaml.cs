@@ -116,6 +116,30 @@ public partial class ShellWindow : Window
         securityCenter.ShowDialog();
     }
 
+    private void OnTrashClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.Trash is null)
+        {
+            return;
+        }
+
+        var trash = new TrashView(_viewModel.Trash);
+        trash.Owner = this;
+        trash.ShowDialog();
+    }
+
+    private void OnChangePasswordClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.ChangePasswordViewModel is null)
+        {
+            return;
+        }
+
+        var changePassword = new ChangePasswordView(_viewModel.ChangePasswordViewModel);
+        changePassword.Owner = this;
+        changePassword.ShowDialog();
+    }
+
     private void OnLogoutClick(object sender, RoutedEventArgs e)
     {
         _viewModel.LockCommand.Execute(null);

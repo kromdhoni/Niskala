@@ -67,6 +67,8 @@
                         Click="OnSecurityClick" />
                 <Button Content="Ganti Password" Style="{StaticResource NavItem}"
                         Click="OnChangePasswordClick" />
+                <Button Content="Trash" Style="{StaticResource NavItem}"
+                        Click="OnTrashClick" />
                 <Button Content="Pengaturan" Style="{StaticResource NavItem}" IsEnabled="False" />
             </StackPanel>
 

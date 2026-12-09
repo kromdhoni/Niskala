@@ -79,6 +79,13 @@
 
             <TextBlock Text="{Binding IntegrityStatus}" Style="{StaticResource BaseTextStyle}"
                        Margin="0,8,0,0" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
+                       Margin="0,4,0,0" Foreground="{StaticResource MutedBrush}" />
+
+            <TextBlock Text="Objek yang rusak:" Style="{StaticResource CaptionTextStyle}"
+                       Margin="0,16,0,8" />
+            <ListBox ItemsSource="{Binding CorruptObjectNames}" Height="120"
+                     Visibility="{Binding CorruptObjectNames.Count, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
         </StackPanel>
     </Grid>
 </Window>

@@ -60,6 +60,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         SecurityCenter = _storage is not null ? new SecurityCenterViewModel(_storage) : null;
         Backup = backupViewModel;
         ChangePasswordViewModel = changePasswordViewModel;
+        Trash = _storage is not null ? new TrashViewModel(_storage) : null;
     }
 
     public string StatusText => Properties.Strings.ShellStatusUnlocked;
@@ -87,6 +88,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public BackupViewModel Backup { get; }
 
     public ChangePasswordViewModel ChangePasswordViewModel { get; }
+
+    public TrashViewModel Trash { get; }
 
     [RelayCommand]
     private void Lock() => DoLock();

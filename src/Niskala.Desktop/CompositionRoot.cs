@@ -66,6 +66,7 @@ public static class CompositionRoot
         });
         services.AddTransient<BackupViewModel>();
         services.AddTransient<ChangePasswordViewModel>();
+        services.AddTransient<TrashViewModel>();
 
         return services.BuildServiceProvider();
     }

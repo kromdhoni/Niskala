@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,9 +16,9 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
 {
     private readonly ObjectStorageService _storage;
 
-    public SecurityCenterViewModel(ObjectStorageService storage)
+    public SecurityCenterViewModel(ObjectStorageService? storage)
     {
-        _storage = storage ?? throw new ArgumentNullException(nameof(storage));
+        _storage = storage;
     }
 
     [ObservableProperty]
@@ -44,6 +45,9 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
     [ObservableProperty]
     private bool _isScanning;
 
+    [ObservableProperty]
+    private ObservableCollection<string> _corruptObjectNames = new();
+
     [RelayCommand]
     private void ScanIntegrity()
     {
@@ -56,6 +60,7 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
             TotalSizeBytes = records.Sum(r => r.SizeBytes);
 
             int healthy = 0, corrupt = 0;
+            var corruptNames = new List<string>();
             foreach (var record in records)
             {
                 if (_storage.VerifyObjectIntegrity(record.ObjectId))
@@ -65,11 +70,13 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
                 else
                 {
                     corrupt++;
+                    corruptNames.Add(record.Name);
                 }
             }
 
             HealthyObjects = healthy;
             CorruptObjects = corrupt;
+            CorruptObjectNames = new ObservableCollection<string>(corruptNames);
             IntegrityStatus = corrupt == 0
                 ? $"Semua {healthy} objek utuh"
                 : $"{corrupt} dari {healthy + corrupt} objek RUSAK";
