@@ -1,0 +1,68 @@
+using System.Data.Common;
+using Microsoft.Data.Sqlite;
+
+namespace Niskala.Storage.Database;
+
+/// <summary>
+/// Kelola siklus hidup koneksi SQLite dan inisialisasi skema. Setiap
+/// operasi basis data membuka koneksi baru dari pabrik, menjamin tidak
+/// ada koneksi bocor dan transaksi tunggal per operasi.
+/// </summary>
+public sealed class VaultDbContext : IDisposable
+{
+    private readonly IDbConnectionFactory _factory;
+    private bool _disposed;
+
+    public VaultDbContext(IDbConnectionFactory factory)
+    {
+        _factory = factory ?? throw new ArgumentNullException(nameof(factory));
+
+        var directory = Path.GetDirectoryName(_factory.DatabasePath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        using var connection = _factory.CreateConnection();
+        connection.Open();
+        ExecuteNonQuery(connection, Schema.CreateTable);
+        ExecuteNonQuery(connection, Schema.CreateIndexes);
+        SetWalMode(connection);
+    }
+
+    public DbConnection OpenConnection()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var connection = _factory.CreateConnection();
+        connection.Open();
+        return connection;
+    }
+
+    private static void ExecuteNonQuery(DbConnection connection, string sql)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.ExecuteNonQuery();
+    }
+
+    private static void SetWalMode(DbConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA journal_mode=WAL;";
+        command.ExecuteNonQuery();
+
+        using var syncCommand = connection.CreateCommand();
+        syncCommand.CommandText = "PRAGMA synchronous=NORMAL;";
+        syncCommand.ExecuteNonQuery();
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            _disposed = true;
+        }
+
+        GC.SuppressFinalize(this);
+    }
+}
