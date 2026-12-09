@@ -35,7 +35,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         IdleLockController idle,
         IClock clock,
         Func<ISecureBuffer, ObjectStorageService> storageFactory,
-        BackupViewModel backupViewModel)
+        BackupViewModel backupViewModel,
+        ChangePasswordViewModel changePasswordViewModel)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
         _idle = idle ?? throw new ArgumentNullException(nameof(idle));
@@ -58,6 +59,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         });
         SecurityCenter = _storage is not null ? new SecurityCenterViewModel(_storage) : null;
         Backup = backupViewModel;
+        ChangePasswordViewModel = changePasswordViewModel;
     }
 
     public string StatusText => Properties.Strings.ShellStatusUnlocked;
@@ -83,6 +85,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public SecurityCenterViewModel SecurityCenter { get; }
 
     public BackupViewModel Backup { get; }
+
+    public ChangePasswordViewModel ChangePasswordViewModel { get; }
 
     [RelayCommand]
     private void Lock() => DoLock();

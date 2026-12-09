@@ -65,6 +65,8 @@
                 <Button Content="Ekspor" Style="{StaticResource NavItem}" IsEnabled="False" />
                 <Button Content="Keamanan" Style="{StaticResource NavItem}"
                         Click="OnSecurityClick" />
+                <Button Content="Ganti Password" Style="{StaticResource NavItem}"
+                        Click="OnChangePasswordClick" />
                 <Button Content="Pengaturan" Style="{StaticResource NavItem}" IsEnabled="False" />
             </StackPanel>
 

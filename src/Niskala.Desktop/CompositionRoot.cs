@@ -65,6 +65,7 @@ public static class CompositionRoot
             return new BackupService(Path.Combine(dataRoot, "vaults"), crypto);
         });
         services.AddTransient<BackupViewModel>();
+        services.AddTransient<ChangePasswordViewModel>();
 
         return services.BuildServiceProvider();
     }

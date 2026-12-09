@@ -47,6 +47,14 @@ public sealed class VaultKeyManager
     }
 
     /// <summary>
+    /// Derives a KEK from password using the KDF.
+    /// </summary>
+    public byte[] DeriveKey(string password, byte[] salt, uint memoryKiB, uint iterations, uint parallelism)
+    {
+        return _kdf.DeriveKey(password, salt, memoryKiB, iterations, parallelism);
+    }
+
+    /// <summary>
     /// Generates a VMK and recovery key, wraps the VMK under both credentials, and returns the validated header.
     /// </summary>
     public VaultCreationResult Create(string password, VaultCreationOptions? options = null)

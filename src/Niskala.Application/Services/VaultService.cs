@@ -6,6 +6,7 @@ using Niskala.Domain.Entities;
 using Niskala.Domain.Enums;
 using Niskala.Security.Authentication;
 using Niskala.Security.KeyManagement;
+using Niskala.Security.MemoryProtection;
 
 namespace Niskala.Application.Services;
 
@@ -352,6 +353,106 @@ public sealed class VaultService : IDisposable
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>
+    /// Mengganti password vault tanpa mengenkripsi ulang media.
+    /// VMK di-wrap ulang dengan KEK baru yang berasal dari password baru.
+    /// </summary>
+    public UnlockResult ChangePassword(string oldPassword, string newPassword)
+    {
+        ArgumentNullException.ThrowIfNull(oldPassword);
+        ArgumentNullException.ThrowIfNull(newPassword);
+
+        if (!_session.IsUnlocked)
+        {
+            return UnlockResult.Failed(UnlockResult.InvalidCredentials);
+        }
+
+        var remaining = _delay.RemainingDelay(_clock.UtcNow);
+        if (remaining > TimeSpan.Zero)
+        {
+            return UnlockResult.Failed(UnlockResult.RetryAfterCode, remaining);
+        }
+
+        var vaultId = _session.VaultId;
+        if (vaultId is null)
+        {
+            return UnlockResult.Failed(UnlockResult.InvalidCredentials);
+        }
+
+        // Baca header untuk mendapatkan parameter KDF dan wrapped VMK saat ini
+        var headerPath = ComputeHeaderPath(vaultId.Value);
+        VaultHeader header;
+        try
+        {
+            header = _store.Read(headerPath);
+        }
+        catch (Exception)
+        {
+            return UnlockResult.Failed(UnlockResult.InvalidFormat);
+        }
+
+        // Verifikasi password lama dengan mencoba unwrap VMK
+        ISecureBuffer? vmk = null;
+        try
+        {
+            vmk = _keys.UnlockWithPassword(header, oldPassword);
+        }
+        catch (CryptographicException)
+        {
+            _delay.RecordFailure();
+            var retryAfter = _delay.RemainingDelay(_clock.UtcNow);
+            _audit.Append(
+                AuditEventType.AuthFailure,
+                $"vault={vaultId.Value:D}; method=change_password");
+            return UnlockResult.Failed(UnlockResult.InvalidCredentials, retryAfter);
+        }
+
+        try
+        {
+            // Derive KEK baru dari password baru dengan parameter KDF yang sama
+            var newKek = _keys.DeriveKey(
+                newPassword,
+                header.PasswordSalt,
+                header.KdfMemoryKiB,
+                header.KdfIterations,
+                header.KdfParallelism);
+
+            // Re-wrap VMK dengan KEK baru: enkripsi VMK bytes dengan newKek sebagai key
+            using var newKekBuffer = SecureBuffer.From(newKek);
+            var newWrappedVmk = _keys.WrapDek(
+                newKekBuffer,
+                header.VaultId,
+                vmk.Span, // VMK bytes sebagai plaintext yang di-wrap
+                out var newNonce);
+
+            // Buat header baru dengan wrapped VMK yang baru
+            var newHeader = header with
+            {
+                WrappedVmkPassword = newWrappedVmk
+            };
+
+            // Tulis header baru
+            _store.WriteAtomic(headerPath, newHeader);
+
+            _delay.RecordSuccess();
+            _audit.Append(
+                AuditEventType.AuthSuccess,
+                $"vault={vaultId.Value:D}; method=change_password");
+
+            return UnlockResult.Unlocked();
+        }
+        catch
+        {
+            _delay.RecordFailure();
+            var retryAfter = _delay.RemainingDelay(_clock.UtcNow);
+            return UnlockResult.Failed(UnlockResult.InvalidCredentials, retryAfter);
+        }
+        finally
+        {
+            vmk?.Dispose();
+        }
     }
 
     private void ThrowIfDisposed()
