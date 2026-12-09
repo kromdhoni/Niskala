@@ -57,6 +57,7 @@ public static class CompositionRoot
         });
 
         services.AddSingleton<CreateVaultViewModel>();
+        services.AddTransient<ShellViewModel>();
 
         return services.BuildServiceProvider();
     }

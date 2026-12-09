@@ -16,6 +16,7 @@ public partial class ShellWindow : Window
     private readonly ShellViewModel _viewModel;
     private readonly IClock _clock;
     private readonly DispatcherTimer _timer;
+    private Window? _imageViewerWindow;
 
     public ShellWindow(ShellViewModel viewModel, IClock clock)
     {
@@ -25,6 +26,7 @@ public partial class ShellWindow : Window
         DataContext = _viewModel;
 
         _viewModel.Locked += (_, _) => CloseWithLock();
+        _viewModel.PanicLockRequested += OnPanicLockRequested;
 
         _viewModel.TouchActivity(_clock.UtcNow);
 
@@ -39,6 +41,13 @@ public partial class ShellWindow : Window
         ContentArea.Content = new DashboardView { DataContext = _viewModel.Dashboard };
     }
 
+    private void OnPanicLockRequested(object? sender, EventArgs e)
+    {
+        // Tutup jendela viewer gambar jika terbuka.
+        _imageViewerWindow?.Close();
+        _imageViewerWindow = null;
+    }
+
     private void OnUserActivity(object sender, MouseEventArgs args)
         => _viewModel.TouchActivity(_clock.UtcNow);
 
@@ -47,7 +56,15 @@ public partial class ShellWindow : Window
         if (args.Key == Key.L
             && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
         {
-            (_viewModel.LockCommand as ICommand)?.Execute(null);
+            if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
+            {
+                // Panic Lock: Ctrl+Shift+L
+                (_viewModel.PanicLockCommand as ICommand)?.Execute(null);
+            }
+            else
+            {
+                (_viewModel.LockCommand as ICommand)?.Execute(null);
+            }
             return;
         }
 
@@ -79,10 +96,12 @@ public partial class ShellWindow : Window
             return;
         }
 
-        var imageViewer = new ImageViewerView { DataContext = _viewModel.ImageViewer };
-        imageViewer.Owner = this;
+        _imageViewerWindow?.Close();
+        _imageViewerWindow = new ImageViewerView { DataContext = _viewModel.ImageViewer };
+        _imageViewerWindow.Owner = this;
+        _imageViewerWindow.Closed += (_, _) => _imageViewerWindow = null;
         _viewModel.ImageViewer.OpenCommand.Execute(record.ObjectId);
-        imageViewer.ShowDialog();
+        _imageViewerWindow.Show();
     }
 
     private void OnSecurityClick(object sender, RoutedEventArgs e)

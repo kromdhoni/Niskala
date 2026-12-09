@@ -15,7 +15,7 @@ namespace Niskala.Desktop.ViewModels;
 /// decision (driven by a window timer), the manual lock command, and the
 /// placeholder navigation for later phases.
 /// </summary>
-public sealed partial class ShellViewModel : ObservableObject
+public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly VaultService _service;
     private readonly IdleLockController _idle;
@@ -25,6 +25,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private bool _idleFired;
     private ObjectStorageService? _storage;
     private MediaStreamingService? _streaming;
+    private VlcMediaPlayer? _videoPlayer;
 
     public event EventHandler? Locked;
 
@@ -49,7 +50,9 @@ public sealed partial class ShellViewModel : ObservableObject
         VideoPlayer = new VideoPlayerViewModel(objectId =>
         {
             var stream = (DecryptedObjectStream)_storage!.OpenObject(objectId);
-            return new VlcMediaPlayer(stream);
+            var player = new VlcMediaPlayer(stream);
+            _videoPlayer = player;
+            return player;
         });
         SecurityCenter = _storage is not null ? new SecurityCenterViewModel(_storage) : null;
     }
@@ -78,6 +81,24 @@ public sealed partial class ShellViewModel : ObservableObject
 
     [RelayCommand]
     private void Lock() => DoLock();
+
+    [RelayCommand]
+    private void PanicLock() => DoPanicLock();
+
+    private void DoPanicLock()
+    {
+        // Hentikan pemutaran video jika berlangsung.
+        _videoPlayer?.Stop();
+        _videoPlayer?.Lock();
+
+        // Tutup jendela viewer gambar jika terbuka (dipanggil dari ShellWindow melalui event).
+        PanicLockRequested?.Invoke(this, EventArgs.Empty);
+
+        // Kunci aplikasi.
+        DoLock();
+    }
+
+    public event EventHandler? PanicLockRequested;
 
     /// <summary>
     /// Records user activity so the idle timer restarts.
@@ -111,5 +132,10 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         _service.Lock();
         Locked?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Dispose()
+    {
+        _videoPlayer?.Dispose();
     }
 }
