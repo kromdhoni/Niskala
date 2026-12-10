@@ -4,7 +4,7 @@
     Id="*"
     Name="Niskala"
     Language="1033"
-    Version="1.0.2.0"
+    Version="1.0.3.0"
     Manufacturer="Niskala"
     UpgradeCode="7C3A1F2E-8B4D-4E1A-9C3F-5D6B7E8F9A0B">
 
@@ -12,27 +12,60 @@
       InstallerVersion="500"
       Compressed="yes"
       InstallScope="perMachine"
-      Description="Niskala - Secure media application"
-      Comments="Niskala installer"
-      Manufacturer="Niskala"/>
+      Description="Niskala 1.0.3 - Secure media application"
+      Comments="Niskala 1.0.3 | Publisher: Niskala | Version: 1.0.3.0"
+      Manufacturer="Niskala"
+      Keywords="Installer,MSI,Media" />
 
-    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Niskala is already installed." />
+    <MajorUpgrade
+      AllowSameVersionUpgrades="yes"
+      DowngradeErrorMessage="A newer version of Niskala is already installed." />
 
     <MediaTemplate EmbedCab="yes" />
 
-    <!-- Application icon (path injected by build script) -->
+    <!-- Icon shown in Add/Remove Programs and shortcuts (path injected by build script) -->
     <Icon Id="NiskalaIcon" SourceFile="__ICON_PATH__" />
+    <Property Id="ARPPRODUCTICON" Value="NiskalaIcon" />
+    <Property Id="ARPCOMMENTS" Value="Niskala 1.0.3 - Secure media application" />
+    <Property Id="ARPCONTACT" Value="Niskala" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/kromdhoni/Niskala" />
 
-    <Feature Id="MainFeature" Title="Niskala" Level="1">
+    <!-- Property that drives the "Custom install folder" wizard page -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR" />
+
+    <!-- Professional wizard UI: Welcome -> Install Folder -> Verify -> Progress -> Complete.
+         The license agreement page is skipped because Niskala is a personal-use app. -->
+    <UIRef Id="WixUI_InstallDir" />
+
+    <!-- Skip the license page: disable the stock LicenseAgreementDlg jump,
+         then send Welcome's Next straight to the folder picker. -->
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="LicenseAgreementDlg">0</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg">1</Publish>
+    </UI>
+
+    <Feature Id="MainFeature" Title="Niskala" Level="1" ConfigurableDirectory="INSTALLDIR">
       <ComponentGroupRef Id="AppComponents" />
       <ComponentGroupRef Id="PublishedFiles" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="UninstallShortcut" />
     </Feature>
 
     <!-- Directory structure -->
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFilesFolder" Name="PFiles">
         <Directory Id="INSTALLDIR" Name="Niskala">
+          <!-- Application files are injected here by the build script -->
         </Directory>
+      </Directory>
+
+      <!-- Desktop -->
+      <Directory Id="DesktopFolder" Name="Desktop" />
+
+      <!-- Start Menu -->
+      <Directory Id="ProgramMenuFolder" Name="Programs">
+        <Directory Id="ApplicationProgramsFolder" Name="Niskala" />
       </Directory>
     </Directory>
 
@@ -45,6 +78,62 @@
     <ComponentGroup Id="PublishedFiles" Directory="INSTALLDIR">
       <!-- Published files are injected by build script -->
     </ComponentGroup>
+
+    <!-- Desktop shortcut: registry value under HKCU is the KeyPath (satisfies ICE38/ICE43) -->
+    <Component Id="DesktopShortcut" Guid="{D4E5F6A7-B8C9-0123-DEF0-4567890123DE}" Directory="DesktopFolder">
+      <Shortcut
+        Id="NiskalaDesktopShortcut"
+        Name="Niskala"
+        Description="Niskala - Secure media application"
+        Target="[INSTALLDIR]Niskala.Desktop.exe"
+        WorkingDirectory="INSTALLDIR"
+        Icon="NiskalaIcon" />
+      <RegistryValue
+        Root="HKCU"
+        Key="Software\Niskala\Shortcuts"
+        Name="Desktop"
+        Type="integer"
+        Value="1"
+        KeyPath="yes" />
+    </Component>
+
+    <!-- Start Menu shortcut + Uninstall shortcut -->
+    <Component Id="StartMenuShortcut" Guid="{E5F6A7B8-C9D0-1234-EF01-5678901234EF}" Directory="ApplicationProgramsFolder">
+      <Shortcut
+        Id="NiskalaStartMenuShortcut"
+        Directory="ApplicationProgramsFolder"
+        Name="Niskala"
+        Description="Niskala - Secure media application"
+        Target="[INSTALLDIR]Niskala.Desktop.exe"
+        WorkingDirectory="INSTALLDIR"
+        Icon="NiskalaIcon" />
+      <RegistryValue
+        Root="HKCU"
+        Key="Software\Niskala\Shortcuts"
+        Name="StartMenu"
+        Type="integer"
+        Value="1"
+        KeyPath="yes" />
+      <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
+    </Component>
+
+    <Component Id="UninstallShortcut" Guid="{F6A7B8C9-D0E1-2345-F012-6789012345F0}" Directory="ApplicationProgramsFolder">
+      <Shortcut
+        Id="NiskalaUninstallShortcut"
+        Directory="ApplicationProgramsFolder"
+        Name="Uninstall Niskala"
+        Description="Uninstall Niskala"
+        Target="[System64Folder]msiexec.exe"
+        Arguments="/x [ProductCode]"
+        Icon="NiskalaIcon" />
+      <RegistryValue
+        Root="HKCU"
+        Key="Software\Niskala\Shortcuts"
+        Name="Uninstall"
+        Type="integer"
+        Value="1"
+        KeyPath="yes" />
+    </Component>
   </Product>
 
 </Wix>

@@ -1,6 +1,6 @@
 # NISKALA — Panduan Pengguna
 
-Versi 1.0 | Windows 11 | .NET 10
+Versi 1.0.3 | Windows 11 | .NET 10
 
 ---
 
@@ -29,15 +29,34 @@ NISKALA adalah aplikasi vault media desktop untuk Windows 11 yang menyimpan foto
 
 ## 3. Instalasi
 
-### 3.1 Menginstal dari MSIX / MSI
+### 3.1 Wizard Instalasi Profesional
 
-1. Dapatkan berkas penginstal `Niskala.Setup.msi` (atau `.msix`) dari rilis resmi.
-2. Klik dua kali berkas penginstal.
-3. Ikuti petunjuk layar. Secara default aplikasi dipasang ke `C:\Program Files\Niskala\`.
-4. Pintasan akan dibuat di Menu Mulai dan Desktop.
-5. Asosiasi berkas `.niskala` terdaftar sehingga membuka berkas vault secara langsung dengan NISKALA.
+1. Dapatkan berkas `Niskala.Setup.msi` dari `installer/dist/` (atau rilis resmi).
+2. Klik dua kali untuk membuka **wizard instalasi**:
+   - **Welcome** — layar pembuka menampilkan Niskala, Publisher, dan Versi 1.0.3.
+   - **Custom Install Folder** — pilih folder tujuan (default `C:\Program Files\Niskala\`).
+   - **Verify Ready** — tinjau pilihan sebelum instalasi.
+   - **Progress** — bilah kemajuan saat file disalin.
+   - **Complete** — konfirmasi selesai.
+   - Tidak ada dialog License Agreement (aplikasi untuk penggunaan pribadi).
+3. Pintasan otomatis dibuat di **Desktop** dan **Menu Mulai (Niskala)**.
+4. Menu Mulai juga berisi pintasan **Uninstall Niskala**.
 
-### 3.2 Menandatangani (Code Signing)
+### 3.2 Informasi Publisher & Versi
+
+Wizard dan **Settings → Apps → Installed apps** menampilkan:
+- **Publisher:** Niskala
+- **Version:** 1.0.3.0
+- **Description:** Niskala 1.0.3 - Secure media application
+- **Ikon:** logo Niskala
+
+### 3.3 Uninstall & Data Preservation
+
+Buka **Settings → Apps → Installed apps → Niskala → Uninstall**, atau jalankan pintasan **Uninstall Niskala** di Menu Mulai.
+
+Saat uninstall, hanya file program di `Program Files` dan pintasan yang dihapus. **Data Anda di `%LOCALAPPDATA%\Niskala\` (vault terenkripsi, log, audit) TIDAK dihapus** dan tetap ada untuk instalasi ulang.
+
+### 3.4 Menandatangani (Code Signing)
 
 Penginstal dan executable NISKALA ditandatangani dengan sertifikat code signing. Jika Windows menampilkan peringatan "Windows protected your PC", pilih **More info → Run anyway** atau verifikasi tanda tangan properti berkas.
 

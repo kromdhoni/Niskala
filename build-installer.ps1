@@ -130,16 +130,16 @@ if ((Test-Path "$WixBin\candle.exe") -and (Test-Path "$WixBin\light.exe")) {
     $TempWxs = "$WixObjDir\NiskalaInstaller_Complete.wxs"
     Set-Content $TempWxs -Value $WxsContent
 
-    # Compile
+    # Compile (WixUIExtension provides the professional wizard dialogs)
     Write-Host "  Compiling WiX source..."
-    & "$WixBin\candle.exe" "$TempWxs" -o "$WixObjDir\NiskalaInstaller.wixobj" -ext WixUtilExtension
+    & "$WixBin\candle.exe" "$TempWxs" -o "$WixObjDir\NiskalaInstaller.wixobj" -ext WixUtilExtension -ext WixUIExtension
     if ($LASTEXITCODE -ne 0) {
         Write-Error "candle.exe failed with exit code $LASTEXITCODE"
     }
 
-    # Link (suppress validation - satellite resource duplicates, etc.)
+    # Link (run ICE validation; suppress only ICE30 for duplicate LibVLC resource names)
     Write-Host "  Linking MSI..."
-    & "$WixBin\light.exe" "$WixObjDir\NiskalaInstaller.wixobj" -o "$MsiOutput" -ext WixUtilExtension -sval
+    & "$WixBin\light.exe" "$WixObjDir\NiskalaInstaller.wixobj" -o "$MsiOutput" -ext WixUtilExtension -ext WixUIExtension -sice:ICE30
     if ($LASTEXITCODE -ne 0) {
         Write-Error "light.exe failed with exit code $LASTEXITCODE"
     }
