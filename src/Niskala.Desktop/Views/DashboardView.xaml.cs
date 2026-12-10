@@ -1,11 +1,12 @@
-using System.Windows;
+using System.Windows.Controls;
 
 namespace Niskala.Desktop.Views;
 
 /// <summary>
-/// Layar Dashboard: statistik vault dan status integritas.
+/// Dashboard page hosted inside ShellWindow's ContentControl. Must be a
+/// UserControl — a Window cannot be a child of another Visual.
 /// </summary>
-public partial class DashboardView : Window
+public partial class DashboardView : UserControl
 {
     public DashboardView()
     {

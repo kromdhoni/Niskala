@@ -73,7 +73,7 @@ public partial class ShellWindow : Window
 
     private void OnDashboardClick(object sender, RoutedEventArgs e)
     {
-        ContentArea.Content = new DashboardView();
+        ContentArea.Content = new DashboardView { DataContext = _viewModel.Dashboard };
     }
 
     private void OnGalleryClick(object sender, RoutedEventArgs e)
@@ -111,7 +111,7 @@ public partial class ShellWindow : Window
             return;
         }
 
-        var securityCenter = new SecurityCenterView();
+        var securityCenter = new SecurityCenterView(_viewModel.SecurityCenter);
         securityCenter.Owner = this;
         securityCenter.ShowDialog();
     }

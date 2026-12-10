@@ -1,4 +1,5 @@
 using System.Windows;
+using Niskala.Desktop.ViewModels;
 
 namespace Niskala.Desktop.Views;
 
@@ -7,8 +8,9 @@ namespace Niskala.Desktop.Views;
 /// </summary>
 public partial class SecurityCenterView : Window
 {
-    public SecurityCenterView()
+    public SecurityCenterView(SecurityCenterViewModel viewModel)
     {
         InitializeComponent();
+        DataContext = viewModel;
     }
 }
