@@ -4,7 +4,7 @@
     Id="*"
     Name="Niskala"
     Language="1033"
-    Version="1.0.8.0"
+    Version="1.0.9.0"
     Manufacturer="Niskala"
     UpgradeCode="7C3A1F2E-8B4D-4E1A-9C3F-5D6B7E8F9A0B">
 
@@ -12,8 +12,8 @@
       InstallerVersion="500"
       Compressed="yes"
       InstallScope="perMachine"
-      Description="Niskala 1.0.8 - Secure media application"
-      Comments="Niskala 1.0.8 | Publisher: Niskala | Version: 1.0.8.0"
+      Description="Niskala 1.0.9 - Secure media application"
+      Comments="Niskala 1.0.9 | Publisher: Niskala | Version: 1.0.9.0"
       Manufacturer="Niskala"
       Keywords="Installer,MSI,Media" />
 
