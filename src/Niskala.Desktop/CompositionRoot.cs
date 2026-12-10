@@ -64,7 +64,11 @@ public static class CompositionRoot
             var crypto = new AesGcmCryptoService();
             return new BackupService(Path.Combine(dataRoot, "vaults"), crypto);
         });
-        services.AddTransient<BackupViewModel>();
+        // BackupViewModel needs a vaultRoot string that is not a service in the
+        // container. Build it explicitly so ShellViewModel can be resolved.
+        services.AddTransient(sp => new BackupViewModel(
+            sp.GetRequiredService<BackupService>(),
+            Path.Combine(dataRoot, "vaults")));
         services.AddTransient<ChangePasswordViewModel>();
         services.AddTransient<TrashViewModel>();
 
