@@ -27,6 +27,9 @@ public sealed class VaultDbContext : IDisposable
         connection.Open();
         ExecuteNonQuery(connection, Schema.CreateTable);
         ExecuteNonQuery(connection, Schema.CreateIndexes);
+        ExecuteNonQuery(connection, Schema.CreateCategoryTable);
+        ExecuteNonQuery(connection, Schema.InsertDefaultCategories,
+            ("$now", DateTime.UtcNow.ToString("o")));
         SetWalMode(connection);
     }
 
@@ -42,6 +45,14 @@ public sealed class VaultDbContext : IDisposable
     {
         using var command = connection.CreateCommand();
         command.CommandText = sql;
+        command.ExecuteNonQuery();
+    }
+
+    private static void ExecuteNonQuery(DbConnection connection, string sql, (string Name, string Value) parameter)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.Parameters.Add(new SqliteParameter(parameter.Name, parameter.Value));
         command.ExecuteNonQuery();
     }
 

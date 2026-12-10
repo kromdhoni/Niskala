@@ -531,7 +531,7 @@ public sealed class VaultFlowTests
 
         public VaultHeader Read(string path) => _inner.Read(path);
 
-        public void WriteAtomic(string path, VaultHeader header) => _inner.WriteAtomic(path, header);
+        public void WriteAtomic(string path, VaultHeader header, bool overwrite = false) => _inner.WriteAtomic(path, header, overwrite);
 
         public IDisposable AcquireExclusive(string path) =>
             throw new IOException("The vault header is held by another process.");

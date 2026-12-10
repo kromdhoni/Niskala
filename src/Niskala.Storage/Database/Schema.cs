@@ -30,4 +30,25 @@ internal static class Schema
         CREATE INDEX IF NOT EXISTS idx_objects_vault_id ON objects(vault_id);
         CREATE INDEX IF NOT EXISTS idx_objects_created_at ON objects(created_at);
         """;
+
+    public const string CategoryTableName = "categories";
+
+    public const string CreateCategoryTable = """
+        CREATE TABLE IF NOT EXISTS categories (
+            id         TEXT PRIMARY KEY,
+            name       TEXT NOT NULL,
+            color_hex  TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            is_system  INTEGER NOT NULL DEFAULT 0
+        );
+        """;
+
+    public const string InsertDefaultCategories = """
+        INSERT OR IGNORE INTO categories (id, name, color_hex, created_at, is_system) VALUES
+        ('photos', 'Foto', '#2ECC9B', $now, 1),
+        ('videos', 'Video', '#10B981', $now, 1),
+        ('documents', 'Dokumen', '#3B82F6', $now, 1),
+        ('archives', 'Arsip', '#6366F1', $now, 1),
+        ('others', 'Lainnya', '#6B7280', $now, 1);
+        """;
 }

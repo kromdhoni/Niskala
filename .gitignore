@@ -4,6 +4,17 @@ obj/
 .vs/
 *.user
 
+# Installer build artifacts (built on demand via build-installer.ps1)
+installer/temp/
+installer/dist/*.msi
+installer/dist/*.wixpdb
+installer-output/
+NiskalaCodeSign.pfx
+install.log
+
+# Test result artifacts
+TestResults/
+
 # Controller workspace (not part of the repo)
 .superpowers/
 

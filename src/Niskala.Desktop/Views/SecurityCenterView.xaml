@@ -8,6 +8,10 @@
         Width="900" Height="600"
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
+    <Window.Resources>
+        <c:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"
+                                               xmlns:c="clr-namespace:Niskala.Desktop.Converters" />
+    </Window.Resources>
     <Grid Margin="36,28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -85,7 +89,7 @@
             <TextBlock Text="Objek yang rusak:" Style="{StaticResource CaptionTextStyle}"
                        Margin="0,16,0,8" />
             <ListBox ItemsSource="{Binding CorruptObjectNames}" Height="120"
-                     Visibility="{Binding CorruptObjectNames.Count, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                     Visibility="{Binding HasCorruptObjects, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
         </StackPanel>
     </Grid>
 </Window>

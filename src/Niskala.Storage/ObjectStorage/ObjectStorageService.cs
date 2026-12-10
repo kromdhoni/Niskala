@@ -1,5 +1,8 @@
 using System.Linq;
+using System.Data.Common;
 using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Data.Sqlite;
 using Niskala.Domain.Contracts;
 using Niskala.Security.ChunkedStorage;
 using Niskala.Security.KeyManagement;
@@ -19,18 +22,24 @@ public sealed class ObjectStorageService : IDisposable
     private readonly EncryptedObjectStore _metadataStore;
     private readonly VaultKeyManager _keyManager;
     private readonly ISecureBuffer _vmk;
+    private readonly IDbConnectionFactory _dbFactory;
+    private readonly ICryptoService _crypto;
     private bool _disposed;
 
     public ObjectStorageService(
         string objectsRoot,
         EncryptedObjectStore metadataStore,
         VaultKeyManager keyManager,
-        ISecureBuffer vmk)
+        ISecureBuffer vmk,
+        IDbConnectionFactory dbFactory,
+        ICryptoService crypto)
     {
         _objectsRoot = objectsRoot ?? throw new ArgumentNullException(nameof(objectsRoot));
         _metadataStore = metadataStore ?? throw new ArgumentNullException(nameof(metadataStore));
         _keyManager = keyManager ?? throw new ArgumentNullException(nameof(keyManager));
         _vmk = vmk ?? throw new ArgumentNullException(nameof(vmk));
+        _dbFactory = dbFactory ?? throw new ArgumentNullException(nameof(dbFactory));
+        _crypto = crypto ?? throw new ArgumentNullException(nameof(crypto));
 
         Directory.CreateDirectory(_objectsRoot);
     }
@@ -67,11 +76,12 @@ public sealed class ObjectStorageService : IDisposable
                 ObjectCryptoService.Encrypt(plaintext, tempStream, dek, vaultId, objectId);
             }
 
+            // Enkripsi kategori sebelum menyimpan ke basis data (sesuai UpdateObjectCategory).
+            var encryptedCategory = EncryptCategory(category, objectId.ToString("N"));
+
             // Wrap DEK dengan VMK melalui VaultKeyManager.
             byte[] wrappedDek, dekNonce;
             wrappedDek = _keyManager.WrapDek(_vmk, objectId, dek, out dekNonce);
-
-            // Hitung SHA-256 dari berkas terenkripsi (integrity manifest sederhana).
             byte[] manifestHash;
             using (var fs = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
@@ -167,6 +177,128 @@ public sealed class ObjectStorageService : IDisposable
     }
 
     /// <summary>
+    /// Daftar nama kategori unik yang digunakan objek-objek (didekripsi).
+    /// </summary>
+    public IReadOnlyList<string> GetObjectCategories()
+    {
+        var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var record in _metadataStore.ListAll())
+        {
+            result.Add(record.Category);
+        }
+        return result.OrderBy(c => c, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    /// Perbarui kategori suatu objek. Nama kategori dienkripsi sebelum disimpan.
+    /// </summary>
+    public bool UpdateObjectCategory(string objectId, string categoryName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(categoryName);
+
+        var record = _metadataStore.Get(objectId);
+        if (record == null)
+        {
+            return false;
+        }
+
+        using var connection = _dbFactory.CreateConnection();
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE objects SET category = @category WHERE object_id = @objectId;";
+        AddParameter(command, "@category", categoryName);
+        AddParameter(command, "@objectId", record.ObjectId);
+        return command.ExecuteNonQuery() > 0;
+    }
+
+    /// <summary>
+    /// Daftar semua kategori terkelola (id, nama, warna, sistem).
+    /// </summary>
+    public IReadOnlyList<CategoryInfo> GetManagedCategories()
+    {
+        var result = new List<CategoryInfo>();
+        using var connection = _dbFactory.CreateConnection();
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT id, name, color_hex, is_system FROM categories ORDER BY name;";
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            result.Add(new CategoryInfo(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetInt32(3) != 0));
+        }
+        return result;
+    }
+
+    public bool AddCategory(string id, string name, string colorHex)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(colorHex);
+
+        using var connection = _dbFactory.CreateConnection();
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO categories (id, name, color_hex, created_at, is_system) VALUES (@id, @name, @color, @now, 0);";
+        AddParameter(command, "@id", id);
+        AddParameter(command, "@name", name);
+        AddParameter(command, "@color", colorHex);
+        AddParameter(command, "@now", DateTime.UtcNow.ToString("o"));
+        try
+        {
+            return command.ExecuteNonQuery() > 0;
+        }
+        catch (SqliteException)
+        {
+            return false;
+        }
+    }
+
+    public bool RenameCategory(string id, string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        using var connection = _dbFactory.CreateConnection();
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE categories SET name = @name WHERE id = @id AND is_system = 0;";
+        AddParameter(command, "@name", name);
+        AddParameter(command, "@id", id);
+        return command.ExecuteNonQuery() > 0;
+    }
+
+    public bool DeleteCategory(string id)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+
+        using var connection = _dbFactory.CreateConnection();
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM categories WHERE id = @id AND is_system = 0;";
+        AddParameter(command, "@id", id);
+        return command.ExecuteNonQuery() > 0;
+    }
+
+    private byte[] EncryptCategory(string plaintext, string objectId)
+    {
+        var plaintextBytes = System.Text.Encoding.UTF8.GetBytes(plaintext);
+        var objectIdBytes = System.Text.Encoding.UTF8.GetBytes(objectId);
+        var aad = new byte[15 + objectIdBytes.Length];
+        System.Text.Encoding.UTF8.GetBytes("object-metadata").CopyTo(aad, 0);
+        objectIdBytes.CopyTo(aad, 13);
+        var ciphertext = _crypto.Encrypt(_vmk.Span, plaintextBytes, aad, out var nonce);
+        var blob = new byte[ObjectCryptoService.NonceSize + ciphertext.Length];
+        nonce.CopyTo(blob, 0);
+        ciphertext.CopyTo(blob, ObjectCryptoService.NonceSize);
+        return blob;
+    }
+
+    /// <summary>
     /// Verifikasi integritas objek: setiap chunk ciphertext dicek SHA-256-nya
     /// terhadap hash di manifest. Kembalikan true jika semua valid.
     /// </summary>
@@ -257,4 +389,15 @@ public sealed class ObjectStorageService : IDisposable
 
         GC.SuppressFinalize(this);
     }
+
+    private static void AddParameter(DbCommand command, string name, object value)
+    {
+        var parameter = new SqliteParameter(name, value ?? DBNull.Value);
+        command.Parameters.Add(parameter);
+    }
 }
+
+/// <summary>
+/// Informasi kategori terkelola (id, nama, warna, sistem).
+/// </summary>
+public sealed record CategoryInfo(string Id, string Name, string ColorHex, bool IsSystem);

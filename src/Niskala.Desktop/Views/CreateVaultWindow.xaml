@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:Niskala.Desktop.Converters"
         Style="{StaticResource WindowBaseStyle}"
-        Title="NISKALA — Buat Vault"
+        Title="NISKALA — Buat Baru"
         Width="560" Height="640"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen">
@@ -13,7 +13,7 @@
     </Window.Resources>
     <Grid Margin="36,28">
         <!--  Stage 1: password  -->
-        <StackPanel Visibility="{Binding IsPasswordStage, Converter={StaticResource BoolToCollapsed}}">
+        <StackPanel Visibility="{Binding IsPasswordStage, Converter={StaticResource InverseBoolToVisibility}}">
             <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
             <TextBlock Text="{x:Static vm:CreateVaultViewModel.Title}"
                        xmlns:vm="clr-namespace:Niskala.Desktop.ViewModels"
@@ -34,7 +34,7 @@
         </StackPanel>
 
         <!--  Stage 2: recovery key acknowledgement  -->
-        <StackPanel Visibility="{Binding RecoveryStage, Converter={StaticResource BoolToCollapsed}}">
+        <StackPanel Visibility="{Binding RecoveryStage, Converter={StaticResource InverseBoolToVisibility}}">
             <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
             <TextBlock Text="Recovery Key Anda" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
             <TextBlock Style="{StaticResource BaseTextStyle}" Margin="0,0,0,16" TextWrapping="Wrap"

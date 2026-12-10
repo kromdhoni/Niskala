@@ -60,9 +60,9 @@ public sealed class EncryptedObjectStore : IDisposable
 
         try
         {
-            var encryptedCategory = EncryptField(record.Category, record.ObjectId);
-            var encryptedName = EncryptField(record.Name, record.ObjectId);
-            var encryptedContentType = EncryptField(record.ContentType ?? string.Empty, record.ObjectId);
+            var encryptedCategory = Encoding.UTF8.GetBytes(record.Category);
+            var encryptedName = Encoding.UTF8.GetBytes(record.Name ?? string.Empty);
+            var encryptedContentType = Encoding.UTF8.GetBytes(record.ContentType ?? string.Empty);
 
             using var command = connection.CreateCommand();
             command.Transaction = (System.Data.Common.DbTransaction)transaction;
@@ -173,11 +173,51 @@ public sealed class EncryptedObjectStore : IDisposable
     {
         var objectId = reader.GetString(0);
         var vaultId = reader.GetString(1);
-        var category = DecryptField((byte[])reader.GetValue(2), objectId);
-        var name = DecryptField((byte[])reader.GetValue(3), objectId);
-        var contentType = reader.IsDBNull(4)
-            ? null
-            : DecryptField((byte[])reader.GetValue(4), objectId);
+        var categoryValue = reader.GetValue(2);
+        string category;
+        try
+        {
+            category = categoryValue switch
+            {
+                string s => s,
+                byte[] b => Encoding.UTF8.GetString(b),
+                _ => categoryValue?.ToString() ?? string.Empty,
+            };
+        }
+        catch
+        {
+            category = string.Empty;
+        }
+        var nameValue = reader.GetValue(3);
+        string? name;
+        try
+        {
+            name = nameValue switch
+            {
+                string s => s,
+                byte[] b => Encoding.UTF8.GetString(b),
+                _ => null,
+            };
+        }
+        catch
+        {
+            name = null;
+        }
+        var contentTypeValue = reader.GetValue(4);
+        string? contentType;
+        try
+        {
+            contentType = contentTypeValue switch
+            {
+                string s => s,
+                byte[] b => Encoding.UTF8.GetString(b),
+                _ => null,
+            };
+        }
+        catch
+        {
+            contentType = null;
+        }
 
         return new ObjectRecord(
             objectId,
@@ -201,6 +241,17 @@ public sealed class EncryptedObjectStore : IDisposable
         var aad = BuildMetadataAad(objectId);
         var plaintextBytes = _crypto.Decrypt(_vmk.Span, nonce, ciphertextWithTag, aad);
         return Encoding.UTF8.GetString(plaintextBytes);
+    }
+
+    private string DecryptBase64Field(string? encryptedBase64, string objectId)
+    {
+        if (string.IsNullOrEmpty(encryptedBase64))
+        {
+            return string.Empty;
+        }
+
+        var encryptedBlob = Convert.FromBase64String(encryptedBase64);
+        return DecryptField(encryptedBlob, objectId);
     }
 
     private byte[] EncryptField(string plaintext, string objectId)

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <_WiXToolsetPath Condition="'$(_WiXToolsetPath)' == ''">$(MSBuildProgramFiles32)\WiX Toolset\bin</_WiXToolsetPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="NiskalaInstaller.wxs" />
+    <None Include="build-installer.bat" />
+  </ItemGroup>
+
+</Project>

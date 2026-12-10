@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product
+    Id="*"
+    Name="Niskala"
+    Language="1033"
+    Version="1.0.2.0"
+    Manufacturer="Niskala"
+    UpgradeCode="7C3A1F2E-8B4D-4E1A-9C3F-5D6B7E8F9A0B">
+
+    <Package
+      InstallerVersion="500"
+      Compressed="yes"
+      InstallScope="perMachine"
+      Description="Niskala - Secure media application"
+      Comments="Niskala installer"
+      Manufacturer="Niskala"/>
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Niskala is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Application icon (path injected by build script) -->
+    <Icon Id="NiskalaIcon" SourceFile="__ICON_PATH__" />
+
+    <Feature Id="MainFeature" Title="Niskala" Level="1">
+      <ComponentGroupRef Id="AppComponents" />
+      <ComponentGroupRef Id="PublishedFiles" />
+    </Feature>
+
+    <!-- Directory structure -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFilesFolder" Name="PFiles">
+        <Directory Id="INSTALLDIR" Name="Niskala">
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <!-- Application components (injected by build script) -->
+    <ComponentGroup Id="AppComponents" Directory="INSTALLDIR">
+      <!-- Application files are injected by build script -->
+    </ComponentGroup>
+
+    <!-- Published files (injected by build script) -->
+    <ComponentGroup Id="PublishedFiles" Directory="INSTALLDIR">
+      <!-- Published files are injected by build script -->
+    </ComponentGroup>
+  </Product>
+
+</Wix>

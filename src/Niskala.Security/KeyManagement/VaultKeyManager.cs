@@ -163,8 +163,11 @@ public sealed class VaultKeyManager
                 header.KdfMemoryKiB,
                 header.KdfIterations,
                 header.KdfParallelism);
-
+            
+            Console.WriteLine($"[DEBUG] VaultKeyManager.UnlockWithPassword: Password='{password}', Salt={Convert.ToHexString(header.PasswordSalt)}, MemKiB={header.KdfMemoryKiB}, Iter={header.KdfIterations}, Par={header.KdfParallelism}, KEK={Convert.ToHexString(kek)}");
+            
             vmk = Unwrap(kek, header.WrappedVmkPassword, prefix, PasswordPurpose);
+            Console.WriteLine($"[DEBUG] VaultKeyManager.UnlockWithPassword: Unwrap succeeded, VMK={Convert.ToHexString(vmk)}");
             if (vmk.Length != KeySize)
             {
                 throw new CryptographicException("Vault key unwrap failed.");
@@ -236,6 +239,34 @@ public sealed class VaultKeyManager
                 CryptographicOperations.ZeroMemory(kek);
             }
         }
+    }
+
+    /// <summary>
+    /// Wraps the 32-byte VMK under a KEK with AAD <c>prefix || purpose</c>.
+    /// Produces the 60-byte wrap layout: nonce(12) || ciphertext(32) || tag(16).
+    /// </summary>
+    public byte[] WrapVmk(byte[] kek, ReadOnlySpan<byte> vmk, byte[] prefix, string purpose)
+    {
+        ArgumentNullException.ThrowIfNull(kek);
+        ArgumentNullException.ThrowIfNull(prefix);
+
+        if (vmk.Length != KeySize)
+        {
+            throw new ArgumentException($"VMK must be {KeySize} bytes.", nameof(vmk));
+        }
+
+        var aad = BuildAad(prefix, purpose);
+        var payload = _crypto.Encrypt(kek, vmk, aad, out var nonce);
+
+        if (payload.Length != KeySize + TagSize)
+        {
+            throw new CryptographicException("Unexpected wrapped key size.");
+        }
+
+        var wrap = new byte[VaultHeaderCodec.WrapSize];
+        nonce.AsSpan().CopyTo(wrap);
+        payload.AsSpan().CopyTo(wrap.AsSpan(NonceSize));
+        return wrap;
     }
 
     /// <summary>

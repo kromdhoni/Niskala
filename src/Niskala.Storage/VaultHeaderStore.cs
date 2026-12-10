@@ -19,7 +19,7 @@ public sealed class FileVaultHeaderStore : IVaultHeaderStore
         return VaultHeaderCodec.Deserialize(bytes);
     }
 
-    public void WriteAtomic(string path, VaultHeader header)
+    public void WriteAtomic(string path, VaultHeader header, bool overwrite = false)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(header);
@@ -42,7 +42,7 @@ public sealed class FileVaultHeaderStore : IVaultHeaderStore
                 stream.Flush(flushToDisk: true);
             }
 
-            File.Move(tempPath, fullPath, overwrite: false);
+            File.Move(tempPath, fullPath, overwrite: overwrite);
         }
         catch
         {

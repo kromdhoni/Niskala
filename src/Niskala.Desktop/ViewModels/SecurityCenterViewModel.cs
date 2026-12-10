@@ -48,6 +48,9 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<string> _corruptObjectNames = new();
 
+    /// <summary>True when at least one object failed integrity verification.</summary>
+    public bool HasCorruptObjects => CorruptObjectNames.Count > 0;
+
     [RelayCommand]
     private void ScanIntegrity()
     {

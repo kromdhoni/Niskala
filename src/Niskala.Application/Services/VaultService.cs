@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using Niskala.Application.DTOs;
 using Niskala.Domain.Contracts;
 using Niskala.Domain.Entities;
@@ -12,10 +11,14 @@ namespace Niskala.Application.Services;
 
 /// <summary>
 /// Application use cases for creating, unlocking, recovering, and locking a single vault.
+/// Two-stage create flow: <see cref="CreatePending"/> builds key material in memory without
+/// touching disk; <see cref="CommitCreate"/> writes the header atomically and attaches the
+/// session; <see cref="CancelCreate"/> zeroes any pending key material.
 /// Holds the header file exclusively for the whole unlocked session.
 /// </summary>
 public sealed class VaultService : IDisposable
 {
+    private const int MinimumPasswordLength = 12;
     private const int RecoveryGroupSize = 6;
     private static readonly int[] RequestedRecoveryGroups = { 0, 3, 7 };
 
@@ -57,110 +60,195 @@ public sealed class VaultService : IDisposable
     public IVaultSession Session => _session;
 
     /// <summary>
-    /// Generates the vault keys in memory without touching disk.
+    /// Stage 1 of vault creation: generates VMK, salts, KEKs, wraps the VMK under both
+    /// credentials, and builds the header in memory. No file is written to disk.
+    /// The returned <see cref="PendingVault"/> owns the VMK until
+    /// <see cref="CommitCreate"/> transfers it to the session or <see cref="CancelCreate"/>
+    /// zeroes it.
     /// </summary>
-    /// <exception cref="ArgumentException">The password does not satisfy <see cref="PasswordPolicy"/>.</exception>
     public PendingVault CreatePending(string password)
     {
-        ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(password);
 
-        if (!PasswordPolicy.IsAcceptable(password))
+        if (password.Length < MinimumPasswordLength)
         {
             throw new ArgumentException(
-                $"Password must be at least {PasswordPolicy.MinimumLength} characters.",
-                nameof(password));
+                $"Password must be at least {MinimumPasswordLength} characters.", nameof(password));
         }
 
-        var created = _keys.Create(password);
-        return new PendingVault(created.Header, created.RecoveryKeyBase32, created.Vmk);
+        var settings = new VaultCreationOptions();
+        var vaultId = Guid.NewGuid();
+        var passwordSalt = RandomNumberGenerator.GetBytes(32);
+        var recoverySalt = RandomNumberGenerator.GetBytes(32);
+        var vmk = RandomNumberGenerator.GetBytes(32);
+        var recoveryKey = RecoveryKeyCodec.Generate();
+
+        byte[]? passwordKek = null;
+        byte[]? recoveryKek = null;
+
+        try
+        {
+            passwordKek = _keys.DeriveKey(
+                password,
+                passwordSalt,
+                settings.KdfMemoryKiB,
+                settings.KdfIterations,
+                settings.KdfParallelism);
+
+            var recoveryKeyBase32 = RecoveryKeyCodec.Encode(recoveryKey);
+            recoveryKek = _keys.DeriveKey(
+                recoveryKeyBase32,
+                recoverySalt,
+                settings.KdfMemoryKiB,
+                settings.KdfIterations,
+                settings.KdfParallelism);
+
+            var draft = new VaultHeader(
+                vaultId,
+                VaultHeaderCodec.CurrentVersion,
+                VaultHeaderCodec.CurrentKdfId,
+                settings.KdfMemoryKiB,
+                settings.KdfIterations,
+                settings.KdfParallelism,
+                passwordSalt,
+                recoverySalt,
+                Array.Empty<byte>(),
+                Array.Empty<byte>(),
+                Array.Empty<byte>());
+
+            var prefix = VaultHeaderCodec.HeaderPrefix(draft);
+
+            var wrappedPassword = _keys.WrapVmk(passwordKek, vmk, prefix, "vmk:password");
+            var wrappedRecovery = _keys.WrapVmk(recoveryKek, vmk, prefix, "vmk:recovery");
+
+            var header = new VaultHeader(
+                vaultId,
+                VaultHeaderCodec.CurrentVersion,
+                VaultHeaderCodec.CurrentKdfId,
+                settings.KdfMemoryKiB,
+                settings.KdfIterations,
+                settings.KdfParallelism,
+                passwordSalt,
+                recoverySalt,
+                wrappedPassword,
+                wrappedRecovery,
+                Array.Empty<byte>());
+
+            var secureVmk = SecureBuffer.From(vmk);
+            return new PendingVault(header, recoveryKeyBase32, secureVmk);
+        }
+        finally
+        {
+            if (passwordKek is not null)
+            {
+                CryptographicOperations.ZeroMemory(passwordKek);
+            }
+
+            if (recoveryKek is not null)
+            {
+                CryptographicOperations.ZeroMemory(recoveryKek);
+            }
+        }
     }
 
     /// <summary>
-    /// Writes the header atomically and opens the session, after the user has acknowledged the
-    /// recovery key by retyping the three requested groups.
+    /// Stage 2 of vault creation: verifies the user typed the recovery key correctly,
+    /// writes the header atomically, and transfers the VMK and exclusive header handle
+    /// to the session. After this call, <see cref="PendingVault.Dispose"/> no longer
+    /// zeroes the VMK (ownership has moved to the session).
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The acknowledgement is missing, the typed groups do not match, the header is held by another
-    /// process, or a session is already open. No header file is left behind on failure.
-    /// </exception>
-    public void CommitCreate(PendingVault pending, string typedRecoveryConfirmation, bool acknowledged)
+    /// <exception cref="InvalidOperationException">Not acknowledged, wrong typed key,
+    /// or the header file is held by another process.</exception>
+    /// <exception cref="ObjectDisposedException">The pending vault was already cancelled.</exception>
+    public void CommitCreate(PendingVault pending, string typedRecoveryKey, bool acknowledged)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(pending);
+        ArgumentNullException.ThrowIfNull(typedRecoveryKey);
+
+        if (!acknowledged)
+        {
+            throw new InvalidOperationException("Recovery key acknowledgement is required.");
+        }
 
         if (!pending.HasKey)
         {
             throw new ObjectDisposedException(nameof(PendingVault));
         }
 
-        if (!acknowledged)
+        var normalizedTyped = new string(
+            typedRecoveryKey.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
+
+        // The user types only the requested groups (indices 0, 3, 7, each 6 chars).
+        var expected = string.Concat(
+            pending.RecoveryKeyBase32.AsSpan(0, 6),
+            pending.RecoveryKeyBase32.AsSpan(18, 6),
+            pending.RecoveryKeyBase32.AsSpan(42, 6));
+
+        if (!normalizedTyped.Equals(expected, StringComparison.Ordinal))
         {
-            throw new InvalidOperationException("Vault creation requires explicit acknowledgement.");
+            throw new InvalidOperationException("Typed recovery key does not match the displayed key.");
         }
 
-        if (!MatchesRecoveryConfirmation(pending.RecoveryKeyBase32, typedRecoveryConfirmation))
-        {
-            throw new InvalidOperationException("The typed recovery key groups do not match.");
-        }
+        var headerPath = Path.Combine(
+            _vaultRoot, "vaults", pending.Header.VaultId.ToString("D"), "vault.header");
 
-        if (_session.IsUnlocked)
-        {
-            throw new InvalidOperationException("A vault session is already open.");
-        }
-
-        var header = pending.Header;
-        var headerPath = ComputeHeaderPath(header.VaultId);
-
-        _store.WriteAtomic(headerPath, header);
+        // Write the header first (creates the file and its directory), then acquire
+        // exclusive access to the now-existing file.
+        _store.WriteAtomic(headerPath, pending.Header);
 
         IDisposable exclusiveHandle;
         try
         {
             exclusiveHandle = _store.AcquireExclusive(headerPath);
         }
-        catch (IOException error)
+        catch (IOException ex)
         {
-            // The header is complete and atomic. Keep it: it holds the only wrapped copy of the
-            // VMK, and the user has just acknowledged the recovery key. Deleting it would destroy
-            // a usable vault because of a transient lock. Creation ends here; the vault can be
-            // opened later with the password the user chose.
             throw new InvalidOperationException(
-                "The vault header is open in another process. The vault was written and can be unlocked later.",
-                error);
+                "The vault header is held by another process.", ex);
         }
 
-        var vmk = pending.TakeVmk();
+        ISecureBuffer? vmk = null;
+        var attached = false;
+
         try
         {
-            _session.Attach(vmk, header.VaultId, exclusiveHandle);
+            vmk = pending.TakeVmk();
+
+            _session.Attach(vmk, pending.Header.VaultId, exclusiveHandle);
+            attached = true;
+            vmk = null;
+
+            _delay.RecordSuccess();
+            _audit.Append(
+                AuditEventType.VaultCreated,
+                $"vault={pending.Header.VaultId:D}");
         }
         catch
         {
-            vmk.Dispose();
-            exclusiveHandle.Dispose();
+            if (!attached)
+            {
+                exclusiveHandle.Dispose();
+            }
             throw;
         }
-
-        _audit.Append(
-            AuditEventType.VaultCreated,
-            $"vault={header.VaultId:D}; version={header.HeaderVersion}");
+        finally
+        {
+            vmk?.Dispose();
+        }
     }
 
     /// <summary>
-    /// Discards a pending vault and zeroes its VMK. Writes nothing.
+    /// Cancels a pending vault creation, zeroing the VMK buffer. After this call,
+    /// <see cref="CommitCreate"/> throws <see cref="ObjectDisposedException"/>.
     /// </summary>
     public void CancelCreate(PendingVault pending)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(pending);
-
         pending.Dispose();
     }
 
-    /// <summary>
-    /// Unlocks an existing vault with its password.
-    /// </summary>
     public UnlockResult Unlock(string headerPath, string password)
     {
         ThrowIfDisposed();
@@ -174,9 +262,6 @@ public sealed class VaultService : IDisposable
             "password");
     }
 
-    /// <summary>
-    /// Unlocks an existing vault with its recovery key.
-    /// </summary>
     public UnlockResult Recover(string headerPath, string recoveryKeyBase32)
     {
         ThrowIfDisposed();
@@ -191,32 +276,86 @@ public sealed class VaultService : IDisposable
     }
 
     /// <summary>
-    /// Locks the open session, zeroing the VMK and releasing the header handle. Idempotent.
+    /// Replaces the vault password without re-encrypting media. The VMK is re-wrapped
+    /// with a KEK derived from the new password using the header's existing KDF parameters.
     /// </summary>
-    public void Lock()
+    public UnlockResult ChangePassword(string oldPassword, string newPassword)
     {
-        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(oldPassword);
+        ArgumentNullException.ThrowIfNull(newPassword);
 
-        if (!_session.IsUnlocked)
+        var remaining = _delay.RemainingDelay(_clock.UtcNow);
+        if (remaining > TimeSpan.Zero)
         {
-            return;
+            return UnlockResult.Failed(UnlockResult.RetryAfterCode, remaining);
         }
 
-        var vaultId = _session.VaultId;
-        _session.Lock();
-
-        _audit.Append(AuditEventType.VaultLocked, $"vault={vaultId:D}");
-    }
-
-    public void Dispose()
-    {
-        if (_disposed)
+        var headerPath = Path.Combine(_vaultRoot, "vault.header");
+        VaultHeader header;
+        try
         {
-            return;
+            header = _store.Read(headerPath);
+        }
+        catch (Exception)
+        {
+            return UnlockResult.Failed(UnlockResult.InvalidFormat);
         }
 
-        _disposed = true;
-        _session.Dispose();
+        ISecureBuffer? vmk = null;
+        try
+        {
+            vmk = _keys.UnlockWithPassword(header, oldPassword);
+        }
+        catch (CryptographicException)
+        {
+            _delay.RecordFailure();
+            var retryAfter = _delay.RemainingDelay(_clock.UtcNow);
+            _audit.Append(
+                AuditEventType.AuthFailure,
+                $"vault={header.VaultId:D}; method=change_password");
+            return UnlockResult.Failed(UnlockResult.InvalidCredentials, retryAfter);
+        }
+
+        try
+        {
+            var newKek = _keys.DeriveKey(
+                newPassword,
+                header.PasswordSalt,
+                header.KdfMemoryKiB,
+                header.KdfIterations,
+                header.KdfParallelism);
+
+            var prefix = VaultHeaderCodec.HeaderPrefix(header);
+            var newWrappedVmk = _keys.WrapVmk(
+                newKek,
+                vmk.Span,
+                prefix,
+                "vmk:password");
+
+            var newHeader = header with
+            {
+                WrappedVmkPassword = newWrappedVmk
+            };
+
+            _store.WriteAtomic(headerPath, newHeader, overwrite: true);
+
+            _delay.RecordSuccess();
+            _audit.Append(
+                AuditEventType.AuthSuccess,
+                $"vault={header.VaultId:D}; method=change_password");
+
+            return UnlockResult.Unlocked();
+        }
+        catch
+        {
+            _delay.RecordFailure();
+            var retryAfter = _delay.RemainingDelay(_clock.UtcNow);
+            return UnlockResult.Failed(UnlockResult.InvalidCredentials, retryAfter);
+        }
+        finally
+        {
+            vmk?.Dispose();
+        }
     }
 
     private UnlockResult Authenticate(
@@ -241,16 +380,16 @@ public sealed class VaultService : IDisposable
         {
             header = _store.Read(headerPath);
         }
-        catch (FormatException)
-        {
-            return UnlockResult.Failed(UnlockResult.InvalidFormat);
-        }
         catch (IOException)
         {
             return UnlockResult.Failed(
                 File.Exists(headerPath)
                     ? UnlockResult.VaultInUse
                     : UnlockResult.InvalidFormat);
+        }
+        catch (Exception)
+        {
+            return UnlockResult.Failed(UnlockResult.InvalidFormat);
         }
 
         IDisposable exclusiveHandle;
@@ -285,11 +424,9 @@ public sealed class VaultService : IDisposable
         {
             _delay.RecordFailure();
             var retryAfter = _delay.RemainingDelay(_clock.UtcNow);
-
             _audit.Append(
                 AuditEventType.AuthFailure,
-                $"vault={header.VaultId:D}; method={method}; failures={_delay.ConsecutiveFailures}");
-
+                $"vault={header.VaultId:D}; method={method}");
             return UnlockResult.Failed(UnlockResult.InvalidCredentials, retryAfter);
         }
         catch (FormatException)
@@ -307,152 +444,30 @@ public sealed class VaultService : IDisposable
         }
     }
 
-    private string ComputeHeaderPath(Guid vaultId)
+    public void Lock()
     {
-        return Path.Combine(_vaultRoot, "vaults", vaultId.ToString("D"), "vault.header");
-    }
-
-    private static bool MatchesRecoveryConfirmation(string recoveryKeyBase32, string? typed)
-    {
-        if (string.IsNullOrEmpty(typed))
-        {
-            return false;
-        }
-
-        var key = NormalizeRecoveryText(recoveryKeyBase32);
-        var input = NormalizeRecoveryText(typed);
-
-        var requiredLength = (RequestedRecoveryGroups[^1] * RecoveryGroupSize) + RecoveryGroupSize;
-        if (key.Length < requiredLength)
-        {
-            return false;
-        }
-
-        var expected = new StringBuilder(RequestedRecoveryGroups.Length * RecoveryGroupSize);
-        foreach (var group in RequestedRecoveryGroups)
-        {
-            expected.Append(key, group * RecoveryGroupSize, RecoveryGroupSize);
-        }
-
-        var expectedBytes = Encoding.ASCII.GetBytes(expected.ToString());
-        var inputBytes = Encoding.ASCII.GetBytes(input);
-
-        return expectedBytes.Length == inputBytes.Length
-            && CryptographicOperations.FixedTimeEquals(expectedBytes, inputBytes);
-    }
-
-    private static string NormalizeRecoveryText(string text)
-    {
-        var builder = new StringBuilder(text.Length);
-        foreach (var character in text)
-        {
-            if (char.IsLetterOrDigit(character))
-            {
-                builder.Append(char.ToUpperInvariant(character));
-            }
-        }
-
-        return builder.ToString();
-    }
-
-    /// <summary>
-    /// Mengganti password vault tanpa mengenkripsi ulang media.
-    /// VMK di-wrap ulang dengan KEK baru yang berasal dari password baru.
-    /// </summary>
-    public UnlockResult ChangePassword(string oldPassword, string newPassword)
-    {
-        ArgumentNullException.ThrowIfNull(oldPassword);
-        ArgumentNullException.ThrowIfNull(newPassword);
+        ThrowIfDisposed();
 
         if (!_session.IsUnlocked)
         {
-            return UnlockResult.Failed(UnlockResult.InvalidCredentials);
-        }
-
-        var remaining = _delay.RemainingDelay(_clock.UtcNow);
-        if (remaining > TimeSpan.Zero)
-        {
-            return UnlockResult.Failed(UnlockResult.RetryAfterCode, remaining);
+            return;
         }
 
         var vaultId = _session.VaultId;
-        if (vaultId is null)
+        _session.Lock();
+
+        _audit.Append(AuditEventType.VaultLocked, $"vault={vaultId:D}");
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
         {
-            return UnlockResult.Failed(UnlockResult.InvalidCredentials);
+            return;
         }
 
-        // Baca header untuk mendapatkan parameter KDF dan wrapped VMK saat ini
-        var headerPath = ComputeHeaderPath(vaultId.Value);
-        VaultHeader header;
-        try
-        {
-            header = _store.Read(headerPath);
-        }
-        catch (Exception)
-        {
-            return UnlockResult.Failed(UnlockResult.InvalidFormat);
-        }
-
-        // Verifikasi password lama dengan mencoba unwrap VMK
-        ISecureBuffer? vmk = null;
-        try
-        {
-            vmk = _keys.UnlockWithPassword(header, oldPassword);
-        }
-        catch (CryptographicException)
-        {
-            _delay.RecordFailure();
-            var retryAfter = _delay.RemainingDelay(_clock.UtcNow);
-            _audit.Append(
-                AuditEventType.AuthFailure,
-                $"vault={vaultId.Value:D}; method=change_password");
-            return UnlockResult.Failed(UnlockResult.InvalidCredentials, retryAfter);
-        }
-
-        try
-        {
-            // Derive KEK baru dari password baru dengan parameter KDF yang sama
-            var newKek = _keys.DeriveKey(
-                newPassword,
-                header.PasswordSalt,
-                header.KdfMemoryKiB,
-                header.KdfIterations,
-                header.KdfParallelism);
-
-            // Re-wrap VMK dengan KEK baru: enkripsi VMK bytes dengan newKek sebagai key
-            using var newKekBuffer = SecureBuffer.From(newKek);
-            var newWrappedVmk = _keys.WrapDek(
-                newKekBuffer,
-                header.VaultId,
-                vmk.Span, // VMK bytes sebagai plaintext yang di-wrap
-                out var newNonce);
-
-            // Buat header baru dengan wrapped VMK yang baru
-            var newHeader = header with
-            {
-                WrappedVmkPassword = newWrappedVmk
-            };
-
-            // Tulis header baru
-            _store.WriteAtomic(headerPath, newHeader);
-
-            _delay.RecordSuccess();
-            _audit.Append(
-                AuditEventType.AuthSuccess,
-                $"vault={vaultId.Value:D}; method=change_password");
-
-            return UnlockResult.Unlocked();
-        }
-        catch
-        {
-            _delay.RecordFailure();
-            var retryAfter = _delay.RemainingDelay(_clock.UtcNow);
-            return UnlockResult.Failed(UnlockResult.InvalidCredentials, retryAfter);
-        }
-        finally
-        {
-            vmk?.Dispose();
-        }
+        _disposed = true;
+        _session.Dispose();
     }
 
     private void ThrowIfDisposed()

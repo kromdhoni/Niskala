@@ -17,7 +17,8 @@ public interface IVaultHeaderStore
     /// <summary>
     /// Serializes the header and writes it atomically (temporary file plus rename).
     /// </summary>
-    void WriteAtomic(string path, VaultHeader header);
+    /// <param name="overwrite">If <see langword="true"/>, an existing file at <paramref name="path"/> is replaced.</param>
+    void WriteAtomic(string path, VaultHeader header, bool overwrite = false);
 
     /// <summary>
     /// Opens the header file with <see cref="System.IO.FileShare.None"/> until the returned handle is disposed.
