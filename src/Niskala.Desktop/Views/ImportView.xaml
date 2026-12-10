@@ -1,0 +1,53 @@
+<UserControl x:Class="Niskala.Desktop.Views.ImportView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:c="clr-namespace:Niskala.Desktop.Converters"
+        mc:Ignorable="d">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  Header  -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
+            <TextBlock Text="Impor Media" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+            <TextBlock Text="Seret folder atau file ke area bawah untuk menyimpan di vault terenkripsi."
+                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
+        </StackPanel>
+
+        <!--  Drop zone  -->
+        <Border Grid.Row="1"
+                Background="{StaticResource SurfaceAltBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="2"
+                CornerRadius="16"
+                Padding="40"
+                AllowDrop="True"
+                DragOver="OnDragOver"
+                Drop="OnDrop">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="📁" FontSize="48" HorizontalAlignment="Center" />
+                <TextBlock Text="Seret folder atau file ke sini"
+                           Style="{StaticResource TitleTextStyle}" Margin="0,16,0,8" />
+                <TextBlock Text="Semua file akan dienkripsi dan disimpan di vault."
+                           Style="{StaticResource CaptionTextStyle}"
+                           Foreground="{StaticResource MutedBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!--  Status  -->
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
+                   Margin="0,16,0,0" Foreground="{StaticResource MutedBrush}" />
+
+        <!--  Progress  -->
+        <ProgressBar Grid.Row="3" Height="6" Margin="0,8,0,0"
+                     IsIndeterminate="{Binding IsBusy}"
+                     Visibility="{Binding IsBusy, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+    </Grid>
+</UserControl>

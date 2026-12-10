@@ -1,12 +1,13 @@
-using System.Windows;
+using System.Windows.Controls;
+using Niskala.Desktop.ViewModels;
 
 namespace Niskala.Desktop.Views;
 
 /// <summary>
-/// Layar Trash (Secure Trash): objek yang dihapus sementara dengan opsi
-/// pulihkan atau hapus permanen. (PRD §6.8)
+/// Layar Secure Trash: objek yang dihapus sementara dengan opsi pulihkan atau hapus permanen.
+/// Hosted as UserControl inside ShellWindow.
 /// </summary>
-public partial class TrashView : Window
+public partial class TrashView : UserControl
 {
     public TrashView(ViewModels.TrashViewModel viewModel)
     {

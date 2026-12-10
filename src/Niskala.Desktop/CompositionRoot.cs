@@ -24,7 +24,13 @@ public static class CompositionRoot
 {
     public static IServiceProvider Build(string dataRoot)
     {
+        // Ensure all required subdirectories exist so SQLite and file storage
+        // can create files without throwing "unable to open database file".
         Directory.CreateDirectory(dataRoot);
+        Directory.CreateDirectory(Path.Combine(dataRoot, "database"));
+        Directory.CreateDirectory(Path.Combine(dataRoot, "vaults"));
+        Directory.CreateDirectory(Path.Combine(dataRoot, "objects"));
+        Directory.CreateDirectory(Path.Combine(dataRoot, "audit"));
 
         var services = new ServiceCollection();
 
@@ -59,6 +65,8 @@ public static class CompositionRoot
 
         services.AddSingleton<CreateVaultViewModel>();
         services.AddTransient<ShellViewModel>();
+        services.AddTransient<ImportViewModel>();
+        services.AddTransient<SettingsViewModel>();
         services.AddTransient(sp =>
         {
             var crypto = new AesGcmCryptoService();

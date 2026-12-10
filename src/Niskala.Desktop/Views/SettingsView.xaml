@@ -1,0 +1,94 @@
+<UserControl x:Class="Niskala.Desktop.Views.SettingsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  Header  -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
+            <TextBlock Text="Pengaturan" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+            <TextBlock Text="Konfigurasi aplikasi dan preferensi privasi."
+                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
+        </StackPanel>
+
+        <!--  Konten  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  Kiri: Kategori pengaturan  -->
+            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Umum" Style="{StaticResource CaptionTextStyle}"
+                               FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <Button Content="Umum" Style="{StaticResource GhostButtonStyle}"
+                            HorizontalAlignment="Left" Margin="0,0,0,8" />
+                    <TextBlock Text="Keamanan" Style="{StaticResource CaptionTextStyle}"
+                               FontWeight="SemiBold" Margin="0,16,0,12" />
+                    <Button Content="Keamanan" Style="{StaticResource GhostButtonStyle}"
+                            HorizontalAlignment="Left" Margin="0,0,0,8" />
+                    <TextBlock Text="Penyimpanan" Style="{StaticResource CaptionTextStyle}"
+                               FontWeight="SemiBold" Margin="0,16,0,12" />
+                    <Button Content="Penyimpanan" Style="{StaticResource GhostButtonStyle}"
+                            HorizontalAlignment="Left" Margin="0,0,0,8" />
+                    <TextBlock Text="Tentang" Style="{StaticResource CaptionTextStyle}"
+                               FontWeight="SemiBold" Margin="0,16,0,12" />
+                    <Button Content="Tentang" Style="{StaticResource GhostButtonStyle}"
+                            HorizontalAlignment="Left" Margin="0,0,0,8" />
+                </StackPanel>
+            </Border>
+
+            <!--  Kanan: Detail pengaturan  -->
+            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="24">
+                <StackPanel>
+                    <TextBlock Text="Umum" Style="{StaticResource CaptionTextStyle}"
+                               FontWeight="SemiBold" Margin="0,0,0,16" />
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Nama Aplikasi" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding AppName}" Style="{StaticResource BaseTextStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Versi" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource BaseTextStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Lokasi Data" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding DataLocation}" Style="{StaticResource CaptionTextStyle}"
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Status Vault" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding VaultStatus}" Style="{StaticResource BaseTextStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Auto Lock" Style="{StaticResource CaptionTextStyle}" />
+                        <CheckBox Content="Aktifkan kunci otomatis setelah idle"
+                                  IsChecked="{Binding AutoLockEnabled}" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Waktu Idle (menit)" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBox Text="{Binding IdleTimeoutMinutes}" Style="{StaticResource InputBoxStyle}"
+                                 Width="80" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

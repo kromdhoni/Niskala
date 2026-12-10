@@ -4,72 +4,224 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d">
-    <Grid Margin="24,20">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--  Header  -->
-        <StackPanel Grid.Row="0">
-            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
-            <TextBlock Text="Dashboard" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
-            <TextBlock Text="Ringkasan vault dan status integritas."
-                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
-        </StackPanel>
+        <!--  Hero banner  -->
+        <Border Grid.Row="0" Margin="0,0,0,24">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-        <!--  Statistik kartu  -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+                <!--  Text content  -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="Selamat Datang di NISKALA" Style="{StaticResource TitleTextStyle}"
+                               Foreground="{StaticResource EmeraldBrush}" Margin="0,0,0,8" />
+                    <TextBlock Text="Simpan, Lindungi, dan Kelola Media Pribadi Anda dengan Aman dan Nyaman."
+                               Style="{StaticResource BaseTextStyle}" Margin="0,0,0,16" TextWrapping="Wrap" />
+                    <Button Content="📁 Pelajari Lebih Lanjut" Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,0,0" Padding="16,10" HorizontalAlignment="Left" />
+                </StackPanel>
 
-            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="0,0,8,0">
-                <StackPanel>
-                    <TextBlock Text="Foto" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock Text="{Binding TotalPhotos}" Style="{StaticResource TitleTextStyle}" />
-                </StackPanel>
-            </Border>
-            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="8,0,8,0">
-                <StackPanel>
-                    <TextBlock Text="Video" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock Text="{Binding TotalVideos}" Style="{StaticResource TitleTextStyle}" />
-                </StackPanel>
-            </Border>
-            <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="8,0,8,0">
-                <StackPanel>
-                    <TextBlock Text="Kategori" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock Text="{Binding TotalCategories}" Style="{StaticResource TitleTextStyle}" />
-                </StackPanel>
-            </Border>
-            <Border Grid.Column="3" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="8,0,0,0">
-                <StackPanel>
-                    <TextBlock Text="Ukuran" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock Text="{Binding SizeDisplay, Mode=OneWay}" Style="{StaticResource TitleTextStyle}" />
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <!--  Status integritas  -->
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="1" CornerRadius="8" Padding="18,14" Margin="0,24,0,0">
-            <StackPanel>
-                <TextBlock Text="Status Integritas" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,8" />
-                <TextBlock Text="{Binding IntegrityStatus}" Style="{StaticResource BaseTextStyle}"
-                           FontWeight="SemiBold" />
-                <TextBlock Text="{Binding LastImport, StringFormat='Impor terakhir: {0}'}"
-                           Style="{StaticResource CaptionTextStyle}" Margin="0,8,0,0" />
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
-                           Margin="0,4,0,0" Foreground="{StaticResource MutedBrush}" />
-            </StackPanel>
+                <!--  Decorative elements (simplified safe vault illustration)  -->
+                <Border Grid.Column="1" Width="220" Height="220" Margin="20,0,0,0"
+                        Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="24" Padding="40" VerticalAlignment="Center">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="N" FontSize="64" FontWeight="ExtraBold"
+                                   Foreground="{StaticResource EmeraldBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="VAULT" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
+
+        <!--  Content grid  -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!--  Statistik kartu  -->
+            <Grid Grid.Row="0" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Foto" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding TotalPhotos}" Style="{StaticResource TitleTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20" Margin="12,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Video" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding TotalVideos}" Style="{StaticResource TitleTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20" Margin="12,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Kategori" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding TotalCategories}" Style="{StaticResource TitleTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20" Margin="12,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Ukuran" Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock Text="{Binding SizeDisplay, Mode=OneWay}" Style="{StaticResource TitleTextStyle}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!--  Two column layout: Aktivitas Terbaru (left) + Aksi Cepat (right)  -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+
+                <!--  Aktivitas Terbaru  -->
+                <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,12,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="Lihat Semua →" Style="{StaticResource CaptionTextStyle}"
+                                       Foreground="{StaticResource EmeraldBrush}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="Aktivitas Terbaru" Style="{StaticResource BaseTextStyle}"
+                                   Margin="0,0,0,16" />
+
+                        <ItemsControl ItemsSource="{Binding RecentActivities}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="48" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="36" Height="36"
+                                                    Background="{StaticResource EmeraldBrush}"
+                                                    CornerRadius="10" VerticalAlignment="Center">
+                                                <TextBlock Text="📁" FontSize="16" HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                                <TextBlock Text="{Binding Action}" Style="{StaticResource BaseTextStyle}"
+                                                           FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding TimeAgo}" Style="{StaticResource CaptionTextStyle}"
+                                                           Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Size}" Style="{StaticResource CaptionTextStyle}"
+                                                       Foreground="{StaticResource MutedBrush}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!--  Aksi Cepat  -->
+                <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Aksi Cepat" Style="{StaticResource BaseTextStyle}"
+                                   Margin="0,0,0,16" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!--  Impor Foto  -->
+                            <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SurfaceAltBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="10" Padding="16" Margin="0,0,8,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="📷" FontSize="24" Margin="0,0,10,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Impor Foto" Style="{StaticResource BaseTextStyle}"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Text="Pilih foto dari perangkat"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Foreground="{StaticResource MutedBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!--  Impor Video  -->
+                            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource SurfaceAltBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="10" Padding="16" Margin="8,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🎬" FontSize="24" Margin="0,0,10,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Impor Video" Style="{StaticResource BaseTextStyle}"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Text="Pilih video dari perangkat"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Foreground="{StaticResource MutedBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!--  Ekspor Data  -->
+                            <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SurfaceAltBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="10" Padding="16" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="📤" FontSize="24" Margin="0,0,10,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Ekspor Data" Style="{StaticResource BaseTextStyle}"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Text="Cadangkan data Anda"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Foreground="{StaticResource MutedBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!--  Ubah Password  -->
+                            <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource SurfaceAltBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="10" Padding="16" Margin="8,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🔒" FontSize="24" Margin="0,0,10,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Ubah Password" Style="{StaticResource BaseTextStyle}"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Text="Ubah sandi vault Anda"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Foreground="{StaticResource MutedBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
     </Grid>
 </UserControl>

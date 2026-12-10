@@ -22,14 +22,27 @@ public sealed class ViewTypeTests
     }
 
     [Fact]
+    public void ShellHostedViews_AreUserControls()
+    {
+        // These are hosted inside ShellWindow's ContentControl as UserControls.
+        Assert.True(typeof(UserControl).IsAssignableFrom(typeof(GalleryView)));
+        Assert.True(typeof(UserControl).IsAssignableFrom(typeof(SecurityCenterView)));
+        Assert.True(typeof(UserControl).IsAssignableFrom(typeof(TrashView)));
+        Assert.True(typeof(UserControl).IsAssignableFrom(typeof(ChangePasswordView)));
+        Assert.True(typeof(UserControl).IsAssignableFrom(typeof(BackupView)));
+    }
+
+    [Fact]
     public void DialogViews_AreWindows()
     {
-        // These are opened with ShowDialog() and must remain Windows.
-        Assert.True(typeof(Window).IsAssignableFrom(typeof(GalleryView)));
-        Assert.True(typeof(Window).IsAssignableFrom(typeof(SecurityCenterView)));
-        Assert.True(typeof(Window).IsAssignableFrom(typeof(TrashView)));
-        Assert.True(typeof(Window).IsAssignableFrom(typeof(ChangePasswordView)));
+        // ImageViewerView is still opened as a dialog window.
         Assert.True(typeof(Window).IsAssignableFrom(typeof(ImageViewerView)));
-        Assert.True(typeof(Window).IsAssignableFrom(typeof(BackupView)));
+    }
+
+    [Fact]
+    public void ShellHostedViews_ImportAndSettings_AreUserControls()
+    {
+        Assert.True(typeof(UserControl).IsAssignableFrom(typeof(ImportView)));
+        Assert.True(typeof(UserControl).IsAssignableFrom(typeof(SettingsView)));
     }
 }

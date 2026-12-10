@@ -38,7 +38,7 @@ public partial class ShellWindow : Window
         _timer.Start();
 
         // Tampilkan dashboard sebagai halaman awal.
-        ContentArea.Content = new DashboardView { DataContext = _viewModel.Dashboard };
+        NavigateToDashboard();
     }
 
     private void OnPanicLockRequested(object? sender, EventArgs e)
@@ -71,9 +71,11 @@ public partial class ShellWindow : Window
         _viewModel.TouchActivity(_clock.UtcNow);
     }
 
+    #region Navigation
+
     private void OnDashboardClick(object sender, RoutedEventArgs e)
     {
-        ContentArea.Content = new DashboardView { DataContext = _viewModel.Dashboard };
+        NavigateToDashboard();
     }
 
     private void OnGalleryClick(object sender, RoutedEventArgs e)
@@ -83,11 +85,75 @@ public partial class ShellWindow : Window
             return;
         }
 
-        var gallery = new GalleryView(_viewModel.Gallery);
-        gallery.Owner = this;
-        _viewModel.Gallery.ItemSelected += OnGalleryItemSelected;
-        gallery.ShowDialog();
+        ContentArea.Content = new GalleryView(_viewModel.Gallery);
     }
+
+    private void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.Import is null)
+        {
+            return;
+        }
+
+        ContentArea.Content = new ImportView(_viewModel.Import);
+    }
+
+    private void OnExportClick(object sender, RoutedEventArgs e)
+    {
+        // Placeholder: export feature not yet implemented as page
+    }
+
+    private void OnSecurityClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.SecurityCenter is null)
+        {
+            return;
+        }
+
+        ContentArea.Content = new SecurityCenterView(_viewModel.SecurityCenter);
+    }
+
+    private void OnTrashClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.Trash is null)
+        {
+            return;
+        }
+
+        ContentArea.Content = new TrashView(_viewModel.Trash);
+    }
+
+    private void OnChangePasswordClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.ChangePasswordViewModel is null)
+        {
+            return;
+        }
+
+        ContentArea.Content = new ChangePasswordView(_viewModel.ChangePasswordViewModel);
+    }
+
+    private void OnSettingsClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.Settings is null)
+        {
+            return;
+        }
+
+        ContentArea.Content = new SettingsView(_viewModel.Settings);
+    }
+
+    private void NavigateToDashboard()
+    {
+        ContentArea.Content = new DashboardView { DataContext = _viewModel.Dashboard };
+    }
+
+    private void OnSearchTextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        // Placeholder: search functionality
+    }
+
+    #endregion
 
     private void OnGalleryItemSelected(object? sender, Niskala.Storage.Database.ObjectRecord? record)
     {
@@ -102,42 +168,6 @@ public partial class ShellWindow : Window
         _imageViewerWindow.Closed += (_, _) => _imageViewerWindow = null;
         _viewModel.ImageViewer.OpenCommand.Execute(record.ObjectId);
         _imageViewerWindow.Show();
-    }
-
-    private void OnSecurityClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.SecurityCenter is null)
-        {
-            return;
-        }
-
-        var securityCenter = new SecurityCenterView(_viewModel.SecurityCenter);
-        securityCenter.Owner = this;
-        securityCenter.ShowDialog();
-    }
-
-    private void OnTrashClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.Trash is null)
-        {
-            return;
-        }
-
-        var trash = new TrashView(_viewModel.Trash);
-        trash.Owner = this;
-        trash.ShowDialog();
-    }
-
-    private void OnChangePasswordClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.ChangePasswordViewModel is null)
-        {
-            return;
-        }
-
-        var changePassword = new ChangePasswordView(_viewModel.ChangePasswordViewModel);
-        changePassword.Owner = this;
-        changePassword.ShowDialog();
     }
 
     private void OnLogoutClick(object sender, RoutedEventArgs e)

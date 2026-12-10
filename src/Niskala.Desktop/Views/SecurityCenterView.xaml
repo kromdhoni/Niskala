@@ -1,18 +1,14 @@
-<Window x:Class="Niskala.Desktop.Views.SecurityCenterView"
+<UserControl x:Class="Niskala.Desktop.Views.SecurityCenterView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        Style="{StaticResource WindowBaseStyle}"
-        Title="NISKALA — Keamanan"
-        Width="900" Height="600"
-        WindowStartupLocation="CenterScreen"
+        xmlns:c="clr-namespace:Niskala.Desktop.Converters"
         mc:Ignorable="d">
-    <Window.Resources>
-        <c:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"
-                                               xmlns:c="clr-namespace:Niskala.Desktop.Converters" />
-    </Window.Resources>
-    <Grid Margin="36,28">
+    <UserControl.Resources>
+        <c:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
+    </UserControl.Resources>
+    <Grid Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -92,4 +88,4 @@
                      Visibility="{Binding HasCorruptObjects, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
         </StackPanel>
     </Grid>
-</Window>
+</UserControl>

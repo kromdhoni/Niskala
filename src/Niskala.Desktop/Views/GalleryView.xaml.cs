@@ -1,13 +1,14 @@
-using System.Collections.Generic;
 using System.Windows;
+using System.Windows.Controls;
 using Niskala.Desktop.ViewModels;
 
 namespace Niskala.Desktop.Views;
 
 /// <summary>
 /// Layar Gallery: grid media item dengan filter kategori.
+/// Hosted as UserControl inside ShellWindow.
 /// </summary>
-public partial class GalleryView : Window
+public partial class GalleryView : UserControl
 {
     private readonly GalleryViewModel _viewModel;
 
@@ -21,7 +22,7 @@ public partial class GalleryView : Window
         _viewModel.LoadItems();
     }
 
-    private void OnCategoryFilterChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    private void OnCategoryFilterChanged(object sender, SelectionChangedEventArgs e)
     {
         _viewModel.FilterCategory = CategoryFilter.SelectedItem as string;
     }
@@ -33,7 +34,7 @@ public partial class GalleryView : Window
 
     private void OnItemClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (sender is System.Windows.FrameworkElement fe && fe.DataContext is MediaItemViewModel item)
+        if (sender is FrameworkElement fe && fe.DataContext is MediaItemViewModel item)
         {
             _viewModel.SelectItem(item);
         }
