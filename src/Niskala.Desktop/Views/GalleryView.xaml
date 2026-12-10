@@ -61,7 +61,7 @@
                             </Grid.RowDefinitions>
 
                             <!--  Thumbnail placeholder  -->
-                            <Border Grid.Row="0" Background="{StaticResource ObsidianBrush}"
+                            <Border Grid.Row="0" Background="{StaticResource SurfaceAltBrush}"
                                     CornerRadius="6,6,0,0">
                                 <Grid>
                                     <Image x:Name="Thumbnail" Stretch="UniformToFill"

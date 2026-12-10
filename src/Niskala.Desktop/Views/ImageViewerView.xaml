@@ -17,7 +17,7 @@
             <TextBlock Text="Gambar" Style="{StaticResource TitleTextStyle}" Margin="14,0,0,0" VerticalAlignment="Center" />
         </StackPanel>
 
-        <Border Grid.Row="1" Background="{StaticResource ObsidianBrush}" BorderBrush="{StaticResource BorderBrush}"
+        <Border Grid.Row="1" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="1" CornerRadius="8">
             <Image Source="{Binding Image}" Stretch="Uniform" />
         </Border>
