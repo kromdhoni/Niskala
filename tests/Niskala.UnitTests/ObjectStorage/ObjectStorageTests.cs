@@ -175,6 +175,30 @@ public sealed class ObjectStorageTests : IDisposable
     }
 
     [Fact]
+    public void Storage_SoftDelete_MovesBetweenActiveAndTrash()
+    {
+        var plaintext = RandomNumberGenerator.GetBytes(64);
+        using var ms = new MemoryStream(plaintext);
+        var record = _storage.StoreObject(
+            ms, "Kat", "soft.txt", "text/plain", plaintext.Length, Guid.NewGuid());
+
+        // Sebelum dihapus: aktif, bukan trash.
+        Assert.Contains(_storage.ListObjects(), r => r.ObjectId == record.ObjectId);
+        Assert.DoesNotContain(_storage.ListTrashedObjects(), r => r.ObjectId == record.ObjectId);
+
+        // Soft delete: pindah ke trash, berkas tetap utuh.
+        Assert.True(_storage.SoftDeleteObject(record.ObjectId));
+        Assert.DoesNotContain(_storage.ListObjects(), r => r.ObjectId == record.ObjectId);
+        Assert.Contains(_storage.ListTrashedObjects(), r => r.ObjectId == record.ObjectId);
+        Assert.True(File.Exists(record.ObjectPath));
+
+        // Restore: kembali aktif, trash kosong.
+        Assert.True(_storage.RestoreObject(record.ObjectId));
+        Assert.Contains(_storage.ListObjects(), r => r.ObjectId == record.ObjectId);
+        Assert.Empty(_storage.ListTrashedObjects());
+    }
+
+    [Fact]
     public void Storage_ListObjects_ReturnsAll()
     {
         var records = new List<string>();

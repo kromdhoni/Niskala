@@ -3,11 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:c="clr-namespace:Niskala.Desktop.Converters"
+        xmlns:icons="clr-namespace:Niskala.Desktop"
         mc:Ignorable="d">
-    <UserControl.Resources>
-        <c:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
-    </UserControl.Resources>
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -18,14 +15,13 @@
 
         <!--  Header  -->
         <StackPanel Grid.Row="0">
-            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
-            <TextBlock Text="Impor Media" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+            <TextBlock Text="Impor Media" Style="{StaticResource TitleTextStyle}" />
             <TextBlock Text="Seret folder atau file ke area bawah untuk menyimpan di vault terenkripsi."
-                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
+                       Style="{StaticResource BaseTextStyle}" Margin="0,8,0,0" />
         </StackPanel>
 
         <!--  Drop zone  -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="1" Margin="0,20,0,0"
                 Background="{StaticResource SurfaceAltBrush}"
                 BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="2"
@@ -35,12 +31,24 @@
                 DragOver="OnDragOver"
                 Drop="OnDrop">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="📁" FontSize="48" HorizontalAlignment="Center" />
+                <Border Width="76" Height="76" CornerRadius="38"
+                        Background="{StaticResource TileMintBrush}" HorizontalAlignment="Center">
+                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Upload}"
+                          Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Stroke="{StaticResource TileMintIconBrush}" />
+                </Border>
                 <TextBlock Text="Seret folder atau file ke sini"
-                           Style="{StaticResource TitleTextStyle}" Margin="0,16,0,8" />
+                           Style="{StaticResource SectionTitleTextStyle}" FontSize="17"
+                           Margin="0,18,0,6" HorizontalAlignment="Center" />
                 <TextBlock Text="Semua file akan dienkripsi dan disimpan di vault."
                            Style="{StaticResource CaptionTextStyle}"
-                           Foreground="{StaticResource MutedBrush}" />
+                           HorizontalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                    <Button Content="Pilih Foto..." Style="{StaticResource PrimaryButtonStyle}"
+                            Click="OnPickPhotosClick" MinWidth="130" Margin="0,0,10,0" />
+                    <Button Content="Pilih Video..." Style="{StaticResource GhostButtonStyle}"
+                            Click="OnPickVideosClick" MinWidth="130" />
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -50,7 +58,7 @@
 
         <!--  Progress  -->
         <ProgressBar Grid.Row="3" Height="6" Margin="0,8,0,0"
-                     IsIndeterminate="{Binding IsBusy}"
+                     IsIndeterminate="True"
                      Visibility="{Binding IsBusy, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
     </Grid>
 </UserControl>

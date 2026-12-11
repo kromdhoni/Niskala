@@ -4,6 +4,7 @@ using Niskala.Application.Services;
 using Niskala.Domain.Contracts;
 using Niskala.Security.MemoryProtection;
 using Niskala.Storage.ObjectStorage;
+using Serilog;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -59,13 +60,64 @@ public sealed partial class ImportViewModel : ObservableObject
                     await ImportFileAsync(file);
                     imported++;
                 }
-                catch
+                catch (Exception error)
                 {
-                    // Skip file yang gagal
+                    // Jangan telan kegagahan tanpa jejak: log untuk diagnosis.
+                    Log.Error(error, "Gagal mengimpor {File}", file);
                 }
             }
 
             StatusMessage = $"Berhasil mengimpor {imported} dari {files.Length} file.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Impor daftar file terpilih (dipakai tombol Pilih Foto / Pilih Video
+    /// dan drag-and-drop file).
+    /// </summary>
+    public async Task ImportFilesAsync(IReadOnlyList<string> paths)
+    {
+        if (paths is null || paths.Count == 0)
+        {
+            StatusMessage = "Tidak ada file yang dipilih.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            if (!_service.Session.IsUnlocked)
+            {
+                StatusMessage = "Vault belum terbuka.";
+                return;
+            }
+
+            int imported = 0;
+
+            foreach (var path in paths)
+            {
+                if (!File.Exists(path))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    await ImportFileAsync(path);
+                    imported++;
+                }
+                catch (Exception error)
+                {
+                    // Jangan telan kegagahan tanpa jejak: log untuk diagnosis.
+                    Log.Error(error, "Gagal mengimpor {Path}", path);
+                }
+            }
+
+            StatusMessage = $"Berhasil mengimpor {imported} dari {paths.Count} file.";
         }
         finally
         {
@@ -89,13 +141,30 @@ public sealed partial class ImportViewModel : ObservableObject
             return;
         }
 
+        var contentType = GetContentType(fileInfo.Extension);
         var objectRecord = storage.StoreObject(
             fileStream,
-            "Imported",
+            GetCategory(contentType),
             fileInfo.Name,
-            GetContentType(fileInfo.Extension),
+            contentType,
             fileInfo.Length,
             vaultId.Value);
+    }
+
+    /// <summary>Kategori ikut jenis media agar statistik dashboard bermakna.</summary>
+    private static string GetCategory(string contentType)
+    {
+        if (contentType.StartsWith("image/", StringComparison.Ordinal))
+        {
+            return "Foto";
+        }
+
+        if (contentType.StartsWith("video/", StringComparison.Ordinal))
+        {
+            return "Video";
+        }
+
+        return "Dokumen";
     }
 
     private static string GetContentType(string extension)

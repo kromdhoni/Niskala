@@ -39,4 +39,13 @@ public partial class GalleryView : UserControl
             _viewModel.SelectItem(item);
         }
     }
+
+    /// <summary>
+    /// Tombol Trash berada di dalam kartu item: hentikan bubbling agar
+    /// klik trash tidak sekaligus membuka viewer.
+    /// </summary>
+    private void OnItemActionClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+    }
 }

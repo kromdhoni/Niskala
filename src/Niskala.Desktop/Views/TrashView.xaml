@@ -8,16 +8,17 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
-            <TextBlock Text="Secure Trash" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+            <TextBlock Text="Secure Trash" Style="{StaticResource TitleTextStyle}" Margin="0,0,0,6" />
             <TextBlock Text="Objek yang dihapus sementara. Pulihkan atau hapus permanen."
                        Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
         </StackPanel>
 
-        <ItemsControl Grid.Row="1" x:Name="TrashGrid">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="TrashGrid" ItemsSource="{Binding TrashedItems}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}"
@@ -44,10 +45,12 @@
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
-        </ItemsControl>
+            </ItemsControl>
+        </ScrollViewer>
 
-        <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
-                   VerticalAlignment="Center" HorizontalAlignment="Center"
-                   Foreground="{StaticResource MutedBrush}" />
+        <!--  Status / empty state  -->
+        <TextBlock Grid.Row="2" Margin="0,14,0,0"
+                   Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
+                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
     </Grid>
 </UserControl>

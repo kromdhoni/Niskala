@@ -32,19 +32,24 @@ public sealed partial class TrashViewModel : ObservableObject
 
     public void LoadTrashedItems()
     {
+        if (_storage is null)
+        {
+            StatusMessage = "Vault belum siap.";
+            return;
+        }
+
         IsLoading = true;
         try
         {
-            // Untuk sekarang, tampilkan semua objek (karena ObjectStorageService
-            // belum memiliki filter isDeleted di P6 ini). Dalam implementasi
-            // penuh, ini akan difilter berdasarkan isDeleted = true.
-            var all = _storage.ListObjects();
             _trashedItems.Clear();
-            foreach (var record in all)
+            foreach (var record in _storage.ListTrashedObjects())
             {
                 _trashedItems.Add(record);
             }
-            StatusMessage = $"{_trashedItems.Count} item di tong sampah.";
+
+            StatusMessage = _trashedItems.Count == 0
+                ? "Tong sampah kosong — objek yang dihapus akan muncul di sini."
+                : $"{_trashedItems.Count} item di tong sampah.";
         }
         finally
         {
@@ -55,21 +60,26 @@ public sealed partial class TrashViewModel : ObservableObject
     [RelayCommand]
     private void RestoreObject(ObjectRecord? record)
     {
-        if (record is null)
+        if (record is null || _storage is null)
         {
             return;
         }
 
-        // Restore: tandai sebagai tidak terhapus. Implementasi penuh
-        // memerlukan perubahan di ObjectStorageService untuk mendukung
-        // soft delete (flag isDeleted).
-        StatusMessage = "Dipulihkan: " + record.Name;
+        if (_storage.RestoreObject(record.ObjectId))
+        {
+            _trashedItems.Remove(record);
+            StatusMessage = "Dipulihkan ke galeri: " + record.Name;
+        }
+        else
+        {
+            StatusMessage = "Gagal memulihkan: " + record.Name;
+        }
     }
 
     [RelayCommand]
     private void PurgeObject(ObjectRecord? record)
     {
-        if (record is null)
+        if (record is null || _storage is null)
         {
             return;
         }

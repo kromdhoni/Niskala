@@ -136,17 +136,55 @@ public sealed class EncryptedObjectStore : IDisposable
         return command.ExecuteNonQuery() > 0;
     }
 
-    public IReadOnlyList<ObjectRecord> ListAll()
+    /// <summary>Tandai objek masuk Secure Trash (soft delete).</summary>
+    public bool MarkDeleted(string objectId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+
+        using var connection = _dbFactory.CreateConnection();
+        connection.Open();
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE objects SET is_deleted = 1 WHERE object_id = @objectId;";
+        AddParameter(command, "@objectId", objectId);
+
+        return command.ExecuteNonQuery() > 0;
+    }
+
+    /// <summary>Keluarkan objek dari Secure Trash (pulihkan).</summary>
+    public bool RestoreDeleted(string objectId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+
+        using var connection = _dbFactory.CreateConnection();
+        connection.Open();
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE objects SET is_deleted = 0 WHERE object_id = @objectId;";
+        AddParameter(command, "@objectId", objectId);
+
+        return command.ExecuteNonQuery() > 0;
+    }
+
+    /// <summary>Semua catatan, termasuk yang berada di Secure Trash.</summary>
+    public IReadOnlyList<ObjectRecord> ListAll() => List(whereClause: "1 = 1");
+
+    /// <summary>Hanya catatan aktif (tidak berada di Secure Trash).</summary>
+    public IReadOnlyList<ObjectRecord> ListActive() => List(whereClause: "is_deleted = 0");
+
+    public IReadOnlyList<ObjectRecord> ListTrashed() => List(whereClause: "is_deleted = 1");
+
+    private IReadOnlyList<ObjectRecord> List(string whereClause)
     {
         using var connection = _dbFactory.CreateConnection();
         connection.Open();
 
         using var command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = $"""
             SELECT object_id, vault_id, category, name, content_type, size_bytes,
                    created_at, dek_wrapped, dek_nonce, chunk_count,
                    manifest_hash, object_path
-            FROM objects ORDER BY created_at DESC;
+            FROM objects WHERE {whereClause} ORDER BY created_at DESC;
             """;
 
         var results = new List<ObjectRecord>();

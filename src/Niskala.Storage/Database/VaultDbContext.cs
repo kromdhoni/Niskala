@@ -26,6 +26,7 @@ public sealed class VaultDbContext : IDisposable
         using var connection = _factory.CreateConnection();
         connection.Open();
         ExecuteNonQuery(connection, Schema.CreateTable);
+        EnsureIsDeletedColumn(connection);
         ExecuteNonQuery(connection, Schema.CreateIndexes);
         ExecuteNonQuery(connection, Schema.CreateCategoryTable);
         ExecuteNonQuery(connection, Schema.InsertDefaultCategories,
@@ -46,6 +47,35 @@ public sealed class VaultDbContext : IDisposable
         using var command = connection.CreateCommand();
         command.CommandText = sql;
         command.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// Tambah kolom <c>is_deleted</c> pada basis data lama yang dibuat
+    /// sebelum fitur Secure Trash ada (CREATE TABLE IF NOT EXISTS tidak
+    /// mengubah tabel yang sudah ada).
+    /// </summary>
+    private static void EnsureIsDeletedColumn(DbConnection connection)
+    {
+        using var check = connection.CreateCommand();
+        check.CommandText = "PRAGMA table_info(objects);";
+
+        var hasColumn = false;
+        using (var reader = check.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                if (string.Equals(reader.GetString(1), "is_deleted", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+
+        if (!hasColumn)
+        {
+            ExecuteNonQuery(connection, Schema.AddIsDeletedColumn);
+        }
     }
 
     private static void ExecuteNonQuery(DbConnection connection, string sql, (string Name, string Value) parameter)

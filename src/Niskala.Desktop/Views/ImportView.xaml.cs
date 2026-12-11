@@ -1,13 +1,14 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 using Niskala.Desktop.ViewModels;
 
 namespace Niskala.Desktop.Views;
 
 /// <summary>
-/// Layar Impor media: mendukung drag-and-drop folder dan file
-/// untuk disembunyikan di vault terenkripsi.
+/// Layar Impor media: mendukung drag-and-drop folder dan file serta
+/// pemilih berkas untuk menyembunyikan media di vault terenkripsi.
 /// </summary>
 public partial class ImportView : UserControl
 {
@@ -35,23 +36,59 @@ public partial class ImportView : UserControl
 
     private async void OnDrop(object sender, DragEventArgs e)
     {
-        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop))
         {
-            var files = (string[])e.Data.GetData(DataFormats.FileDrop);
-            if (files.Length > 0)
-            {
-                // Jika folder, import folder; jika file, import file tunggal
-                var path = files[0];
-                if (Directory.Exists(path))
-                {
-                    await _viewModel.ImportFolderAsync(path);
-                }
-                else if (File.Exists(path))
-                {
-                    // Tunggal file - buat folder sementara atau impor tunggal
-                    await _viewModel.ImportFolderAsync(Path.GetDirectoryName(path)!);
-                }
-            }
+            return;
+        }
+
+        var paths = (string[])e.Data.GetData(DataFormats.FileDrop);
+        if (paths.Length == 0)
+        {
+            return;
+        }
+
+        // Satu folder jatuh → impor seluruh folder; selain itu hanya file yang
+        // dilepas (jangan mengimpor file lain di sekitarnya).
+        if (paths.Length == 1 && Directory.Exists(paths[0]))
+        {
+            await _viewModel.ImportFolderAsync(paths[0]);
+            return;
+        }
+
+        var files = paths.Where(File.Exists).ToArray();
+        if (files.Length > 0)
+        {
+            await _viewModel.ImportFilesAsync(files);
+        }
+    }
+
+    private async void OnPickPhotosClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Pilih foto untuk diimpor",
+            Multiselect = true,
+            Filter = "Gambar|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp|Semua file|*.*",
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            await _viewModel.ImportFilesAsync(dialog.FileNames);
+        }
+    }
+
+    private async void OnPickVideosClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Pilih video untuk diimpor",
+            Multiselect = true,
+            Filter = "Video|*.mp4;*.avi;*.mov;*.mkv;*.webm;*.wmv|Semua file|*.*",
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            await _viewModel.ImportFilesAsync(dialog.FileNames);
         }
     }
 }

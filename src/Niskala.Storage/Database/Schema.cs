@@ -22,8 +22,14 @@ internal static class Schema
             dek_nonce     BLOB NOT NULL,
             chunk_count   INTEGER NOT NULL,
             manifest_hash BLOB NOT NULL,
-            object_path   TEXT NOT NULL
+            object_path   TEXT NOT NULL,
+            is_deleted    INTEGER NOT NULL DEFAULT 0
         );
+        """;
+
+    /// <summary>Migrasi untuk basis data yang dibuat sebelum kolom trash ada.</summary>
+    public const string AddIsDeletedColumn = """
+        ALTER TABLE objects ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0;
         """;
 
     public const string CreateIndexes = """

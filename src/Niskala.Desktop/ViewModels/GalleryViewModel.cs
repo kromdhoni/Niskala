@@ -125,6 +125,26 @@ public sealed partial class GalleryViewModel : ObservableObject
 
     public IReadOnlyList<string> GetCategories() => _storage.GetObjectCategories();
 
+    /// <summary>Pindahkan item ke Secure Trash (soft delete).</summary>
+    [RelayCommand]
+    private void MoveToTrash(MediaItemViewModel? item)
+    {
+        if (item is null || _storage is null)
+        {
+            return;
+        }
+
+        if (_storage.SoftDeleteObject(item.ObjectId))
+        {
+            LoadItems();
+            StatusMessage = "Dipindahkan ke Trash: " + item.Name;
+        }
+        else
+        {
+            StatusMessage = "Gagal memindahkan ke Trash.";
+        }
+    }
+
     public bool UpdateObjectCategory(string objectId, string categoryName)
     {
         var ok = _storage.UpdateObjectCategory(objectId, categoryName);

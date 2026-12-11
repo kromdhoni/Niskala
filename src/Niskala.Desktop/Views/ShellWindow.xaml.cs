@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Niskala.Desktop.ViewModels;
@@ -10,6 +11,8 @@ namespace Niskala.Desktop.Views;
 /// <summary>
 /// Main unlocked shell. Drives the idle lock with a one-second timer (well within
 /// the 15-second execution requirement) and resets it on any user input.
+/// Navigation is centralized in <see cref="Navigate"/> so every entry point
+/// (sidebar, search, quick actions, banners) keeps the active state in sync.
 /// </summary>
 public partial class ShellWindow : Window
 {
@@ -28,6 +31,9 @@ public partial class ShellWindow : Window
         _viewModel.Locked += (_, _) => CloseWithLock();
         _viewModel.PanicLockRequested += OnPanicLockRequested;
 
+        // Satu langganan untuk seumur hidup shell: GalleryViewModel dibuat sekali.
+        _viewModel.Gallery.ItemSelected += OnGalleryItemSelected;
+
         _viewModel.TouchActivity(_clock.UtcNow);
 
         _timer = new DispatcherTimer(DispatcherPriority.Background)
@@ -38,7 +44,7 @@ public partial class ShellWindow : Window
         _timer.Start();
 
         // Tampilkan dashboard sebagai halaman awal.
-        NavigateToDashboard();
+        Navigate("Dashboard");
     }
 
     private void OnPanicLockRequested(object? sender, EventArgs e)
@@ -68,89 +74,183 @@ public partial class ShellWindow : Window
             return;
         }
 
+        if (args.Key == Key.K
+            && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+        {
+            // Fokus pencarian global: Ctrl+K.
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+            args.Handled = true;
+            return;
+        }
+
         _viewModel.TouchActivity(_clock.UtcNow);
     }
 
     #region Navigation
 
-    private void OnDashboardClick(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Single navigation entry point: shows the page for <paramref name="key"/>
+    /// and syncs the sidebar's active state.
+    /// </summary>
+    private void Navigate(string key)
     {
-        NavigateToDashboard();
-    }
-
-    private void OnGalleryClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.Gallery is null)
+        switch (key)
         {
-            return;
+            case "Dashboard":
+                NavigateToDashboard();
+                break;
+            case "Gallery":
+                if (_viewModel.Gallery is null)
+                {
+                    return;
+                }
+                ContentArea.Content = new GalleryView(_viewModel.Gallery);
+                break;
+            case "Import":
+                if (_viewModel.Import is null)
+                {
+                    return;
+                }
+                ContentArea.Content = new ImportView(_viewModel.Import);
+                break;
+            case "Export":
+                if (_viewModel.Backup is null)
+                {
+                    return;
+                }
+                ContentArea.Content = new BackupView(_viewModel.Backup);
+                break;
+            case "Security":
+                if (_viewModel.SecurityCenter is null)
+                {
+                    return;
+                }
+                ContentArea.Content = new SecurityCenterView(_viewModel.SecurityCenter);
+                break;
+            case "ChangePassword":
+                if (_viewModel.ChangePasswordViewModel is null)
+                {
+                    return;
+                }
+                ContentArea.Content = new ChangePasswordView(_viewModel.ChangePasswordViewModel);
+                break;
+            case "Trash":
+                if (_viewModel.Trash is null)
+                {
+                    return;
+                }
+                _viewModel.Trash.LoadTrashedItems();
+                ContentArea.Content = new TrashView(_viewModel.Trash);
+                break;
+            case "Settings":
+                if (_viewModel.Settings is null)
+                {
+                    return;
+                }
+                var settings = new SettingsView(_viewModel.Settings);
+                settings.NavigateRequested += Navigate;
+                ContentArea.Content = settings;
+                break;
         }
 
-        ContentArea.Content = new GalleryView(_viewModel.Gallery);
+        SetActiveNav(key);
     }
 
-    private void OnImportClick(object sender, RoutedEventArgs e)
+    private void SetActiveNav(string key)
     {
-        if (_viewModel.Import is null)
+        RadioButton? target = key switch
         {
-            return;
-        }
+            "Dashboard" => BtnDashboard,
+            "Gallery" => BtnGallery,
+            "Import" => BtnImport,
+            "Export" => BtnExport,
+            "Security" => BtnSecurity,
+            "ChangePassword" => BtnChangePassword,
+            "Trash" => BtnTrash,
+            "Settings" => BtnSettings,
+            _ => null,
+        };
 
-        ContentArea.Content = new ImportView(_viewModel.Import);
-    }
-
-    private void OnExportClick(object sender, RoutedEventArgs e)
-    {
-        // Placeholder: export feature not yet implemented as page
-    }
-
-    private void OnSecurityClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.SecurityCenter is null)
+        if (target is not null && target.IsChecked != true)
         {
-            return;
+            target.IsChecked = true;
         }
-
-        ContentArea.Content = new SecurityCenterView(_viewModel.SecurityCenter);
     }
 
-    private void OnTrashClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.Trash is null)
-        {
-            return;
-        }
+    private void OnDashboardClick(object sender, RoutedEventArgs e) => Navigate("Dashboard");
 
-        ContentArea.Content = new TrashView(_viewModel.Trash);
-    }
+    private void OnGalleryClick(object sender, RoutedEventArgs e) => Navigate("Gallery");
 
-    private void OnChangePasswordClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.ChangePasswordViewModel is null)
-        {
-            return;
-        }
+    private void OnImportClick(object sender, RoutedEventArgs e) => Navigate("Import");
 
-        ContentArea.Content = new ChangePasswordView(_viewModel.ChangePasswordViewModel);
-    }
+    private void OnExportClick(object sender, RoutedEventArgs e) => Navigate("Export");
 
-    private void OnSettingsClick(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.Settings is null)
-        {
-            return;
-        }
+    private void OnSecurityClick(object sender, RoutedEventArgs e) => Navigate("Security");
 
-        ContentArea.Content = new SettingsView(_viewModel.Settings);
-    }
+    private void OnTrashClick(object sender, RoutedEventArgs e) => Navigate("Trash");
+
+    private void OnChangePasswordClick(object sender, RoutedEventArgs e) => Navigate("ChangePassword");
+
+    private void OnSettingsClick(object sender, RoutedEventArgs e) => Navigate("Settings");
 
     private void NavigateToDashboard()
     {
-        ContentArea.Content = new DashboardView { DataContext = _viewModel.Dashboard };
+        var dashboard = new DashboardView { DataContext = _viewModel.Dashboard };
+        dashboard.NavigateRequested += Navigate;
+        ContentArea.Content = dashboard;
+
+        // Muat statistik + aktivitas vault setiap kali dashboard ditampilkan.
+        _viewModel.Dashboard.RefreshCommand.Execute(null);
     }
 
-    private void OnSearchTextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
-        // Placeholder: search functionality
+        var query = SearchBox.Text;
+
+        // Pencarian global: tampilkan hasil di galeri (Media Saya).
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return;
+        }
+
+        if (ContentArea.Content is not GalleryView)
+        {
+            Navigate("Gallery");
+        }
+
+        _viewModel.Gallery.SearchText = query;
+    }
+
+    #endregion
+
+    #region Topbar actions
+
+    private void OnThemeClick(object sender, RoutedEventArgs e)
+    {
+        PopBell.IsOpen = false;
+        PopAvatar.IsOpen = false;
+        PopTheme.IsOpen = !PopTheme.IsOpen;
+    }
+
+    private void OnBellClick(object sender, RoutedEventArgs e)
+    {
+        PopTheme.IsOpen = false;
+        PopAvatar.IsOpen = false;
+        PopBell.IsOpen = !PopBell.IsOpen;
+    }
+
+    private void OnAvatarClick(object sender, RoutedEventArgs e)
+    {
+        PopTheme.IsOpen = false;
+        PopBell.IsOpen = false;
+        PopAvatar.IsOpen = !PopAvatar.IsOpen;
+    }
+
+    private void OnLockNowClick(object sender, RoutedEventArgs e)
+    {
+        PopAvatar.IsOpen = false;
+        (_viewModel.LockCommand as ICommand)?.Execute(null);
     }
 
     #endregion
@@ -168,12 +268,6 @@ public partial class ShellWindow : Window
         _imageViewerWindow.Closed += (_, _) => _imageViewerWindow = null;
         _viewModel.ImageViewer.OpenCommand.Execute(record.ObjectId);
         _imageViewerWindow.Show();
-    }
-
-    private void OnLogoutClick(object sender, RoutedEventArgs e)
-    {
-        _viewModel.LockCommand.Execute(null);
-        Close();
     }
 
     private void CloseWithLock() => DialogResult = false;

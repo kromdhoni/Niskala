@@ -3,17 +3,24 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:icons="clr-namespace:Niskala.Desktop"
         xmlns:views="clr-namespace:Niskala.Desktop.Views"
         Style="{StaticResource WindowBaseStyle}"
-        Title="NISKALA — Private Vault"
+        Title="NISKALA"
         Width="1200" Height="800"
-        MinWidth="900" MinHeight="600"
+        MinWidth="960" MinHeight="620"
         PreviewMouseDown="OnUserActivity"
         PreviewKeyDown="OnUserActivityKey"
         mc:Ignorable="d">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
         <!--  Sidebar  -->
-        <Border Grid.Column="0" Grid.RowSpan="2" Background="{StaticResource SurfaceAltBrush}" Width="220">
+        <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -21,104 +28,295 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!--  App header  -->
-                <Border Grid.Row="0" Padding="20,24" Background="{StaticResource EmeraldBrush}">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Image Source="/Resources/Niskala.png" Width="32" Height="32" />
-                        <TextBlock Text="NISKALA" FontSize="18" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextOnAccentBrush}" Margin="10,0,0,0" />
-                    </StackPanel>
-                </Border>
+                <!--  Logo + vault status  -->
+                <StackPanel Grid.Row="0" Margin="18,20,18,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="38" Height="38" CornerRadius="11"
+                                Background="{StaticResource EmeraldGradientBrush}">
+                            <TextBlock Text="N" FontSize="18" FontWeight="Bold"
+                                       Foreground="{StaticResource TextOnAccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="NISKALA" FontSize="15" FontWeight="Bold"
+                                       Foreground="{StaticResource SlateBrush}" />
+                            <TextBlock Text="Private Vault" FontSize="11"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </Grid>
 
-                <!--  Navigation items  -->
-                <StackPanel Grid.Row="1" Margin="0,16">
-                    <Button x:Name="BtnDashboard" Content="&#xE80F;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnDashboardClick" Tag="Dashboard" />
-                    <Button x:Name="BtnGallery" Content="&#xE8B9;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnGalleryClick" Tag="Gallery" />
-                    <Button x:Name="BtnImport" Content="&#xE156;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnImportClick" Tag="Import" IsEnabled="False" />
-                    <Button x:Name="BtnExport" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnExportClick" Tag="Export" IsEnabled="False" />
-                    <Button x:Name="BtnSecurity" Content="&#xE737;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnSecurityClick" Tag="Security" />
-                    <Button x:Name="BtnChangePassword" Content="&#xE777;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnChangePasswordClick" Tag="ChangePassword" />
-                    <Button x:Name="BtnTrash" Content="&#xE747;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnTrashClick" Tag="Trash" />
-                    <Button x:Name="BtnSettings" Content="&#xE713;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="16" Style="{StaticResource NavItemStyle}"
-                            Click="OnSettingsClick" Tag="Settings" IsEnabled="False" />
+                    <Border Style="{StaticResource PillBadgeStyle}" Margin="0,16,0,0"
+                            HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource DotGreenBrush}" />
+                            <TextBlock Text="Vault Terbuka" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource SlateBrush}" Margin="7,0,0,0" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
+                <!--  Navigation  -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,20,10,10">
+                    <StackPanel>
+                        <RadioButton x:Name="BtnDashboard" GroupName="MainNav" IsChecked="True"
+                                     Style="{StaticResource NavItemStyle}" Click="OnDashboardClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Home}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Dashboard" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="BtnGallery" GroupName="MainNav"
+                                     Style="{StaticResource NavItemStyle}" Click="OnGalleryClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Media Saya" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="BtnImport" GroupName="MainNav"
+                                     Style="{StaticResource NavItemStyle}" Click="OnImportClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Upload}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Impor" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="BtnExport" GroupName="MainNav"
+                                     Style="{StaticResource NavItemStyle}" Click="OnExportClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Download}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Ekspor" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="BtnSecurity" GroupName="MainNav"
+                                     Style="{StaticResource NavItemStyle}" Click="OnSecurityClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ShieldCheck}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Keamanan" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="BtnChangePassword" GroupName="MainNav"
+                                     Style="{StaticResource NavItemStyle}" Click="OnChangePasswordClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Lock}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Ganti Password" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="BtnTrash" GroupName="MainNav"
+                                     Style="{StaticResource NavItemStyle}" Click="OnTrashClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Trash}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Trash" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="BtnSettings" GroupName="MainNav"
+                                     Style="{StaticResource NavItemStyle}" Click="OnSettingsClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Gear}"
+                                      Width="18" Height="18" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Pengaturan" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </ScrollViewer>
+
                 <!--  Footer  -->
-                <Border Grid.Row="2" Padding="20,16" Background="{StaticResource SurfaceAltBrush}">
-                    <TextBlock Text="NISKALA v1.0.7" Style="{StaticResource CaptionTextStyle}"
-                               Foreground="{StaticResource MutedBrush}" />
+                <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="0,1,0,0" Padding="18,14">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource DotGreenBrush}"
+                                 VerticalAlignment="Top" Margin="0,4,8,0" />
+                        <StackPanel>
+                            <TextBlock Text="NISKALA v1.0.7" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource SlateBrush}" />
+                            <TextBlock Text="Your Private Vault, Your Control." FontSize="11"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
                 </Border>
             </Grid>
         </Border>
 
-        <!--  Main content area  -->
-        <Grid Grid.Column="1" Grid.RowSpan="2">
+        <!--  Main column  -->
+        <Grid Grid.Column="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!--  Top header with search  -->
-            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" Padding="24,16"
-                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <!--  Topbar: search + quick controls  -->
+            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                    Padding="24,10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!--  Search bar  -->
-                    <Border Grid.Column="0" Background="{StaticResource SurfaceAltBrush}"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                            CornerRadius="8" Padding="8,10" Width="340" VerticalAlignment="Center">
+                    <!--  Search  -->
+                    <Border Grid.Column="0" Style="{StaticResource SearchPillStyle}"
+                            Height="40" MaxWidth="720" Margin="0,0,32,0"
+                            VerticalAlignment="Center">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets"
-                                       FontSize="14" VerticalAlignment="Center"
-                                       Foreground="{StaticResource MutedBrush}" />
-                            <TextBox Grid.Column="1" x:Name="SearchBox" Margin="10,0,0,0"
-                                     BorderThickness="0" Background="Transparent"
-                                     FontSize="13" Foreground="{StaticResource SlateBrush}"
+                            <Path Grid.Column="0" Style="{StaticResource IconStyle}"
+                                  Data="{x:Static icons:Icons.Search}" Width="15" Height="15"
+                                  VerticalAlignment="Center" Stroke="{StaticResource MutedBrush}" />
+                            <TextBox Grid.Column="1" x:Name="SearchBox" Margin="10,0,10,0"
+                                     Style="{StaticResource SearchBoxStyle}"
                                      TextChanged="OnSearchTextChanged" />
+                            <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="6" Padding="7,3" VerticalAlignment="Center">
+                                <TextBlock Text="Ctrl + K" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                            </Border>
                         </Grid>
                     </Border>
 
-                    <!--  Theme toggle  -->
-                    <Button Grid.Column="1" x:Name="BtnTheme" Content="&#xE790;" FontFamily="Segoe MDL2 Assets"
-                            FontSize="14" Style="{StaticResource IconButtonStyle}" Margin="12,0,0,0" />
+                    <!--  Theme  -->
+                    <Button Grid.Column="1" x:Name="BtnTheme" Style="{StaticResource IconButtonStyle}"
+                            Click="OnThemeClick" ToolTip="Tema">
+                        <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Sun}"
+                              Width="18" Height="18"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
 
-                    <!--  User profile  -->
-                    <Border Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Ellipse Width="28" Height="28" Fill="{StaticResource EmeraldBrush}" />
-                            <TextBlock Text="Admin" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="{StaticResource SlateBrush}" Margin="8,0,0,0" />
+                    <!--  Notifications  -->
+                    <Button Grid.Column="2" x:Name="BtnBell" Style="{StaticResource IconButtonStyle}"
+                            Click="OnBellClick" Margin="8,0,0,0" ToolTip="Aktivitas">
+                        <Grid Width="36" Height="36">
+                            <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Bell}"
+                                  Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <Ellipse Width="8" Height="8" Fill="{StaticResource DangerBrush}"
+                                     Stroke="{StaticResource SurfaceBrush}" StrokeThickness="1.5"
+                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,7,0" />
+                        </Grid>
+                    </Button>
+
+                    <!--  Account  -->
+                    <Button Grid.Column="3" x:Name="BtnAvatar" Style="{StaticResource IconButtonStyle}"
+                            Click="OnAvatarClick" Margin="8,0,0,0" Width="Auto"
+                            ToolTip="Akun">
+                        <StackPanel Orientation="Horizontal" Margin="4,0">
+                            <Border Width="26" Height="26" CornerRadius="13"
+                                    Background="{StaticResource EmeraldGradientBrush}">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Person}"
+                                      Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="{StaticResource TextOnAccentBrush}" />
+                            </Border>
+                            <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ChevronDown}"
+                                  Width="12" Height="12" Margin="8,0,2,0" VerticalAlignment="Center"
+                                  Stroke="{StaticResource MutedBrush}" />
                         </StackPanel>
-                    </Border>
+                    </Button>
                 </Grid>
             </Border>
 
-            <!--  Content area  -->
+            <!--  Content  -->
             <ContentControl Grid.Row="1" x:Name="ContentArea" />
         </Grid>
+
+        <!--  Theme info  -->
+        <Popup x:Name="PopTheme" PlacementTarget="{Binding ElementName=BtnTheme}"
+               Placement="Bottom" AllowsTransparency="True" StaysOpen="False">
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="8">
+                <StackPanel Margin="14" Width="230">
+                    <TextBlock Text="Mode terang aktif" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock Text="Mode gelap akan hadir di pembaruan berikutnya."
+                               Style="{StaticResource CaptionTextStyle}" Margin="0,5,0,0"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!--  Recent activity  -->
+        <Popup x:Name="PopBell" PlacementTarget="{Binding ElementName=BtnBell}"
+               Placement="Bottom" AllowsTransparency="True" StaysOpen="False">
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="8" Width="330">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Aktivitas Terbaru"
+                               Style="{StaticResource SectionTitleTextStyle}"
+                               Margin="16,14,16,6" />
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Dashboard.AllActivities}"
+                                  MaxHeight="320">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="16,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="8"
+                                            Background="{StaticResource EmeraldTintBrush}">
+                                        <Path Style="{StaticResource IconStyle}"
+                                              Data="{x:Static icons:Icons.Upload}" Width="13" Height="13"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Stroke="{StaticResource EmeraldDeepBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SlateBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding TimeLabel}" FontSize="11"
+                                                   Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Row="1" Text="Belum ada aktivitas."
+                               Style="{StaticResource CaptionTextStyle}" Margin="16,10,16,14"
+                               Visibility="{Binding Dashboard.AllActivities.Count,
+                                            Converter={StaticResource ZeroCountToVisibilityConverter}}" />
+                </Grid>
+            </Border>
+        </Popup>
+
+        <!--  Account menu  -->
+        <Popup x:Name="PopAvatar" PlacementTarget="{Binding ElementName=BtnAvatar}"
+               Placement="Bottom" AllowsTransparency="True" StaysOpen="False">
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="8" Width="240">
+                <StackPanel Margin="14">
+                    <TextBlock Text="Vault ID" Style="{StaticResource CaptionTextStyle}" />
+                    <TextBlock Text="{Binding VaultId}" FontSize="12"
+                               Foreground="{StaticResource SlateBrush}" Margin="0,2,0,12"
+                               TextTrimming="CharacterEllipsis" />
+                    <Button Content="Kunci Vault Sekarang" Style="{StaticResource GhostButtonStyle}"
+                            Click="OnLockNowClick" HorizontalAlignment="Stretch" />
+                    <TextBlock Text="Ctrl+L untuk mengunci · Ctrl+Shift+L panik"
+                               Style="{StaticResource CaptionTextStyle}" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+        </Popup>
     </Grid>
 </Window>

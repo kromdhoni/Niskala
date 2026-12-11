@@ -32,6 +32,14 @@ public static class CompositionRoot
         Directory.CreateDirectory(Path.Combine(dataRoot, "objects"));
         Directory.CreateDirectory(Path.Combine(dataRoot, "audit"));
 
+        // Inisialisasi skema vault.db sejak awal (tabel objects/categories,
+        // migrasi kolom, WAL). Tanpa ini INSERT metadata impor gagal dengan
+        // "no such table" dan tertelan catch — file .nisk tersimpan tapi
+        // statistik dashboard selalu 0.
+        using (new VaultDbContext(new SqliteDbConnectionFactory(Path.Combine(dataRoot, "database", "vault.db"))))
+        {
+        }
+
         var services = new ServiceCollection();
 
         services.AddSingleton<IClock, SystemClock>();

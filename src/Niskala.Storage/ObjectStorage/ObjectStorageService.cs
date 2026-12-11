@@ -182,7 +182,7 @@ public sealed class ObjectStorageService : IDisposable
     public IReadOnlyList<string> GetObjectCategories()
     {
         var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var record in _metadataStore.ListAll())
+        foreach (var record in _metadataStore.ListActive())
         {
             result.Add(record.Category);
         }
@@ -324,7 +324,27 @@ public sealed class ObjectStorageService : IDisposable
 
     public IReadOnlyList<ObjectRecord> ListObjects()
     {
-        return _metadataStore.ListAll();
+        return _metadataStore.ListActive();
+    }
+
+    /// <summary>Objek yang berada di Secure Trash (soft-deleted).</summary>
+    public IReadOnlyList<ObjectRecord> ListTrashedObjects()
+    {
+        return _metadataStore.ListTrashed();
+    }
+
+    /// <summary>Pindahkan objek ke Secure Trash tanpa menghapus berkasnya.</summary>
+    public bool SoftDeleteObject(string objectId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+        return _metadataStore.MarkDeleted(objectId);
+    }
+
+    /// <summary>Keluarkan objek dari Secure Trash kembali ke galeri.</summary>
+    public bool RestoreObject(string objectId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+        return _metadataStore.RestoreDeleted(objectId);
     }
 
     /// <summary>
