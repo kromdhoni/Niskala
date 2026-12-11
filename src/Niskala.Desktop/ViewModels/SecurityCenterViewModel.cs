@@ -14,7 +14,7 @@ namespace Niskala.Desktop.ViewModels;
 /// </summary>
 public sealed partial class SecurityCenterViewModel : ObservableObject
 {
-    private readonly ObjectStorageService _storage;
+    private readonly ObjectStorageService? _storage;
 
     public SecurityCenterViewModel(ObjectStorageService? storage)
     {
@@ -40,7 +40,7 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
     private string _integrityStatus = "Belum diperiksa";
 
     [ObservableProperty]
-    private string _statusMessage;
+    private string _statusMessage = string.Empty;
 
     [ObservableProperty]
     private bool _isScanning;
@@ -54,6 +54,12 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
     [RelayCommand]
     private void ScanIntegrity()
     {
+        if (_storage is null)
+        {
+            StatusMessage = "Vault belum siap.";
+            return;
+        }
+
         IsScanning = true;
         try
         {
@@ -98,6 +104,12 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
     [RelayCommand]
     private void RefreshStats()
     {
+        if (_storage is null)
+        {
+            StatusMessage = "Vault belum siap.";
+            return;
+        }
+
         try
         {
             var records = _storage.ListObjects();

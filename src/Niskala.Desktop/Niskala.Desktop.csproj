@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Niskala.SecurityTests" />
+    <InternalsVisibleTo Include="Niskala.UnitTests" />
   </ItemGroup>
 
 </Project>

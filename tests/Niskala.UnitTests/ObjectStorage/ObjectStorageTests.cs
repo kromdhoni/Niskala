@@ -257,6 +257,7 @@ public sealed class ObjectStorageTests : IDisposable
         Assert.True(store.UpdateObjectCategory(record.ObjectId, "Baru"));
 
         var updated = _metadataStore.Get(record.ObjectId);
+        Assert.NotNull(updated);
         Assert.Equal("Baru", updated.Category);
     }
 

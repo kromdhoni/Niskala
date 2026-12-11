@@ -24,7 +24,7 @@ public sealed class ConverterTests
         var converter = new InverseBooleanToVisibilityConverter();
 
         // Act
-        var result = converter.Convert(value, typeof(Visibility), null, Culture);
+        var result = converter.Convert(value, typeof(Visibility), null!, Culture);
 
         // Assert
         Assert.Equal(expected, result);
@@ -40,7 +40,7 @@ public sealed class ConverterTests
         var converter = new BooleanToCollapsedConverter();
 
         // Act
-        var result = converter.Convert(value, typeof(Visibility), null, Culture);
+        var result = converter.Convert(value, typeof(Visibility), null!, Culture);
 
         // Assert
         Assert.Equal(expected, result);

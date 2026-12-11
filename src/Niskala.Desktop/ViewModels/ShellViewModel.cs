@@ -25,7 +25,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private bool _idleFired;
     private ObjectStorageService? _storage;
-    private MediaStreamingService? _streaming;
+    private readonly MediaStreamingService _streaming;
     private VlcMediaPlayer? _videoPlayer;
 
     public event EventHandler? Locked;
@@ -47,10 +47,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         // Sesi sudah terbuka saat Shell dibuat: buat ObjectStorageService,
         // media streaming service, dan ViewModels turunan.
-        _storage = _service.Session.UseVmk(vmk => _storageFactory(SecureBuffer.From(vmk.ToArray())));
-        _streaming = new MediaStreamingService(_storage);
-        Dashboard = new DashboardViewModel(_storage);
-        Gallery = new GalleryViewModel(_storage);
+        var storage = _service.Session.UseVmk(vmk => _storageFactory(SecureBuffer.From(vmk.ToArray())));
+        _storage = storage;
+        _streaming = new MediaStreamingService(storage);
+        Dashboard = new DashboardViewModel(storage);
+        Gallery = new GalleryViewModel(storage);
         ImageViewer = new ImageViewerViewModel(_streaming);
         VideoPlayer = new VideoPlayerViewModel(objectId =>
         {
@@ -59,10 +60,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             _videoPlayer = player;
             return player;
         });
-        SecurityCenter = _storage is not null ? new SecurityCenterViewModel(_storage) : null;
+        SecurityCenter = new SecurityCenterViewModel(storage);
         Backup = backupViewModel;
         ChangePasswordViewModel = changePasswordViewModel;
-        Trash = _storage is not null ? new TrashViewModel(_storage) : null;
+        Trash = new TrashViewModel(storage);
         Import = importViewModel;
         Settings = settingsViewModel;
     }

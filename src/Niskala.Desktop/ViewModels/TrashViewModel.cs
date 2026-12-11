@@ -13,7 +13,7 @@ namespace Niskala.Desktop.ViewModels;
 /// </summary>
 public sealed partial class TrashViewModel : ObservableObject
 {
-    private readonly ObjectStorageService _storage;
+    private readonly ObjectStorageService? _storage;
 
     public TrashViewModel(ObjectStorageService? storage)
     {

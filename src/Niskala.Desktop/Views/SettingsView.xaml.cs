@@ -55,7 +55,7 @@ public partial class SettingsView : UserControl
                 UseShellExecute = true,
             });
         }
-        catch (Exception error)
+        catch (Exception)
         {
             MessageBox.Show(
                 "Tidak dapat membuka folder data. Periksa izin akses folder tersebut, lalu coba lagi.",

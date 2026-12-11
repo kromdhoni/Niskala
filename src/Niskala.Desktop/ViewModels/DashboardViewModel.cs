@@ -15,7 +15,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 {
     private const int CollapsedActivityCount = 4;
 
-    private readonly ObjectStorageService _storage;
+    private readonly ObjectStorageService? _storage;
 
     public DashboardViewModel(ObjectStorageService? storage)
     {

@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
+using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Niskala.Desktop.Logging;
 using Niskala.Storage.Database;
 using Niskala.Storage.ObjectStorage;
 
@@ -13,7 +16,7 @@ namespace Niskala.Desktop.ViewModels;
 /// </summary>
 public sealed partial class GalleryViewModel : ObservableObject
 {
-    private readonly ObjectStorageService _storage;
+    private readonly ObjectStorageService? _storage;
     private readonly List<ObjectRecord> _allRecords = new();
 
     public event EventHandler<ObjectRecord?>? ItemSelected;
@@ -40,6 +43,12 @@ public sealed partial class GalleryViewModel : ObservableObject
 
     public void LoadItems()
     {
+        if (_storage is null)
+        {
+            StatusMessage = "Vault belum siap.";
+            return;
+        }
+
         IsLoading = true;
         try
         {
@@ -101,11 +110,26 @@ public sealed partial class GalleryViewModel : ObservableObject
         foreach (var record in filtered)
         {
             var mediaType = GuessMediaType(record.ContentType);
+            byte[]? thumbnail = null;
+            if (mediaType == "Foto" && _storage is not null)
+            {
+                try
+                {
+                    using var stream = _storage.OpenObject(record.ObjectId);
+                    thumbnail = CreateThumbnailBytes(stream, record.SizeBytes);
+                }
+                catch (Exception error)
+                {
+                    SafeLog.LogFailure("Membuat thumbnail gallery", error);
+                }
+            }
+
             Items.Add(new MediaItemViewModel(
                 record.ObjectId,
                 record.Name,
                 mediaType,
-                record.SizeBytes));
+                record.SizeBytes,
+                thumbnail));
         }
 
         var filterDesc = new List<string>();
@@ -123,7 +147,7 @@ public sealed partial class GalleryViewModel : ObservableObject
             : ".");
     }
 
-    public IReadOnlyList<string> GetCategories() => _storage.GetObjectCategories();
+    public IReadOnlyList<string> GetCategories() => _storage?.GetObjectCategories() ?? Array.Empty<string>();
 
     /// <summary>Pindahkan item ke Secure Trash (soft delete).</summary>
     [RelayCommand]
@@ -147,12 +171,73 @@ public sealed partial class GalleryViewModel : ObservableObject
 
     public bool UpdateObjectCategory(string objectId, string categoryName)
     {
+        if (_storage is null)
+        {
+            return false;
+        }
+
         var ok = _storage.UpdateObjectCategory(objectId, categoryName);
         if (ok)
         {
             LoadItems();
         }
         return ok;
+    }
+
+    private const long MaxThumbnailSourceBytes = 32L * 1024 * 1024;
+    private const int MaxThumbnailWidth = 320;
+
+    /// <summary>
+    /// Buat thumbnail PNG kecil dari stream gambar terdekripsi. Sumber
+    /// dibatasi agar dekripsi tidak membengkak di memori; kegagalan decode
+    /// menghasilkan null sehingga kartu tetap tampil dengan placeholder.
+    /// </summary>
+    internal static byte[]? CreateThumbnailBytes(Stream source, long declaredSizeBytes)
+    {
+        if (declaredSizeBytes > MaxThumbnailSourceBytes)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while ((read = source.Read(chunk, 0, chunk.Length)) > 0)
+            {
+                if (buffer.Length + read > MaxThumbnailSourceBytes)
+                {
+                    return null;
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+
+            if (buffer.Length == 0)
+            {
+                return null;
+            }
+
+            buffer.Position = 0;
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = MaxThumbnailWidth;
+            image.StreamSource = buffer;
+            image.EndInit();
+            image.Freeze();
+
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(image));
+            using var output = new MemoryStream();
+            encoder.Save(output);
+            return output.ToArray();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static string GuessMediaType(string? contentType)
