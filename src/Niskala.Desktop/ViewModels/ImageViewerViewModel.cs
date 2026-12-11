@@ -53,7 +53,7 @@ public sealed partial class ImageViewerViewModel : ObservableObject
             Image = bitmap;
             StatusMessage = "Gambar dimuat.";
         }
-        catch (Exception error)
+        catch (Exception)
         {
             StatusMessage = "Gagal memuat gambar. File mungkin rusak atau bukan gambar yang valid.";
         }

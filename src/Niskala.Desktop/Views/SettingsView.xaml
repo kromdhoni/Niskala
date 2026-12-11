@@ -81,7 +81,7 @@
 
                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Auto Lock"
                                    Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                        <CheckBox Grid.Row="3" Grid.Column="1" Content="Aktifkan kunci otomatis setelah idle"
+                        <CheckBox Grid.Row="3" Grid.Column="1" Content="Aktifkan kunci otomatis"
                                   IsChecked="{Binding AutoLockEnabled}" />
 
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="Waktu Idle (menit)"

@@ -72,7 +72,7 @@ public sealed partial class ChangePasswordViewModel : ObservableObject
                 };
             }
         }
-        catch (Exception error)
+        catch (Exception)
         {
             StatusMessage = "Gagal mengubah password. Periksa password lama Anda, lalu coba lagi.";
         }

@@ -39,7 +39,9 @@
         </StackPanel>
 
         <!--  Grid gallery  -->
-        <ItemsControl Grid.Row="1" x:Name="MediaGrid">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="MediaGrid" ItemsSource="{Binding Items}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <WrapPanel />
@@ -97,6 +99,7 @@
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
-        </ItemsControl>
+            </ItemsControl>
+        </ScrollViewer>
     </Grid>
 </UserControl>

@@ -85,7 +85,7 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
                 : $"{corrupt} dari {healthy + corrupt} objek RUSAK";
             StatusMessage = $"Integritas terverifikasi: {healthy} utuh, {corrupt} rusak.";
         }
-        catch (Exception error)
+        catch (Exception)
         {
             StatusMessage = "Gagal memindai integritas. Coba lagi; bila berlanjut, periksa objek di Keamanan.";
         }
@@ -106,7 +106,7 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
             TotalSizeBytes = records.Sum(r => r.SizeBytes);
             StatusMessage = $"Statistik dimuat: {records.Count} objek.";
         }
-        catch (Exception error)
+        catch (Exception)
         {
             StatusMessage = "Gagal memuat statistik. Muat ulang halaman ini untuk mencoba lagi.";
         }

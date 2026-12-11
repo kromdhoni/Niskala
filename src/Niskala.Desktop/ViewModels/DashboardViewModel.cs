@@ -106,7 +106,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
             BuildActivities(records);
         }
-        catch (System.Exception error)
+        catch (System.Exception)
         {
             StatusMessage = "Gagal memuat data. Pastikan vault masih terbuka, lalu coba lagi.";
         }

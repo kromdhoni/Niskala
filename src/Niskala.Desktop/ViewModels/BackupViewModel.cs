@@ -57,7 +57,7 @@ public sealed partial class BackupViewModel : ObservableObject
             _backupService.CreateBackup(saveDialog.FileName, BackupPassword);
             StatusMessage = $"Cadangan berhasil disimpan: {saveDialog.FileName}";
         }
-        catch (Exception error)
+        catch (Exception)
         {
             StatusMessage = "Gagal membuat cadangan. Periksa lokasi dan izin folder tujuan, lalu coba lagi.";
         }
@@ -93,7 +93,7 @@ public sealed partial class BackupViewModel : ObservableObject
             _backupService.RestoreBackup(openDialog.FileName, BackupPassword, _vaultRoot);
             StatusMessage = "Pemulihan berhasil. Silakan restart aplikasi.";
         }
-        catch (Exception error)
+        catch (Exception)
         {
             StatusMessage = "Gagal memulihkan cadangan. Pastikan file dan password cadangan benar, lalu coba lagi.";
         }
