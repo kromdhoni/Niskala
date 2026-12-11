@@ -165,7 +165,7 @@ if (-not $SignTool) {
 
 if ($SignTool -and (Test-Path $CertOutput) -and (Test-Path $MsiOutput)) {
     Write-Host "signtool.exe found at $($SignTool.FullName)" -ForegroundColor Green
-    & $SignTool.FullName sign /f $CertOutput /p $CertPassword /t http://timestamp.digicert.com $MsiOutput
+    & $SignTool.FullName sign /fd SHA256 /f $CertOutput /p $CertPassword /tr http://timestamp.digicert.com /td SHA256 $MsiOutput
     if ($LASTEXITCODE -eq 0) {
         Write-Host "Installer signed successfully." -ForegroundColor Green
     } else {
