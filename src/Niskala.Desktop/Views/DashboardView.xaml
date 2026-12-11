@@ -26,8 +26,9 @@
 
                 <!--  Emerald gradient banner  -->
                 <Border Grid.Column="0" Background="{StaticResource BannerGradientBrush}"
-                        CornerRadius="16" Padding="28,24" MinHeight="190"
-                        Effect="{StaticResource CardShadowEffect}" ClipToBounds="True">
+                        BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
+                        CornerRadius="24" Padding="28,24" MinHeight="190"
+                        Effect="{StaticResource GlassShadowEffect}" ClipToBounds="True">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="Grid.ColumnSpan" Value="1" />
@@ -81,14 +82,15 @@
                             <Ellipse Canvas.Left="55" Canvas.Top="38" Width="200" Height="200"
                                      Fill="{StaticResource EmeraldSoftBrush}" Opacity="0.55" />
                             <Border Canvas.Left="64" Canvas.Top="44" Width="84" Height="84"
-                                    CornerRadius="22" Background="{StaticResource EmeraldGradientBrush}"
+                                    CornerRadius="24" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
+                                    Background="{StaticResource EmeraldGradientBrush}"
                                     Effect="{StaticResource TileShadowEffect}">
                                 <TextBlock Text="N" FontSize="36" FontWeight="Bold"
                                            Foreground="{StaticResource TextOnAccentBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <Border Canvas.Left="16" Canvas.Top="8" Width="36" Height="36"
-                                    CornerRadius="10" Background="{StaticResource TileBlueBrush}"
+                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileBlueBrush}"
                                     Effect="{StaticResource TileShadowEffect}"
                                     RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>
@@ -99,7 +101,7 @@
                                       Stroke="{StaticResource TileBlueIconBrush}" />
                             </Border>
                             <Border Canvas.Left="4" Canvas.Top="102" Width="36" Height="36"
-                                    CornerRadius="10" Background="{StaticResource TilePurpleBrush}"
+                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TilePurpleBrush}"
                                     Effect="{StaticResource TileShadowEffect}"
                                     RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>
@@ -110,7 +112,7 @@
                                       Stroke="{StaticResource TilePurpleIconBrush}" />
                             </Border>
                             <Border Canvas.Left="160" Canvas.Top="20" Width="36" Height="36"
-                                    CornerRadius="10" Background="{StaticResource TileAmberBrush}"
+                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileAmberBrush}"
                                     Effect="{StaticResource TileShadowEffect}"
                                     RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>
@@ -121,7 +123,7 @@
                                       Stroke="{StaticResource TileAmberIconBrush}" />
                             </Border>
                             <Border Canvas.Left="164" Canvas.Top="118" Width="36" Height="36"
-                                    CornerRadius="10" Background="{StaticResource TileBlueBrush}"
+                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileBlueBrush}"
                                     Effect="{StaticResource TileShadowEffect}"
                                     RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>
@@ -235,8 +237,8 @@
                                        TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
-                                Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                Background="{StaticResource GlassStrongBrush}"
+                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -280,8 +282,8 @@
                                        TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
-                                Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                Background="{StaticResource GlassStrongBrush}"
+                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -326,8 +328,8 @@
                                        TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
-                                Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                Background="{StaticResource GlassStrongBrush}"
+                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -371,8 +373,8 @@
                                        Style="{StaticResource StatNumberTextStyle}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
-                                Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                Background="{StaticResource GlassStrongBrush}"
+                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -512,7 +514,8 @@
                                                    Foreground="{StaticResource SlateBrush}"
                                                    VerticalAlignment="Center" />
                                         <Border Width="24" Height="24" CornerRadius="12"
-                                                Background="{StaticResource SurfaceBrush}" Opacity="0.8"
+                                                Background="{StaticResource GlassStrongBrush}"
+                                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                                 HorizontalAlignment="Right">
                                             <Path Style="{StaticResource IconStyle}"
                                                   Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
@@ -536,7 +539,8 @@
                                                    Foreground="{StaticResource SlateBrush}"
                                                    VerticalAlignment="Center" />
                                         <Border Width="24" Height="24" CornerRadius="12"
-                                                Background="{StaticResource SurfaceBrush}" Opacity="0.8"
+                                                Background="{StaticResource GlassStrongBrush}"
+                                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                                 HorizontalAlignment="Right">
                                             <Path Style="{StaticResource IconStyle}"
                                                   Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
@@ -560,7 +564,8 @@
                                                    Foreground="{StaticResource SlateBrush}"
                                                    VerticalAlignment="Center" />
                                         <Border Width="24" Height="24" CornerRadius="12"
-                                                Background="{StaticResource SurfaceBrush}" Opacity="0.8"
+                                                Background="{StaticResource GlassStrongBrush}"
+                                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                                 HorizontalAlignment="Right">
                                             <Path Style="{StaticResource IconStyle}"
                                                   Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
@@ -584,7 +589,8 @@
                                                    Foreground="{StaticResource SlateBrush}"
                                                    VerticalAlignment="Center" />
                                         <Border Width="24" Height="24" CornerRadius="12"
-                                                Background="{StaticResource SurfaceBrush}" Opacity="0.8"
+                                                Background="{StaticResource GlassStrongBrush}"
+                                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
                                                 HorizontalAlignment="Right">
                                             <Path Style="{StaticResource IconStyle}"
                                                   Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"

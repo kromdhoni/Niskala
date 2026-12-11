@@ -18,9 +18,31 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
+        <!--  Aurora field: blurred pastel pools the rail and cards float over (the glass bends these).  -->
+        <Grid Grid.ColumnSpan="2" IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="560" Height="560" Fill="{StaticResource EmeraldSoftBrush}" Opacity="0.8"
+                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-220,-140,0">
+                <Ellipse.Effect>
+                    <BlurEffect Radius="70" />
+                </Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="520" Height="520" Fill="{StaticResource TileBlueBrush}" Opacity="0.75"
+                     HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-90,0,0,-240">
+                <Ellipse.Effect>
+                    <BlurEffect Radius="70" />
+                </Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="440" Height="440" Fill="{StaticResource TilePurpleBrush}" Opacity="0.65"
+                     HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,120,-130,0">
+                <Ellipse.Effect>
+                    <BlurEffect Radius="70" />
+                </Ellipse.Effect>
+            </Ellipse>
+        </Grid>
+
         <!--  Sidebar  -->
-        <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="{StaticResource GlassStrongBrush}"
+                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -35,7 +57,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="38" Height="38" CornerRadius="11"
+                        <Border Grid.Column="0" Width="38" Height="38" CornerRadius="12"
+                                BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
                                 Background="{StaticResource EmeraldGradientBrush}">
                             <TextBlock Text="N" FontSize="18" FontWeight="Bold"
                                        Foreground="{StaticResource TextOnAccentBrush}"
@@ -138,7 +161,7 @@
                 </ScrollViewer>
 
                 <!--  Footer  -->
-                <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}"
+                <Border Grid.Row="2" BorderBrush="{StaticResource GlassEdgeBrush}"
                         BorderThickness="0,1,0,0" Padding="18,14">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="7" Height="7" Fill="{StaticResource DotGreenBrush}"
@@ -162,8 +185,8 @@
             </Grid.RowDefinitions>
 
             <!--  Topbar: search + quick controls  -->
-            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+            <Border Grid.Row="0" Background="{StaticResource GlassStrongBrush}"
+                    BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="0,0,0,1"
                     Padding="24,10">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -189,9 +212,9 @@
                             <TextBox Grid.Column="1" x:Name="SearchBox" Margin="10,0,10,0"
                                      Style="{StaticResource SearchBoxStyle}"
                                      TextChanged="OnSearchTextChanged" />
-                            <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                                    CornerRadius="6" Padding="7,3" VerticalAlignment="Center">
+                            <Border Grid.Column="2" Background="{StaticResource GlassStrongBrush}"
+                                    BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
+                                    CornerRadius="8" Padding="7,3" VerticalAlignment="Center">
                                 <TextBlock Text="Ctrl + K" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{StaticResource MutedBrush}" />
                             </Border>

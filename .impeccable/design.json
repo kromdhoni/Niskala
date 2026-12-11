@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00+07:00",
+  "title": "Design System: NISKALA",
+  "extensions": {
+    "colorMeta": {
+      "emerald":        { "role": "primary", "displayName": "Vault Emerald", "canonical": "#047857", "tonalRamp": ["#02291F", "#04382A", "#065F46", "#047857", "#0B8A66", "#2FA17F", "#6FC3A6", "#CFF0E3"] },
+      "emerald-deep":   { "role": "primary", "displayName": "Emerald Deep", "canonical": "#065F46", "tonalRamp": ["#02231B", "#03402F", "#065F46", "#0A7A5C", "#128D6C", "#3AA88A", "#7CC9B2", "#E6F8F1"] },
+      "slate":          { "role": "neutral", "displayName": "Vault Slate", "canonical": "#1F2A37", "tonalRamp": ["#0B1016", "#141C26", "#1F2A37", "#34445A", "#5D6B7C", "#8A99AD", "#C3CDD9", "#EEF2F6"] },
+      "glass-card":     { "role": "neutral", "displayName": "Card Glass (58% white)", "canonical": "#94FFFFFF", "tonalRamp": ["#5D6B7C", "#8A99AD", "#B9C4D2", "#D7DEE7", "#EAF0F5", "#F5F8FB", "#FFFFFF", "#FFFFFF"] },
+      "glass-hairline": { "role": "neutral", "displayName": "Glass Hairline", "canonical": "#B37E97AE", "tonalRamp": ["#2E4255", "#4A627A", "#7E97AE", "#9FB4C8", "#C2D2E0", "#DEE8F0", "#F2F6FA", "#FFFFFF"] },
+      "tile-blue":      { "role": "tertiary", "displayName": "Tile Blue Glass", "canonical": "#CCDBEAFE", "tonalRamp": ["#0F2145", "#1E3A6E", "#2563EB", "#5B8DEF", "#93B8F7", "#BFD8FC", "#DBEAFE", "#F4F9FF"] },
+      "tile-mint":      { "role": "tertiary", "displayName": "Tile Mint Glass", "canonical": "#CCD1FAE5", "tonalRamp": ["#064E3B", "#059669", "#0FA47A", "#34C79B", "#6ADBB8", "#A7F3D0", "#D1FAE5", "#F2FEF9"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Page titles (Selamat Datang, Media Saya) at 24px SemiBold." },
+      "body": { "displayName": "Body", "purpose": "Default UI text at 14px; the four-step scale 12/14/15/24 is closed — no fifth size." },
+      "caption": { "displayName": "Caption", "purpose": "Labels, hints, timestamps at 12px Muted." },
+      "mono-secret": { "displayName": "Mono Secret", "purpose": "Recovery keys and hashes only — never decorative." }
+    },
+    "shadows": [
+      { "name": "glass", "value": "WPF DropShadowEffect Color=#334155 BlurRadius=32 ShadowDepth=8 Opacity=0.10", "purpose": "Resting glass cards float over the aurora." },
+      { "name": "glass-hover", "value": "WPF DropShadowEffect Color=#334155 BlurRadius=40 ShadowDepth=12 Opacity=0.14", "purpose": "Hover lift on glass cards/buttons." },
+      { "name": "tile", "value": "WPF DropShadowEffect Color=#0F172A BlurRadius=12 ShadowDepth=3 Opacity=0.16", "purpose": "Floating banner media tiles and the N monogram." }
+    ],
+    "motion": [
+      { "name": "press-spring", "value": "WPF BackEase EaseOut Amplitude=0.5, scale to 0.92-0.98 in 180ms on press, back to 1.0 in 320ms Amplitude=0.7 on release", "purpose": "Signature Liquid Glass press: controls swell under the pointer. RenderTransform only; no entrance or looping motion exists." }
+    ],
+    "breakpoints": [
+      { "name": "window-min", "value": "960px", "purpose": "ShellWindow MinWidth; dashboard reflows 4-up stats to 2-up below ~920px user-control width." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (tinted glass)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Emerald tinted-glass capsule; core alpha >=0.92 keeps white label >=4.5:1. Press springs to 0.96.",
+      "html": "<button class=\"ds-btn-primary\">Buka</button>",
+      "css": ".ds-btn-primary { background: linear-gradient(135deg, rgba(6,95,70,.95), rgba(4,120,87,.92)); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: 20px; padding: 10px 20px; font: 600 14px 'Segoe UI Variable Display', Segoe UI, sans-serif; cursor: pointer; transition: transform .18s cubic-bezier(.34,1.56,.64,1); } .ds-btn-primary:hover { background: linear-gradient(135deg,#065F46,#047857); } .ds-btn-primary:active { transform: scale(.96); } .ds-btn-primary:focus-visible { outline: 2px solid #CFF0E3; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button (clear glass)",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Clear glass capsule for secondary actions (Muat Ulang, Batal).",
+      "html": "<button class=\"ds-btn-ghost\">Batal</button>",
+      "css": ".ds-btn-ghost { background: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.58) 55%, rgba(240,247,239,.75)); color: #1F2A37; border: 1px solid rgba(255,255,255,.65); border-radius: 20px; padding: 10px 20px; font: 600 14px 'Segoe UI Variable Display', Segoe UI, sans-serif; cursor: pointer; transition: transform .18s cubic-bezier(.34,1.56,.64,1), background .15s; } .ds-btn-ghost:hover { background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.82)); color: #065F46; border-color: #047857; } .ds-btn-ghost:active { transform: scale(.97); } .ds-btn-ghost:focus-visible { outline: 2px solid #047857; outline-offset: 2px; }"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Frosted card floating over the aurora; gradient bright top, 58% middle, mint caustic foot. 20px radius.",
+      "html": "<div class=\"ds-card\"><strong>Vault Aman</strong><span>Semua data terlindungi dengan baik.</span></div>",
+      "css": ".ds-card { background: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.58) 55%, rgba(240,247,239,.75)); border: 1px solid rgba(126,151,174,.7); border-radius: 20px; padding: 16px 18px; box-shadow: 0 8px 32px rgba(51,65,85,.10); color: #1F2A37; font: 400 14px 'Segoe UI Variable Display', Segoe UI, sans-serif; display: flex; flex-direction: column; gap: 4px; } .ds-card span { color: #5D6B7C; font-size: 12px; }"
+    },
+    {
+      "name": "Glass Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Glass well for passwords and text; emerald focus border, emerald selection and caret.",
+      "html": "<input class=\"ds-input\" type=\"password\" placeholder=\"Password\" />",
+      "css": ".ds-input { background: rgba(243,245,248,.7); color: #1F2A37; border: 1px solid rgba(126,151,174,.7); border-radius: 14px; padding: 9px 12px; font: 400 14px 'Segoe UI Variable Display', Segoe UI, sans-serif; caret-color: #047857; } .ds-input::selection { background: #CFF0E3; } .ds-input:focus { border-color: #047857; outline: none; background: rgba(255,255,255,.9); }"
+    },
+    {
+      "name": "Nav Item (rail)",
+      "kind": "nav",
+      "description": "Rail item; active state is an emerald-tinted glass capsule with specular rim.",
+      "html": "<a class=\"ds-nav ds-nav-active\" href=\"#\">Dashboard</a><a class=\"ds-nav\" href=\"#\">Media Saya</a>",
+      "css": ".ds-nav { display: block; padding: 10px 12px; border-radius: 20px; color: #1F2A37; text-decoration: none; font: 400 13.5px 'Segoe UI Variable Display', Segoe UI, sans-serif; border: 1px solid transparent; } .ds-nav:hover { background: linear-gradient(135deg, rgba(255,255,255,.8), rgba(255,255,255,.58)); } .ds-nav-active { background: linear-gradient(135deg, rgba(230,248,241,.85), rgba(230,248,241,.75)); color: #065F46; font-weight: 600; border-color: rgba(126,151,174,.7); } .ds-nav:focus-visible { outline: 2px solid #047857; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "description": "Vault Terbuka status: clear glass capsule, hairline edge, green dot. Radius is half the height.",
+      "html": "<span class=\"ds-pill\"><i></i>Vault Terbuka</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.58)); border: 1px solid rgba(126,151,174,.7); border-radius: 16px; padding: 6px 12px; color: #1F2A37; font: 600 12px 'Segoe UI Variable Display', Segoe UI, sans-serif; } .ds-pill i { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Glass Vault",
+    "overview": "A private vault that reads as a sheet of Apple Liquid Glass over a calm aurora: translucent controls float above the work instead of boxed white panels, and the shell leads with living vault state. Emerald is the only tinted glass and appears only where something can be pressed or is already open. The interface refuses the grey admin panel, refuses dead placeholders, and refuses glass so clear that text drowns in it — every alpha is solved for the 4.5:1 contrast band.",
+    "keyCharacteristics": [
+      "Pale aurora ground (mint to mist to powder blue) with blurred pastel fields in the shell; glass bends that field, never sits text on it raw.",
+      "One committed emerald (#047857 / #065F46), darkened from the mockup so white text stays >= 4.5:1; pastel tile roles (blue/purple/amber/mint) are translucent tints of fixed hues.",
+      "Capsule controls (radius = half height), 20px glass cards, specular top rim + caustic foot inside every button/input template.",
+      "Signature motion is the press spring only: controls scale to 0.92-0.98 under the pointer and settle back; no entrance or looping animation.",
+      "Real state instead of placeholders: every nav item and advertised control works; the version label shows the real build version."
+    ],
+    "rules": [
+      { "name": "The Alpha Band Rule", "body": "Glass alphas are accessibility tokens: card glass 58% mid-stop, wells 62-70%, tinted core >=92%. Lowering an alpha or saturating an aurora blob without re-measuring (worst case muted 5.05:1, white-on-tint 4.96:1) is a breaking change.", "section": "colors" },
+      { "name": "The Capsule Rule", "body": "A pill's radius equals half its height (~20px at 40px controls). Radius 999 renders an ellipse in WPF, not a capsule.", "section": "shapes" },
+      { "name": "The One Accent Rule", "body": "Emerald appears only where something can be pressed or is active/open; pastel hues keep their tile roles forever (Video blue, Foto mint, Dokumen amber, Kategori purple).", "section": "colors" }
+    ],
+    "dos": [
+      "Do add a token for every new color, radius, or glass alpha in Theme.xaml — never hardcode in a view.",
+      "Do keep text on GlassStrong or on measured GlassBrush alphas; body and caption text >= 4.5:1 over the worst blob.",
+      "Do show hover, pressed (spring), focus (emerald border), disabled (explained), empty (real sentence), and error (named failure) states on every control.",
+      "Do theme the surfaces templates do not draw: scrollbars, selection, caret.",
+      "Do keep capsule radius at half height."
+    ],
+    "donts": [
+      "Don't use emoji or glyph characters as icons; pictograms are authored Paths.",
+      "Don't add a kicker/eyebrow above a heading, a fifth type size, or a second accent hue.",
+      "Don't render a nav item or feature button that does nothing.",
+      "Don't stack a heavy border on a heavy shadow, and don't use hard-offset shadows.",
+      "Don't copy web WebGL/backdrop-filter glass into this WPF app; emulate the material with tokens."
+    ]
+  }
+}

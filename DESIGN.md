@@ -1,3 +1,76 @@
+---
+name: NISKALA
+description: Calm consumer vault — Apple-style Liquid Glass material over a pale aurora, one committed emerald, native WPF.
+colors:
+  emerald: "#047857"
+  emerald-deep: "#065F46"
+  emerald-tint: "#E6F8F1"
+  slate: "#1F2A37"
+  muted: "#5D6B7C"
+  danger: "#DC2626"
+  aurora-mint: "#EFF6F1"
+  aurora-mist: "#F7F8FA"
+  aurora-blue: "#F1F4FA"
+  glass-card: "#94FFFFFF"
+  glass-strong: "#E6FFFFFF"
+  glass-edge: "#A6FFFFFF"
+  glass-hairline: "#B37E97AE"
+  tile-blue: "#CCDBEAFE"
+  tile-purple: "#CCEDE9FE"
+  tile-amber: "#CCFEF3C7"
+  tile-mint: "#CCD1FAE5"
+typography:
+  title:
+    fontFamily: "Segoe UI Variable Display, Segoe UI"
+    fontSize: "24px"
+    fontWeight: 600
+  body:
+    fontFamily: "Segoe UI Variable Display, Segoe UI"
+    fontSize: "14px"
+    fontWeight: 400
+  caption:
+    fontFamily: "Segoe UI Variable Display, Segoe UI"
+    fontSize: "12px"
+    fontWeight: 400
+  mono-secret:
+    fontFamily: "Consolas, Cascadia Mono, Courier New"
+    fontSize: "17px"
+    fontWeight: 400
+rounded:
+  card: "20px"
+  capsule: "20px"
+  input: "14px"
+  tile: "12px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+  xxl: "24px"
+  page-gutter: "24px,20px"
+components:
+  button-primary:
+    backgroundColor: "{colors.emerald-deep}"
+    textColor: "#FFFFFF"
+    rounded: "{rounded.capsule}"
+    padding: "20px 10px"
+  button-ghost:
+    backgroundColor: "{colors.glass-card}"
+    textColor: "{colors.slate}"
+    rounded: "{rounded.capsule}"
+    padding: "20px 10px"
+  card:
+    backgroundColor: "{colors.glass-card}"
+    rounded: "{rounded.card}"
+    padding: "18px 16px"
+  input:
+    backgroundColor: "{colors.glass-card}"
+    textColor: "{colors.slate}"
+    rounded: "{rounded.input}"
+    padding: "12px 9px"
+---
+
 # NISKALA — DESIGN.md
 
 Design system for the NISKALA desktop shell (WPF, .NET 10). Source of truth for
@@ -5,9 +78,13 @@ every UI file under `src/Niskala.Desktop`. Direction contract:
 `.impeccable/surfaces/src-niskala-desktop-views-shellwindow-xaml.md`.
 Product record: `PRODUCT.md`.
 
-World: **calm consumer vault** — light, white-ground, one committed emerald,
-pastel tile roles, real state instead of dead placeholders. Not a grey admin
-panel, not a dark "premium" console.
+World: **calm consumer vault in Liquid Glass** — light, pale-aurora ground,
+translucent glass surfaces with specular rims, one committed emerald (the only
+tinted glass), pastel tile roles, real state instead of dead placeholders. Not a
+grey admin panel, not a dark "premium" console, not clear glass so transparent
+that text drowns in the backdrop. The material emulates Apple's Liquid Glass
+natively in WPF XAML (the referenced React/WebGL library is a web artifact and
+is never copied into this desktop app).
 
 ---
 
@@ -21,9 +98,34 @@ Never hardcode a hex value in a view.
 
 | Role | Token | Value | Use |
 |---|---|---|---|
-| App ground | `BackgroundBrush` | `#FAFBFC` | window / shell background |
-| Surface | `SurfaceBrush` | `#FFFFFF` | cards, rail, topbar, panels |
-| Well | `SurfaceAltBrush` | `#F3F5F8` | input wells, inset areas, tile fills |
+| App ground | `BackgroundBrush` | `#FAFBFC` | legacy solid ground (kept for small functional fills) |
+| Aurora ground | `AuroraBrush` | `#EFF6F1 → #F7F8FA → #F1F4FA` diagonal | window background (`WindowBaseStyle`) — the pale field glass floats over |
+| Surface | `SurfaceBrush` | `#FFFFFF` | small opaque functional fills only (chips, rings) — never a card |
+| Well | `SurfaceAltBrush` | `#B3F3F5F8` (70% slate-white) | input wells, inset areas, tile fills |
+
+### Liquid Glass material
+
+Glass is a **layered alpha gradient + specular rim + hairline**, never opacity
+alone. Alphas are solved for the contrast band: every text pair below was
+measured over the worst backdrop (strongest aurora blob under the lowest-alpha
+layer) and stays ≥ 4.5:1.
+
+| Token | Value | Use |
+|---|---|---|
+| `GlassBrush` | `#D9FFFFFF → #94FFFFFF (58%) → #BFF0F7EF` | cards (`SurfaceCardStyle`, `CardButtonStyle`) — bright top, translucent middle the aurora bends through, mint-white caustic foot |
+| `GlassStrongBrush` | `#E6FFFFFF → #D2FFFFFF` (90%→82%) | rail, topbar, popups, small glass discs — chrome that carries text stays near-opaque |
+| `GlassWellBrush` | `#9EFFFFFF` (62%) | search well |
+| `GlassSpecularBrush` | white 85%→35%→0→20%→35% top-to-bottom | specular overlay inside button/input templates (top rim + lower caustic) |
+| `GlassSpecularTintedBrush` | white 28%→8%→0→18% | specular over the emerald tint (kept weak so the label band stays dark) |
+| `GlassEdgeBrush` | `#A6FFFFFF` (65% white) | rim on colored glass (primary button, logo, floating tiles) |
+| `GlassHairlineBrush` | `#B37E97AE` (70% slate-blue) | outer definition hairline where white rim would vanish on the pale aurora: cards, rail/topbar edges, search, icon buttons, arrow discs |
+| `GlassEmeraldTintBrush` | `#D9E6F8F1 → #BFE6F8F1` | emerald-tinted lens: active nav capsule (`EmeraldDeepBrush` on it ≈ 6.9:1) |
+| `GlassPrimaryBrush` | `#F2075F46 → #EB047857` (95%→92%) | tinted-glass primary core; alpha never below 0.92 — white label measures **4.96:1** at 0.94 over the worst blob |
+| `BannerGradientBrush` | `#D9E1F7EE → #BFEFFAF5 → #D9F7FCFA` | welcome banner as tinted lens (85% mint glass) |
+
+Measured worst cases (glass over strongest blob): Muted on `GlassBrush` 5.05:1,
+Slate 13.5:1, `EmeraldDeep` 7.1:1, Danger 4.6:1. Lowering any glass alpha
+without re-measuring against this table is a breaking change.
 | Primary text | `SlateBrush` | `#1F2A37` | headings, body, numbers |
 | Secondary text | `MutedBrush` | `#5D6B7C` | captions, hints, status, footer |
 | Border | `BorderBrush` | `#E6EBF1` | card and input hairlines (1 px) |
@@ -53,15 +155,16 @@ Never hardcode a hex value in a view.
 
 ### Pastel tile roles
 
-Icon tiles are **tinted background + darker icon of the same hue**. The pair is
+Icon tiles are **translucent tinted glass + darker icon of the same hue**
+(tint at 80% alpha, `#CC…`, so the card glass shows through). The pair is
 a unit — never swap the icon color onto a different tint.
 
 | Tint (background) | Icon |
 |---|---|
-| `TileBlueBrush #DBEAFE` | `TileBlueIconBrush #2563EB` |
-| `TilePurpleBrush #EDE9FE` | `TilePurpleIconBrush #7C3AED` |
-| `TileAmberBrush #FEF3C7` | `TileAmberIconBrush #B45309` |
-| `TileMintBrush #D1FAE5` | `TileMintIconBrush #059669` |
+| `TileBlueBrush #CCDBEAFE` | `TileBlueIconBrush #2563EB` |
+| `TilePurpleBrush #CCEDE9FE` | `TilePurpleIconBrush #7C3AED` |
+| `TileAmberBrush #CCFEF3C7` | `TileAmberIconBrush #B45309` |
+| `TileMintBrush #CCD1FAE5` | `TileMintIconBrush #059669` |
 
 Rule: a role keeps its hue forever (Video = blue, Foto = mint, Dokumen = amber,
 Kategori = purple). Reassigning a hue to a new role is a breaking change.
@@ -107,13 +210,29 @@ icon fonts of any kind. A pictogram is a `Path`, always.
 
 ## 4. Shape, depth, spacing
 
-- **Radius:** 8 (inputs, buttons, pills), 10–12 (nav item, stat card),
-  14–16 (cards, banner, quick action). Round corners, no sharp cards.
-- **Border:** 1 px `BorderBrush`. Cards are bordered + shadowed; do not stack a
-  heavy border on a heavy shadow.
-- **Shadow:** `CardShadowEffect` (2/16, 6%), `CardShadowHoverEffect` (5/24,
-  10%), `TileShadowEffect` (3/12, 16%). Every shadow has an offset and a soft
-  blur — no hard-offset neobrutalist shadows, no glow.
+- **Radius:** 14 (inputs), 12 (small tiles), 20 (cards, banner, capsule
+  controls, active nav), 18 (quick actions, icon capsules). Round corners, no
+  sharp cards. **Capsule rule:** a pill's radius equals half its height (≈20 px
+  at the standard 40 px control height) — never 999: WPF clamps an oversized
+  radius to half the width and renders an ellipse/leaf, not a capsule
+  (verified in the Unlock window capture, 2026-12-11).
+- **Border:** 1 px hairline. On glass the outer line is `GlassHairlineBrush`;
+  the white `GlassEdgeBrush` rim goes on colored glass only. Cards are
+  hairlined + shadowed; do not stack a heavy border on a heavy shadow.
+- **Shadow:** `GlassShadowEffect` (8/32, 10% slate-blue), `GlassShadowHoverEffect`
+  (12/40, 14%) for floating glass; `CardShadowEffect`/`TileShadowEffect` remain
+  for legacy small tiles. Every shadow has an offset and a soft blur — no
+  hard-offset neobrutalist shadows, no glow.
+- **Aurora field:** the shell paints three blurred pastel ellipses (mint, blue,
+  purple; `BlurEffect` radius 70) behind the rail/topbar/cards in
+  `ShellWindow.xaml` — vector shapes, not raster assets. They are the backdrop
+  the glass alphas were measured against; do not saturate them without
+  re-measuring §1.
+- **Press spring (signature motion):** pressable glass swells under the pointer
+  — template `Bd` scales to 0.92–0.98 on press (180 ms `BackEase` EaseOut) and
+  springs back to 1 on release (320 ms, amplitude 0.7). RenderTransform only:
+  layout never moves, nothing depends on the motion to be understood, and
+  there is no entrance/bounce animation anywhere else.
 - **Spacing scale:** 4 · 8 · 12 · 16 · 20 · 24 · 32. Page gutter is
   `Margin="24,20"`; card padding is 16–20; between a heading and its body is 6–8.
 
@@ -125,20 +244,22 @@ Defined in `Theme.xaml`; consume by key, never restyle per view.
 
 | Key | Kind | Notes |
 |---|---|---|
-| `NavItemStyle` | RadioButton (rail) | 8 nav items, `GroupName="MainNav"`. Rest = transparent + `MutedBrush`; Hover = `SurfaceAltBrush`; Checked = `EmeraldTintBrush` fill, emerald icon + label, 3 px emerald bar. **Never ship a disabled nav item.** |
-| `IconButtonStyle` | Button | 32–36 square, transparent, hover `SurfaceAltBrush`. Bell, theme, close, expand. |
-| `CardButtonStyle` | Button | 36 high, `SurfaceAltBrush` fill, `BorderBrush` hairline — the default in-card action. |
-| `GhostButtonStyle` | Button | transparent, hairline border — secondary action (Muat Ulang, Batal). |
-| `PillButtonStyle` | Button | 8 radius, emerald fill, white label — primary action (Buka, Simpan, Impor). |
-| `SurfaceCard` | Border | white, 14 radius, hairline, `CardShadowEffect`. The page's default container. |
-| `PillBadge` | Border | 999-ish radius (12/14), tinted fill — status ("Vault Terbuka"), counts. Variants: `PillBadge`, `PillBadgeMint`, `PillBadgeDanger`. |
-| `QuickAction` | Border | 12 radius, pastel tile + 40 px icon square + title + caption + chevron. 2×2 grid on the dashboard. |
-| `SearchPill` / `SearchBox` | TextBox | pill or 8-radius well, leading search glyph, `Ctrl+K` hint inside the shell topbar. |
-| `StatCard` | Border | pastel tile, big number, caption, arrow affordance bottom-right. |
-| `InputBoxStyle` / `InputBoxPasswordStyle` | PasswordBox/TextBox | `SurfaceAltBrush` well; focus border switches to `EmeraldBrush` — focus is always visible, never removed. |
+| `NavItemStyle` | RadioButton (rail) | 8 nav items, `GroupName="MainNav"`. Rest = transparent; Hover = `GlassBrush`; Checked = emerald-tinted glass capsule (`GlassEmeraldTintBrush` + specular + hairline), emerald icon + label. **Never ship a disabled nav item.** |
+| `IconButtonStyle` | Button | 36 square clear-glass capsule (`GlassBrush` + specular + hairline), hover = `GlassStrongBrush`. Bell, theme, close, expand. |
+| `CardButtonStyle` | Button | frosted glass card (`GlassBrush` + specular overlay), 20 radius, `GlassShadowEffect` — stat cards, Vault Aman. |
+| `GhostButtonStyle` | Button | clear glass capsule, white specular rim — secondary action (Muat Ulang, Batal). |
+| `PillButtonStyle` / `PrimaryButtonStyle` | Button | tinted-glass capsule (`GlassPrimaryBrush` core + tinted specular), white label ≥4.5:1 — primary action (Buka, Simpan, Impor). Hover clarifies to the opaque `EmeraldGradientBrush`. |
+| `SurfaceCardStyle` | Border | static glass card (`GlassBrush` gradient, 20 radius, hairline, `GlassShadowEffect`). The page's default container. |
+| `PillBadgeStyle` | Border | glass capsule (16 radius = half height), hairline — status ("Vault Terbuka"), counts. |
+| `QuickActionStyle` | Button | 18 radius translucent pastel tint + specular overlay + white glass rim; 2×2 grid on the dashboard. |
+| `SearchPillStyle` / `SearchBoxStyle` | TextBox | glass well (`GlassWellBrush`, hairline), leading search glyph, `Ctrl+K` hint inside the shell topbar; focus = `GlassStrongBrush` + emerald border. |
+| `StatCard` | Border | translucent pastel tile, big number, caption, glass arrow capsule bottom-right. |
+| `InputBoxStyle` / `InputTextBoxStyle` | PasswordBox/TextBox | glass well (`SurfaceAltBrush` 70% + specular overlay), 14 radius; focus border switches to `EmeraldBrush` — focus is always visible, never removed. Selection/caret are emerald. |
+| `ScrollBar` (implicit) | ScrollBar | 10 px track, translucent capsule thumb (slate; emerald while dragging). Unthemed platform scrollbars are a defect. |
 
-Hover lift: cards swap `CardShadowEffect` → `CardShadowHoverEffect`. Keep the
-transition ≤ 150 ms; no bouncy or looping motion.
+Hover lift: cards swap `GlassShadowEffect` → `GlassShadowHoverEffect` and
+clarify to `GlassStrongBrush`. Press uses the §4 spring; no entrance or
+looping motion exists anywhere.
 
 ---
 
@@ -199,10 +320,11 @@ Security, Settings, Import all follow it.
 ## 9. Assets & provenance
 
 **This world ships no raster assets.** There are no photographs, textures, or
-exported images: the banner field is `BannerGradientBrush`, the monogram and all
-pictograms are authored `Geometry` in `Icons.cs`, and shadows are WPF effects.
-Any future raster added here must be listed in this file with its source and
-licence before it ships.
+exported images: the aurora field is three blurred XAML ellipses in
+`ShellWindow.xaml`, the banner field is the tinted-glass `BannerGradientBrush`,
+the monogram and all pictograms are authored `Geometry` in `Icons.cs`, and
+shadows are WPF effects. Any future raster added here must be listed in this
+file with its source and licence before it ships.
 
 Locale: all user-facing strings are Bahasa Indonesia, except the fixed brand
 words (`NISKALA`, `Private Vault`, nav labels `Dashboard/Gallery/Backup/...`).
@@ -213,6 +335,12 @@ words (`NISKALA`, `Private Vault`, nav labels `Dashboard/Gallery/Backup/...`).
 
 - Don't hardcode a color, radius, or font size in a view — add a token.
 - Don't reintroduce `#10B981`/`#2ECC9B` as an accent on text-bearing surfaces.
+- Don't lower a glass alpha (or saturate an aurora blob) without re-measuring
+  the §1 contrast band — the alpha IS the accessibility token.
+- Don't use a capsule radius above half the control height (999 renders an
+  ellipse in WPF); radius = height/2.
+- Don't copy web glass (WebGL/`backdrop-filter`) into this WPF app — emulate
+  the material with tokens: translucent gradient, specular rim, hairline.
 - Don't use emoji or glyph characters as icons.
 - Don't add a kicker/eyebrow line above a heading.
 - Don't render a nav item or feature button that does nothing.

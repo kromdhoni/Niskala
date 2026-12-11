@@ -50,9 +50,10 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border Width="200" Height="220" Margin="8"
-                            Background="{StaticResource SurfaceAltBrush}"
-                            BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8"
+                            Background="{StaticResource GlassBrush}"
+                            BorderBrush="{StaticResource GlassEdgeBrush}"
+                            BorderThickness="1" CornerRadius="16"
+                            Effect="{StaticResource GlassShadowEffect}"
                             MouseLeftButtonUp="OnItemClick">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -86,7 +87,7 @@
                                     <Button Width="28" Height="28"
                                             HorizontalAlignment="Right" VerticalAlignment="Top"
                                             Margin="8" Style="{StaticResource IconButtonStyle}"
-                                            Background="{StaticResource SurfaceBrush}"
+                                            Background="{StaticResource GlassStrongBrush}"
                                             ToolTip="Pindahkan ke Trash"
                                             MouseLeftButtonUp="OnItemActionClick"
                                             Command="{Binding DataContext.MoveToTrashCommand,
