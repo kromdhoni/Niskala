@@ -96,6 +96,23 @@ public sealed class SecretsLeakTests : IDisposable
         Assert.Contains("FileNotFoundException", logText);
     }
 
+    [Fact]
+    public void SecurityAssembly_ContainsNoCredentialDebugOutput()
+    {
+        // Regression gate (round-8 material fix #1): VaultKeyManager once
+        // printed password/KEK/VMK via Console.WriteLine without a DEBUG
+        // guard, shipping the strings in the Release DLL inside the MSI.
+        var path = typeof(Niskala.Security.KeyManagement.VaultKeyManager).Assembly.Location;
+        var bytes = File.ReadAllBytes(path);
+        var utf8 = System.Text.Encoding.UTF8.GetString(bytes);
+        var utf16 = System.Text.Encoding.Unicode.GetString(bytes);
+
+        Assert.DoesNotContain("[DEBUG] VaultKeyManager", utf8);
+        Assert.DoesNotContain("[DEBUG] VaultKeyManager", utf16);
+        Assert.DoesNotContain("UnlockWithPassword: Password=", utf16);
+        Assert.DoesNotContain("Unwrap succeeded, VMK=", utf16);
+    }
+
     private static string Normalize(string text)
         => Regex.Replace(text.ToUpperInvariant(), "[^A-Z0-9]", string.Empty);
 

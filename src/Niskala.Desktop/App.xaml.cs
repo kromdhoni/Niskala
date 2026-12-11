@@ -94,7 +94,7 @@ public partial class App : System.Windows.Application
         {
             MessageBox.Show(
                 Niskala.Desktop.Properties.Strings.VaultUnavailable + Environment.NewLine
-                + string.Join(Environment.NewLine, unreadable),
+                + $"{unreadable.Count} vault tidak dapat dibaca. Periksa folder data Niskala, lalu jalankan lagi.",
                 "NISKALA",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -106,7 +106,7 @@ public partial class App : System.Windows.Application
         {
             MessageBox.Show(
                 Niskala.Desktop.Properties.Strings.VaultUnavailable + Environment.NewLine
-                + string.Join(Environment.NewLine, unreadable),
+                + $"{unreadable.Count} vault lain tidak dapat dibaca dan dilewati.",
                 "NISKALA",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

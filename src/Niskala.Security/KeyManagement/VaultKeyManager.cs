@@ -164,10 +164,10 @@ public sealed class VaultKeyManager
                 header.KdfIterations,
                 header.KdfParallelism);
             
-            Console.WriteLine($"[DEBUG] VaultKeyManager.UnlockWithPassword: Password='{password}', Salt={Convert.ToHexString(header.PasswordSalt)}, MemKiB={header.KdfMemoryKiB}, Iter={header.KdfIterations}, Par={header.KdfParallelism}, KEK={Convert.ToHexString(kek)}");
+            
             
             vmk = Unwrap(kek, header.WrappedVmkPassword, prefix, PasswordPurpose);
-            Console.WriteLine($"[DEBUG] VaultKeyManager.UnlockWithPassword: Unwrap succeeded, VMK={Convert.ToHexString(vmk)}");
+            
             if (vmk.Length != KeySize)
             {
                 throw new CryptographicException("Vault key unwrap failed.");

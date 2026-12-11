@@ -18,6 +18,7 @@ public sealed partial class GalleryViewModel : ObservableObject
 {
     private readonly ObjectStorageService? _storage;
     private readonly List<ObjectRecord> _allRecords = new();
+    private readonly Dictionary<string, byte[]?> _thumbnailCache = new();
 
     public event EventHandler<ObjectRecord?>? ItemSelected;
 
@@ -54,6 +55,7 @@ public sealed partial class GalleryViewModel : ObservableObject
         {
             _allRecords.Clear();
             Items.Clear();
+            _thumbnailCache.Clear();
 
             foreach (var record in _storage.ListObjects())
             {
@@ -62,6 +64,10 @@ public sealed partial class GalleryViewModel : ObservableObject
 
             ApplyFilter();
             StatusMessage = $"{Items.Count} item dimuat.";
+        }
+        catch (Exception)
+        {
+            StatusMessage = "Gagal memuat media. Pastikan vault masih terbuka, lalu coba lagi.";
         }
         finally
         {
@@ -111,7 +117,8 @@ public sealed partial class GalleryViewModel : ObservableObject
         {
             var mediaType = GuessMediaType(record.ContentType);
             byte[]? thumbnail = null;
-            if (mediaType == "Foto" && _storage is not null)
+            if (mediaType == "Foto" && _storage is not null
+                && !_thumbnailCache.TryGetValue(record.ObjectId, out thumbnail))
             {
                 try
                 {
@@ -122,6 +129,8 @@ public sealed partial class GalleryViewModel : ObservableObject
                 {
                     SafeLog.LogFailure("Membuat thumbnail gallery", error);
                 }
+
+                _thumbnailCache[record.ObjectId] = thumbnail;
             }
 
             Items.Add(new MediaItemViewModel(

@@ -38,4 +38,4 @@ The emerald gradient banner with floating media tiles — and the fact that behi
 ## Unresolved decisions
 
 - Sun/theme toggle stays visible per mockup but light-only (dark mode explicitly deferred by user).
-- Version label keeps the real build version (v1.0.7), not the mockup's illustrative v2.0.0.
+- Version label derives from the assembly version (single source: Desktop csproj `<Version>` bumped together with WiX Product Version), not the mockup's illustrative v2.0.0.
