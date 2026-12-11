@@ -27,7 +27,7 @@ STORY: The vault is open, protected, and healthy; every control shown works. Fir
 
 FIRST VIEWPORT: 240 px rail (logo block + Private Vault caption, Vault Terbuka pill, 8 icon+label nav items with emerald active state, version + tagline footer) | topbar (wide search with Ctrl+K hint, theme, bell with dot, avatar menu) above: gradient banner + Vault Aman card, four stat cards with pastel tiles and arrow affordances, activity list beside quick actions.
 
-FORM: Side-rail shell with topbar and card-grid dashboard — position 1 of 1; the user-pinned mockup is the only candidate. Seed roll (run 2026-12-11): key afdca09e6e5791daa8094c14d4192be3, mode unscoped, source api, approved pool c3b204a1eed6 (306/564 human-approved), dealt indices 7, 3, 1 (index 7 leads) — the dealt structures informed the card-grid dashboard composition. Reproduce with `impeccable concept-seed --scope surface --from afdca09e6e5791daa8094c14d4192be3 --candidate-count 7`.
+FORM: Side-rail shell with topbar and card-grid dashboard — position 1 of 1; the user-pinned mockup is the only candidate. Seed roll (run 2026-12-11): `seed:1191a6838e75098f`, mode unscoped, source api, approved pool c3b204a1eed6 (306/564 human-approved), dealt indices 7, 3, 1 (index 7 leads) — the dealt structures informed the card-grid dashboard composition. Reproduce with `impeccable concept-seed --scope surface --from seed:1191a6838e75098f --candidate-count 7`.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
 

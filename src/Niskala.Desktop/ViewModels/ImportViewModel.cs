@@ -52,6 +52,7 @@ public sealed partial class ImportViewModel : ObservableObject
 
             var files = Directory.GetFiles(folderPath, "*.*", SearchOption.AllDirectories);
             int imported = 0;
+            var failures = new List<string>();
 
             foreach (var file in files)
             {
@@ -64,10 +65,11 @@ public sealed partial class ImportViewModel : ObservableObject
                 {
                     // Jangan telan kegagahan tanpa jejak: log untuk diagnosis.
                     Log.Error(error, "Gagal mengimpor {File}", file);
+                    failures.Add(DescribeFailure(file, error));
                 }
             }
 
-            StatusMessage = $"Berhasil mengimpor {imported} dari {files.Length} file.";
+            StatusMessage = BuildImportStatus(imported, files.Length, failures);
         }
         finally
         {
@@ -97,11 +99,13 @@ public sealed partial class ImportViewModel : ObservableObject
             }
 
             int imported = 0;
+            var failures = new List<string>();
 
             foreach (var path in paths)
             {
                 if (!File.Exists(path))
                 {
+                    failures.Add($"{Path.GetFileName(path)} — file tidak ditemukan");
                     continue;
                 }
 
@@ -114,15 +118,40 @@ public sealed partial class ImportViewModel : ObservableObject
                 {
                     // Jangan telan kegagahan tanpa jejak: log untuk diagnosis.
                     Log.Error(error, "Gagal mengimpor {Path}", path);
+                    failures.Add(DescribeFailure(path, error));
                 }
             }
 
-            StatusMessage = $"Berhasil mengimpor {imported} dari {paths.Count} file.";
+            StatusMessage = BuildImportStatus(imported, paths.Count, failures);
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    private static string DescribeFailure(string path, Exception error)
+        => $"{Path.GetFileName(path)} — {error.Message}";
+
+    /// <summary>
+    /// Status impor harus menyebut file yang gagal beserta penyebab dan
+    /// pemulihannya — floor mewajibkan error dinamai, bukan sekadar angka.
+    /// </summary>
+    private static string BuildImportStatus(int imported, int total, IReadOnlyList<string> failures)
+    {
+        if (failures.Count == 0)
+        {
+            return $"Berhasil mengimpor {imported} dari {total} file.";
+        }
+
+        var detail = string.Join("; ", failures.Take(3));
+        if (failures.Count > 3)
+        {
+            detail += $"; +{failures.Count - 3} file lainnya";
+        }
+
+        return $"Berhasil mengimpor {imported} dari {total} file. "
+             + $"Gagal: {detail}. Periksa log di folder data untuk detail, lalu impor ulang file tersebut.";
     }
 
     private async Task ImportFileAsync(string filePath)
