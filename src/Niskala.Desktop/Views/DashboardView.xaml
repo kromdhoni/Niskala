@@ -257,7 +257,7 @@
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
                                     <Setter Property="Grid.Column" Value="2" />
                                     <Setter Property="Grid.ColumnSpan" Value="2" />
-                                    <Setter Property="Margin" Value="7,0,7,16" />
+                                    <Setter Property="Margin" Value="7,0,0,16" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -303,6 +303,7 @@
                                     <Setter Property="Grid.Column" Value="0" />
                                     <Setter Property="Grid.Row" Value="1" />
                                     <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="0,0,7,0" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.RegularExpressions;
 using Niskala.Application.Services;
+using Niskala.Desktop.Logging;
 using Niskala.Domain.Contracts;
 using Niskala.Security.Encryption;
 using Niskala.Security.KeyDerivation;
@@ -67,6 +68,32 @@ public sealed class SecretsLeakTests : IDisposable
         Assert.Contains("auth.success", auditText);
         Assert.Contains("recovery.success", auditText);
         Assert.Contains("vault.locked", auditText);
+    }
+
+    [Fact]
+    public void SafeLog_ImportFailure_DoesNotWriteFilePathOrName()
+    {
+        var logPath = Path.Combine(_root, "safelog.log");
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .WriteTo.File(logPath)
+            .CreateLogger();
+
+        var canaryPath = "C:\\Users\\kromd\\Pictures\\secret-photo-canary.jpg";
+        var error = new FileNotFoundException(
+            $"Could not find file '{canaryPath}'.",
+            "secret-photo-canary.jpg");
+
+        SafeLog.LogImportFailure(error);
+        SafeLog.LogFailure("Unhandled UI exception.", error);
+
+        Log.CloseAndFlush();
+        var logText = File.ReadAllText(logPath);
+
+        Assert.DoesNotContain("secret-photo-canary", logText, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Pictures", logText, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(canaryPath, logText, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("FileNotFoundException", logText);
     }
 
     private static string Normalize(string text)

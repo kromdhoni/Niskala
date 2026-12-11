@@ -4,7 +4,7 @@ using Niskala.Application.Services;
 using Niskala.Domain.Contracts;
 using Niskala.Security.MemoryProtection;
 using Niskala.Storage.ObjectStorage;
-using Serilog;
+using Niskala.Desktop.Logging;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -64,7 +64,7 @@ public sealed partial class ImportViewModel : ObservableObject
                 catch (Exception error)
                 {
                     // Jangan telan kegagahan tanpa jejak: log untuk diagnosis.
-                    Log.Error(error, "Gagal mengimpor {File}", file);
+                    SafeLog.LogImportFailure(error);
                     failures.Add(DescribeFailure(file, error));
                 }
             }
@@ -117,7 +117,7 @@ public sealed partial class ImportViewModel : ObservableObject
                 catch (Exception error)
                 {
                     // Jangan telan kegagahan tanpa jejak: log untuk diagnosis.
-                    Log.Error(error, "Gagal mengimpor {Path}", path);
+                    SafeLog.LogImportFailure(error);
                     failures.Add(DescribeFailure(path, error));
                 }
             }

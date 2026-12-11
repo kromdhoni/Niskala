@@ -10,6 +10,7 @@ using Niskala.Security.KeyDerivation;
 using Niskala.Security.KeyManagement;
 using Niskala.Storage;
 using Serilog;
+using Niskala.Desktop.Logging;
 
 namespace Niskala.Desktop;
 
@@ -38,7 +39,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception error)
         {
-            Log.Fatal(error, "Service composition failed.");
+            SafeLog.LogFatalFailure("Service composition failed.", error);
             MessageBox.Show(
                 "Aplikasi tidak dapat dimulai: " + error.Message,
                 "NISKALA",
@@ -50,7 +51,7 @@ public partial class App : System.Windows.Application
 
         DispatcherUnhandledException += (_, e) =>
         {
-            Log.Error(e.Exception, "Unhandled UI exception.");
+            SafeLog.LogFailure("Unhandled UI exception.", e.Exception);
             MessageBox.Show(
                 "Terjadi kesalahan tak terduga: " + e.Exception.Message,
                 "NISKALA",

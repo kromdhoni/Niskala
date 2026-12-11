@@ -28,4 +28,8 @@
     <Resource Include="Resources\Niskala.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Niskala.SecurityTests" />
+  </ItemGroup>
+
 </Project>
