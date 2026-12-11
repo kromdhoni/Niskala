@@ -19,11 +19,25 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="280" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
                 <!--  Emerald gradient banner  -->
                 <Border Grid.Column="0" Background="{StaticResource BannerGradientBrush}"
                         CornerRadius="16" Padding="28,24" MinHeight="190"
                         Effect="{StaticResource CardShadowEffect}" ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -32,7 +46,7 @@
 
                         <!--  Copy + CTA  -->
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock FontSize="23" FontWeight="Bold"
+                            <TextBlock FontSize="23" FontWeight="Bold" TextWrapping="Wrap"
                                        Foreground="{StaticResource SlateBrush}">
                                 <Run Text="Selamat Datang di " />
                                 <Run Text="NISKALA" Foreground="{StaticResource EmeraldDeepBrush}" />
@@ -122,8 +136,20 @@
                 </Border>
 
                 <!--  Vault Aman card  -->
-                <Button Grid.Column="1" Margin="16,0,0,0"
-                        Style="{StaticResource CardButtonStyle}" Click="OnVaultStatusClick">
+                <Button Click="OnVaultStatusClick">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CardButtonStyle}">
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="Grid.Row" Value="0" />
+                            <Setter Property="Margin" Value="16,0,0,0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
+                                    <Setter Property="Grid.Row" Value="1" />
+                                    <Setter Property="Margin" Value="0,16,0,0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <Border Width="46" Height="46" CornerRadius="23"
                                 Background="{StaticResource TileMintBrush}" HorizontalAlignment="Center">

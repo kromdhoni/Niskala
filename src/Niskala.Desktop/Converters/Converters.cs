@@ -14,6 +14,23 @@ public sealed class InverseBooleanToVisibilityConverter : IValueConverter
         => throw new NotSupportedException();
 }
 
+/// <summary>Double value &lt; ConverterParameter → true (breakpoint trigger for responsive reflow).</summary>
+public sealed class LessThanConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not double d || parameter is not string s || !double.TryParse(s, NumberStyles.Any, culture, out var threshold))
+        {
+            return false;
+        }
+
+        return d < threshold;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
 /// <summary>true → Collapsed, false → Visible.</summary>
 public sealed class BooleanToCollapsedConverter : IValueConverter
 {
