@@ -144,7 +144,7 @@
                         <Ellipse Width="7" Height="7" Fill="{StaticResource DotGreenBrush}"
                                  VerticalAlignment="Top" Margin="0,4,8,0" />
                         <StackPanel>
-                            <TextBlock Text="NISKALA v1.0.7" FontSize="12" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding Settings.AppVersion, StringFormat='NISKALA v{0}'}" FontSize="12" FontWeight="SemiBold"
                                        Foreground="{StaticResource SlateBrush}" />
                             <TextBlock Text="Your Private Vault, Your Control." FontSize="11"
                                        Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />

@@ -131,7 +131,18 @@ public sealed partial class ImportViewModel : ObservableObject
     }
 
     private static string DescribeFailure(string path, Exception error)
-        => $"{Path.GetFileName(path)} — {error.Message}";
+    {
+        var cause = error switch
+        {
+            FileNotFoundException => "file tidak ditemukan",
+            DirectoryNotFoundException => "file tidak ditemukan",
+            UnauthorizedAccessException => "tidak ada izin untuk membuka file",
+            PathTooLongException => "path file terlalu panjang",
+            IOException => "file tidak dapat dibaca",
+            _ => "terjadi kesalahan saat membaca file",
+        };
+        return $"{Path.GetFileName(path)} — {cause}";
+    }
 
     /// <summary>
     /// Status impor harus menyebut file yang gagal beserta penyebab dan
@@ -151,7 +162,7 @@ public sealed partial class ImportViewModel : ObservableObject
         }
 
         return $"Berhasil mengimpor {imported} dari {total} file. "
-             + $"Gagal: {detail}. Periksa log di folder data untuk detail, lalu impor ulang file tersebut.";
+             + $"Gagal: {detail}. Periksa file dan izin akses folder, lalu impor ulang file tersebut.";
     }
 
     private async Task ImportFileAsync(string filePath)

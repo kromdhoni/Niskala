@@ -59,7 +59,7 @@ public sealed partial class BackupViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            StatusMessage = "Gagal membuat cadangan: " + error.Message;
+            StatusMessage = "Gagal membuat cadangan. Periksa lokasi dan izin folder tujuan, lalu coba lagi.";
         }
         finally
         {
@@ -95,7 +95,7 @@ public sealed partial class BackupViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            StatusMessage = "Gagal memulihkan cadangan: " + error.Message;
+            StatusMessage = "Gagal memulihkan cadangan. Pastikan file dan password cadangan benar, lalu coba lagi.";
         }
         finally
         {

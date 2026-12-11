@@ -74,7 +74,7 @@ public sealed partial class ChangePasswordViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            StatusMessage = "Gagal mengubah password: " + error.Message;
+            StatusMessage = "Gagal mengubah password. Periksa password lama Anda, lalu coba lagi.";
         }
         finally
         {

@@ -41,7 +41,7 @@ public partial class App : System.Windows.Application
         {
             SafeLog.LogFatalFailure("Service composition failed.", error);
             MessageBox.Show(
-                "Aplikasi tidak dapat dimulai: " + error.Message,
+                "Aplikasi tidak dapat dimulai. Periksa folder data NISKALA, lalu jalankan lagi.",
                 "NISKALA",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -53,7 +53,7 @@ public partial class App : System.Windows.Application
         {
             SafeLog.LogFailure("Unhandled UI exception.", e.Exception);
             MessageBox.Show(
-                "Terjadi kesalahan tak terduga: " + e.Exception.Message,
+                "Terjadi kesalahan tak terduga. Aplikasi tetap berjalan; bila berlanjut, periksa log di folder data.",
                 "NISKALA",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

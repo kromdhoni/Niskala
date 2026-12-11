@@ -58,7 +58,7 @@ public partial class SettingsView : UserControl
         catch (Exception error)
         {
             MessageBox.Show(
-                "Tidak dapat membuka folder data: " + error.Message,
+                "Tidak dapat membuka folder data. Periksa izin akses folder tersebut, lalu coba lagi.",
                 "NISKALA",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

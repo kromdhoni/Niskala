@@ -87,7 +87,7 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            StatusMessage = "Gagal memindai integritas: " + error.Message;
+            StatusMessage = "Gagal memindai integritas. Coba lagi; bila berlanjut, periksa objek di Keamanan.";
         }
         finally
         {
@@ -108,7 +108,7 @@ public sealed partial class SecurityCenterViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            StatusMessage = "Gagal memuat statistik: " + error.Message;
+            StatusMessage = "Gagal memuat statistik. Muat ulang halaman ini untuk mencoba lagi.";
         }
     }
 

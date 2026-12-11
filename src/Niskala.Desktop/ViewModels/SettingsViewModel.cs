@@ -12,7 +12,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _appName = "NISKALA";
 
     [ObservableProperty]
-    private string _appVersion = "1.0.7";
+    private string _appVersion = DeriveVersion();
+
+    private static string DeriveVersion()
+    {
+        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+        return version is null ? "1.0.0" : $"{version.Major}.{version.Minor}.{version.Build}";
+    }
 
     [ObservableProperty]
     private string _dataLocation = "";

@@ -139,12 +139,18 @@ public partial class CreateVaultViewModel : ObservableObject
         }
         catch (InvalidOperationException error)
         {
-            Error = error.Message;
+            Error = error.Message.Contains("does not match")
+                ? "Grup recovery key yang diketik tidak cocok. Periksa tulisan Anda, lalu coba lagi."
+                : error.Message.Contains("acknowledgement")
+                    ? "Centang persetujuan menyimpan recovery key terlebih dahulu."
+                    : error.Message.Contains("another process")
+                        ? "Vault sedang dibuka proses lain. Tutup aplikasi NISKALA lain, lalu coba lagi."
+                        : "Vault belum dapat dibuat. Coba lagi.";
             return;
         }
-        catch (IOException error)
+        catch (IOException)
         {
-            Error = error.Message;
+            Error = "Vault tidak dapat disimpan. Periksa izin dan ruang kosong pada folder data, lalu coba lagi.";
             return;
         }
 

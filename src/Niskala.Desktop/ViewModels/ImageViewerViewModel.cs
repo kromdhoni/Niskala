@@ -55,7 +55,7 @@ public sealed partial class ImageViewerViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            StatusMessage = "Gagal memuat gambar: " + error.Message;
+            StatusMessage = "Gagal memuat gambar. File mungkin rusak atau bukan gambar yang valid.";
         }
     }
 }
