@@ -196,10 +196,27 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
                 <!--  Foto  -->
-                <Button Grid.Column="0" Style="{StaticResource CardButtonStyle}" Padding="16,14"
-                        Margin="0,0,7,0" Click="OnStatPhotosClick">
+                <Button Padding="16,14" Click="OnStatPhotosClick">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CardButtonStyle}">
+                            <Setter Property="Grid.Column" Value="0" />
+                            <Setter Property="Grid.Row" Value="0" />
+                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                            <Setter Property="Margin" Value="0,0,7,0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="0,0,7,16" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -213,9 +230,9 @@
                                   Stroke="{StaticResource TileBlueIconBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Foto" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock Text="Foto" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding TotalPhotos}" Style="{StaticResource StatNumberTextStyle}"
-                                       Margin="0,1,0,0" />
+                                       TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
                                 Background="{StaticResource SurfaceBrush}"
@@ -229,8 +246,22 @@
                 </Button>
 
                 <!--  Video  -->
-                <Button Grid.Column="1" Style="{StaticResource CardButtonStyle}" Padding="16,14"
-                        Margin="7,0,7,0" Click="OnStatVideosClick">
+                <Button Padding="16,14" Click="OnStatVideosClick">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CardButtonStyle}">
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="Grid.Row" Value="0" />
+                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                            <Setter Property="Margin" Value="7,0,7,0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
+                                    <Setter Property="Grid.Column" Value="2" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="7,0,7,16" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -244,9 +275,9 @@
                                   Stroke="{StaticResource TilePurpleIconBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Video" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock Text="Video" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding TotalVideos}" Style="{StaticResource StatNumberTextStyle}"
-                                       Margin="0,1,0,0" />
+                                       TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
                                 Background="{StaticResource SurfaceBrush}"
@@ -260,8 +291,22 @@
                 </Button>
 
                 <!--  Kategori  -->
-                <Button Grid.Column="2" Style="{StaticResource CardButtonStyle}" Padding="16,14"
-                        Margin="7,0,7,0" Click="OnStatCategoriesClick">
+                <Button Padding="16,14" Click="OnStatCategoriesClick">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CardButtonStyle}">
+                            <Setter Property="Grid.Column" Value="2" />
+                            <Setter Property="Grid.Row" Value="0" />
+                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                            <Setter Property="Margin" Value="7,0,7,0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.Row" Value="1" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -275,9 +320,9 @@
                                   Stroke="{StaticResource TileAmberIconBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Kategori" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock Text="Kategori" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding TotalCategories}" Style="{StaticResource StatNumberTextStyle}"
-                                       Margin="0,1,0,0" />
+                                       TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
                                 Background="{StaticResource SurfaceBrush}"
@@ -291,8 +336,22 @@
                 </Button>
 
                 <!--  Ukuran  -->
-                <Button Grid.Column="3" Style="{StaticResource CardButtonStyle}" Padding="16,14"
-                        Margin="7,0,0,0" Click="OnStatSizeClick">
+                <Button Padding="16,14" Click="OnStatSizeClick">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CardButtonStyle}">
+                            <Setter Property="Grid.Column" Value="3" />
+                            <Setter Property="Grid.Row" Value="0" />
+                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                            <Setter Property="Margin" Value="7,0,0,0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
+                                    <Setter Property="Grid.Column" Value="2" />
+                                    <Setter Property="Grid.Row" Value="1" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -306,9 +365,9 @@
                                   Stroke="{StaticResource TileMintIconBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Ukuran" Style="{StaticResource CaptionTextStyle}" />
+                            <TextBlock Text="Ukuran" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding SizeDisplay, Mode=OneWay}"
-                                       Style="{StaticResource StatNumberTextStyle}" Margin="0,1,0,0" />
+                                       Style="{StaticResource StatNumberTextStyle}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                         </StackPanel>
                         <Border Grid.Column="2" Width="30" Height="30" CornerRadius="15"
                                 Background="{StaticResource SurfaceBrush}"
