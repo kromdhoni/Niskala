@@ -32,6 +32,6 @@
         </StackPanel>
 
         <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
-                   Margin="0,16,0,0" Foreground="{StaticResource MutedBrush}" />
+                   Margin="0,16,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
     </Grid>
 </UserControl>

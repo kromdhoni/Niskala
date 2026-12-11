@@ -54,7 +54,7 @@
 
         <!--  Status  -->
         <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
-                   Margin="0,16,0,0" Foreground="{StaticResource MutedBrush}" />
+                   Margin="0,16,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
 
         <!--  Progress  -->
         <ProgressBar Grid.Row="3" Height="6" Margin="0,8,0,0"

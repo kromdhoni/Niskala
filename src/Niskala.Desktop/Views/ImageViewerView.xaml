@@ -24,7 +24,7 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,16,0,0">
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextStyle}"
-                       Foreground="{StaticResource MutedBrush}" />
+                       Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </Grid>
 </Window>

@@ -34,3 +34,6 @@ spikes/VideoPlayerSpike/artifacts/**/*.avi
 spikes/VideoPlayerSpike/artifacts/**/*.mp4
 spikes/VideoPlayerSpike/artifacts/**/*.nisk
 spikes/VideoPlayerSpike/artifacts/**/*.etl
+
+# WPF build temp projects (generated during XAML compilation)
+*_wpftmp.csproj

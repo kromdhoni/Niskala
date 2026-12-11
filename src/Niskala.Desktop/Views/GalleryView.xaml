@@ -35,7 +35,7 @@
 
             <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}"
                        Style="{StaticResource CaptionTextStyle}"
-                       Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}" />
+                       Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
         </StackPanel>
 
         <!--  Grid gallery  -->
