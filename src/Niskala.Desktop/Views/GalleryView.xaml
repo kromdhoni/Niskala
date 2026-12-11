@@ -70,7 +70,18 @@
                                     <TextBlock x:Name="PlaceholderText"
                                                Text="{Binding MediaType}"
                                                VerticalAlignment="Center" HorizontalAlignment="Center"
-                                               Foreground="{StaticResource MutedBrush}" FontSize="24" />
+                                               Foreground="{StaticResource MutedBrush}" FontSize="24">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ThumbnailBytes}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                     <!--  Pindahkan ke Trash  -->
                                     <Button Width="28" Height="28"
                                             HorizontalAlignment="Right" VerticalAlignment="Top"
