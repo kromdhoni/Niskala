@@ -158,6 +158,10 @@ $SignTool = Get-ChildItem -Path "C:\Program Files (x86)\Windows Kits\10\bin\*" -
 if (-not $SignTool) {
     $SignTool = Get-ChildItem -Path "C:\Program Files\Windows Kits\10\bin\*" -Filter "signtool.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 }
+if (-not $SignTool) {
+    $localSignTool = Join-Path $TempDir "signtool\signtool.exe"
+    if (Test-Path $localSignTool) { $SignTool = Get-Item $localSignTool }
+}
 
 if ($SignTool -and (Test-Path $CertOutput) -and (Test-Path $MsiOutput)) {
     Write-Host "signtool.exe found at $($SignTool.FullName)" -ForegroundColor Green
