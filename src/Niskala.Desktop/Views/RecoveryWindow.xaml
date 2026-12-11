@@ -6,7 +6,6 @@
         Width="520" Height="380"
         ResizeMode="NoResize">
     <StackPanel Margin="36,30">
-        <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
         <TextBlock Text="Pulihkan dengan Recovery Key" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
         <TextBlock Text="Masukkan Recovery Key 52 karakter (spasi diabaikan). Percobaan gagal mengikuti penundaan yang sama dengan password."
                    Style="{StaticResource BaseTextStyle}" Margin="0,0,0,20" TextWrapping="Wrap" />

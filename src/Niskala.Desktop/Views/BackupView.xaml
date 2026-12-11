@@ -13,7 +13,6 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
             <TextBlock Text="Backup &amp; Restore" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
             <TextBlock Text="Cadangkan vault ke berkas terenkripsi dan pulihkan dari cadangan."
                        Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />

@@ -14,7 +14,6 @@
     <Grid Margin="36,28">
         <!--  Stage 1: password  -->
         <StackPanel Visibility="{Binding IsPasswordStage, Converter={StaticResource InverseBoolToVisibility}}">
-            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
             <TextBlock Text="{x:Static vm:CreateVaultViewModel.Title}"
                        xmlns:vm="clr-namespace:Niskala.Desktop.ViewModels"
                        Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
@@ -35,7 +34,6 @@
 
         <!--  Stage 2: recovery key acknowledgement  -->
         <StackPanel Visibility="{Binding RecoveryStage, Converter={StaticResource InverseBoolToVisibility}}">
-            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
             <TextBlock Text="Recovery Key Anda" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
             <TextBlock Style="{StaticResource BaseTextStyle}" Margin="0,0,0,16" TextWrapping="Wrap"
                        Foreground="{StaticResource DangerBrush}"

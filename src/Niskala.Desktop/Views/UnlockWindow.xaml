@@ -6,7 +6,6 @@
         Width="460" Height="400"
         ResizeMode="NoResize">
     <StackPanel Margin="36,30">
-        <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
         <TextBlock Text="Buka Vault" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
         <TextBlock Text="Masukkan password untuk membuka vault."
                    Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />

@@ -18,7 +18,6 @@
 
         <!--  Header  -->
         <StackPanel Grid.Row="0">
-            <TextBlock Text="NISKALA" Style="{StaticResource CaptionTextStyle}" />
             <TextBlock Text="Security Center" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
             <TextBlock Text="Status enkripsi, integritas objek, dan manajemen kunci."
                        Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
