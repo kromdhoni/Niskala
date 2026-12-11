@@ -261,7 +261,7 @@ public sealed class EncryptedObjectStore : IDisposable
             objectId,
             vaultId,
             category,
-            name,
+            name ?? string.Empty,
             contentType,
             reader.GetInt64(5),
             DateTime.Parse(reader.GetString(6), null, System.Globalization.DateTimeStyles.RoundtripKind),

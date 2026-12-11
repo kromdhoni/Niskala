@@ -9,7 +9,7 @@ namespace Niskala.Media.Streaming;
 /// </summary>
 public sealed class MediaStreamingService : IDisposable
 {
-    private readonly ObjectStorageService _storage;
+    private readonly ObjectStorageService? _storage;
     private bool _disposed;
 
     public MediaStreamingService(ObjectStorageService? storage)
@@ -24,6 +24,11 @@ public sealed class MediaStreamingService : IDisposable
     public Stream OpenStream(string objectId)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_storage is null)
+        {
+            throw new InvalidOperationException("Vault belum siap.");
+        }
+
         return _storage.OpenObject(objectId);
     }
 

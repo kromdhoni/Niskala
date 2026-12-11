@@ -10,8 +10,6 @@ namespace Niskala.Storage.Database;
 /// </summary>
 public sealed class SqliteDbConnectionFactory : IDbConnectionFactory
 {
-    private readonly string _databasePath;
-
     public SqliteDbConnectionFactory(string databasePath)
     {
         if (string.IsNullOrWhiteSpace(databasePath))

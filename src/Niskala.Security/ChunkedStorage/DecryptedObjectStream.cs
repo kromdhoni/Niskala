@@ -17,7 +17,7 @@ public sealed class DecryptedObjectStream : Stream
     private readonly Stream _encryptedSource;
     private readonly byte[] _dek;
     private readonly Guid _objectId;
-    private byte[] _header;
+    private byte[] _header = Array.Empty<byte>();
     private uint _noncePrefix;
     private ulong _totalChunks;
     private long _plaintextLength;
