@@ -64,9 +64,26 @@ public sealed class LibVlcRuntimeTests : IDisposable
         Directory.CreateDirectory(_root);
         File.WriteAllText(Archive, "bukan zip");
 
-        Assert.Throws<LibVlcRuntimeException>(() => LibVlcRuntime.EnsureExtracted(Archive, Target));
+        var error = Assert.Throws<LibVlcRuntimeException>(
+            () => LibVlcRuntime.EnsureExtracted(Archive, Target));
+        Assert.Equal(
+            "Paket pemutar video tidak valid atau rusak. Jalankan ulang installer Niskala.",
+            error.Message);
         Assert.False(Directory.Exists(Path.Combine(Target, "win-x64")));
         Assert.False(File.Exists(Marker));
+    }
+
+    [Fact]
+    public void EnsureExtracted_ArchiveRemovedAfterExtraction_StillUsesRuntime()
+    {
+        WriteArchive(new byte[] { 1, 2, 3 });
+        var first = LibVlcRuntime.EnsureExtracted(Archive, Target);
+
+        File.Delete(Archive);
+        var second = LibVlcRuntime.EnsureExtracted(Archive, Target);
+
+        Assert.Equal(first, second);
+        Assert.True(File.Exists(RuntimeDll));
     }
 
     [Fact]

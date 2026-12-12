@@ -31,7 +31,7 @@ public static class LibVlcRuntime
     private const string MissingArchiveMessage =
         "Paket pemutar video tidak ditemukan. Jalankan ulang installer Niskala.";
     private const string SetupFailedMessage =
-        "Pemutar video tidak dapat disiapkan. Periksa ruang disk, lalu jalankan ulang installer Niskala.";
+        "Pemutar video tidak dapat disiapkan. Periksa ruang disk dan izin folder data, lalu jalankan ulang installer Niskala.";
     private const string InvalidArchiveMessage =
         "Paket pemutar video tidak valid atau rusak. Jalankan ulang installer Niskala.";
 
@@ -87,17 +87,25 @@ public static class LibVlcRuntime
         lock (Gate)
         {
             var archive = new FileInfo(archivePath);
+            var runtimeDirectory = Path.Combine(targetDirectory, RuntimeFolderName);
+            var runtimeDll = Path.Combine(runtimeDirectory, "libvlc.dll");
+            var markerPath = Path.Combine(targetDirectory, MarkerFileName);
+
+            // Runtime yang sudah lengkap tetap dipakai walau arsipnya hilang
+            // (mis. dikarantina antivirus): marker ditulis terakhir setelah
+            // ekstraksi sukses, jadi keberadaannya bukti runtime utuh.
             if (!archive.Exists)
             {
+                if (File.Exists(runtimeDll) && MarkerExists(markerPath))
+                {
+                    return runtimeDirectory;
+                }
+
                 throw new LibVlcRuntimeException(MissingArchiveMessage);
             }
 
             var stamp = $"{archive.Length}:{archive.LastWriteTimeUtc.Ticks}";
-            var runtimeDirectory = Path.Combine(targetDirectory, RuntimeFolderName);
-            var markerPath = Path.Combine(targetDirectory, MarkerFileName);
-
-            if (File.Exists(Path.Combine(runtimeDirectory, "libvlc.dll"))
-                && MarkerMatches(markerPath, stamp))
+            if (File.Exists(runtimeDll) && MarkerMatches(markerPath, stamp))
             {
                 return runtimeDirectory;
             }
@@ -133,9 +141,12 @@ public static class LibVlcRuntime
                 Directory.Move(staging, targetDirectory);
                 File.WriteAllText(markerPath, stamp);
             }
+            catch (InvalidDataException)
+            {
+                throw new LibVlcRuntimeException(InvalidArchiveMessage);
+            }
             catch (Exception error) when (error is IOException
                 or UnauthorizedAccessException
-                or InvalidDataException
                 or NotSupportedException)
             {
                 throw new LibVlcRuntimeException(SetupFailedMessage, error);
@@ -178,6 +189,22 @@ public static class LibVlcRuntime
         try
         {
             return File.Exists(markerPath) && File.ReadAllText(markerPath) == stamp;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static bool MarkerExists(string markerPath)
+    {
+        try
+        {
+            return File.Exists(markerPath) && new FileInfo(markerPath).Length > 0;
         }
         catch (IOException)
         {
