@@ -7,6 +7,7 @@ obj/
 # Installer build artifacts (built on demand via build-installer.ps1)
 installer/temp/
 installer/dist/*.msi
+installer/dist/*.zip
 installer/dist/*.wixpdb
 installer-output/
 NiskalaCodeSign.pfx
