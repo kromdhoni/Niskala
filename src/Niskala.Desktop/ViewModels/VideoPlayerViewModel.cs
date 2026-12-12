@@ -1,6 +1,7 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Niskala.Desktop.Logging;
 using Niskala.Media.Streaming;
 
 namespace Niskala.Desktop.ViewModels;
@@ -36,15 +37,26 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
         ObjectId = objectId;
         StatusMessage = null;
 
-        // Buat pemutar baru per objek (stream baru dari objek terenkripsi).
-        _player?.Dispose();
-        _player = _playerFactory(objectId);
+        try
+        {
+            // Buat pemutar baru per objek (stream baru dari objek terenkripsi).
+            _player?.Dispose();
+            _player = _playerFactory(objectId);
 
-        _player.PlaybackStarted += OnPlaybackStarted;
-        _player.PlaybackStopped += OnPlaybackStopped;
+            _player.PlaybackStarted += OnPlaybackStarted;
+            _player.PlaybackStopped += OnPlaybackStopped;
 
-        _player.Play(hwnd);
-        IsPlaying = true;
+            _player.Play(hwnd);
+            IsPlaying = true;
+        }
+        catch (LibVlcRuntimeException error)
+        {
+            SafeLog.LogFailure("Menyiapkan pemutar video", error);
+            _player?.Dispose();
+            _player = null;
+            IsPlaying = false;
+            StatusMessage = "Pemutar video belum siap. Jalankan ulang installer Niskala, lalu coba lagi.";
+        }
     }
 
     public void Pause() => _player?.Pause();
