@@ -38,13 +38,13 @@ Local-first zero-knowledge private vault: no external NISKALA server ever receiv
 - Name: NISKALA; monogram "N" logo; primary color Emerald Green (PRD §2).
 - UI language: Bahasa Indonesia (English expandable later).
 - Footer tagline per approved mockup: "Your Private Vault, Your Control." (PRD's older tagline "Your Memories. Your Privacy. Your Sanctuary." stays in docs, not in the shell UI).
-- Version label shows the real build version (currently v1.0.7), not the mockup's illustrative "v2.0.0".
+- Version label derives from the assembly version (currently v1.0.15), never the mockup's illustrative "v2.0.0".
 
 ## Evidence on Hand
 
 - `docs/PRD.md` v1.1 — full product spec (security model, features, principles).
 - Uploaded dashboard mockup (2026-12-11) — the pinned visual target for this upgrade.
-- `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/USER_GUIDE.md`, superpowers specs/plans.
+- `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/USER_GUIDE.md`, `docs/KNOWN_LIMITS.md`, superpowers specs/plans.
 - Runnable WPF app under `src/Niskala.Desktop`; xUnit tests under `tests/`.
 - Absences future work must not fabricate: no real usage metrics, no testimonials/customers, no server backend.
 

@@ -12,8 +12,8 @@
       InstallerVersion="500"
       Compressed="yes"
       InstallScope="perMachine"
-      Description="Niskala 1.0.9 - Secure media application"
-      Comments="Niskala 1.0.9 | Publisher: Niskala | Version: 1.0.9.0"
+      Description="Niskala 1.0.15 - Secure media application"
+      Comments="Niskala 1.0.15 | Publisher: Niskala | Version: 1.0.15.0"
       Manufacturer="Niskala"
       Keywords="Installer,MSI,Media" />
 
@@ -26,7 +26,7 @@
     <!-- Icon shown in Add/Remove Programs and shortcuts (path injected by build script) -->
     <Icon Id="NiskalaIcon" SourceFile="__ICON_PATH__" />
     <Property Id="ARPPRODUCTICON" Value="NiskalaIcon" />
-    <Property Id="ARPCOMMENTS" Value="Niskala 1.0.8 - Secure media application" />
+    <Property Id="ARPCOMMENTS" Value="Niskala 1.0.15 - Secure media application" />
     <Property Id="ARPCONTACT" Value="Niskala" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/kromdhoni/Niskala" />
 
