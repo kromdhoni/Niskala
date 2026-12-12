@@ -66,6 +66,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs args)
     {
         _vaultService?.Dispose();
+        Niskala.Media.Streaming.VlcMediaPlayer.Shutdown();
         Log.CloseAndFlush();
         base.OnExit(args);
     }

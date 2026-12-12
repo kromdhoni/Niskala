@@ -160,12 +160,15 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void DoLock()
     {
+        // Hentikan video segera (termasuk saat auto-lock) sebelum vault dikunci.
+        _videoPlayer?.Stop();
         _service.Lock();
         Locked?.Invoke(this, EventArgs.Empty);
     }
 
     public void Dispose()
     {
+        VideoPlayer.Dispose();
         _videoPlayer?.Dispose();
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Niskala.Desktop.Logging;
 using Niskala.Media.Streaming;
 
@@ -108,6 +109,7 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
         }
     }
 
+    [RelayCommand]
     public void TogglePause()
     {
         if (_player is null)
@@ -144,6 +146,7 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
     /// Hentikan dan buang pemutar. Dipanggil saat jendela ditutup, vault
     /// dikunci, atau pemutaran baru dimulai.
     /// </summary>
+    [RelayCommand]
     public void StopAndRelease()
     {
         Interlocked.Increment(ref _generation);

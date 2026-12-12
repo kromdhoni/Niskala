@@ -2,8 +2,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Niskala.Desktop.Logging;
 using Niskala.Desktop.ViewModels;
 using Niskala.Domain.Contracts;
+using Niskala.Media.Streaming;
 using Niskala.Storage.Database;
 
 namespace Niskala.Desktop.Views;
@@ -20,6 +22,7 @@ public partial class ShellWindow : Window
     private readonly IClock _clock;
     private readonly DispatcherTimer _timer;
     private Window? _imageViewerWindow;
+    private Window? _videoWindow;
 
     public ShellWindow(ShellViewModel viewModel, IClock clock)
     {
@@ -45,13 +48,31 @@ public partial class ShellWindow : Window
 
         // Tampilkan dashboard sebagai halaman awal.
         Navigate("Dashboard");
+
+        // Siapkan runtime LibVLC di latar belakang: klik video pertama tidak
+        // lagi menunggu ekstraksi arsip (best-effort; kegagalan muncul saat putar).
+        _ = WarmUpVideoAsync();
+    }
+
+    private static async Task WarmUpVideoAsync()
+    {
+        try
+        {
+            await Task.Run(LibVlcRuntime.EnsureInitialized).ConfigureAwait(true);
+        }
+        catch (Exception error)
+        {
+            SafeLog.LogFailure("Menyiapkan runtime video", error);
+        }
     }
 
     private void OnPanicLockRequested(object? sender, EventArgs e)
     {
-        // Tutup jendela viewer gambar jika terbuka.
+        // Tutup jendela viewer jika terbuka.
         _imageViewerWindow?.Close();
         _imageViewerWindow = null;
+        _videoWindow?.Close();
+        _videoWindow = null;
     }
 
     private void OnUserActivity(object sender, MouseEventArgs args)
@@ -263,11 +284,28 @@ public partial class ShellWindow : Window
         }
 
         _imageViewerWindow?.Close();
-        _imageViewerWindow = new ImageViewerView { DataContext = _viewModel.ImageViewer };
-        _imageViewerWindow.Owner = this;
-        _imageViewerWindow.Closed += (_, _) => _imageViewerWindow = null;
+        _imageViewerWindow = null;
+        _videoWindow?.Close();
+        _videoWindow = null;
+
+        if (MediaPreviewRouter.Select(record.ContentType) == MediaPreviewKind.Video)
+        {
+            var player = new VideoPlayerView(_viewModel.VideoPlayer, record.ObjectId)
+            {
+                Owner = this,
+            };
+            player.Closed += (_, _) => _videoWindow = null;
+            _videoWindow = player;
+            player.Show();
+            return;
+        }
+
+        var viewer = new ImageViewerView { DataContext = _viewModel.ImageViewer };
+        viewer.Owner = this;
+        viewer.Closed += (_, _) => _imageViewerWindow = null;
+        _imageViewerWindow = viewer;
         _viewModel.ImageViewer.OpenCommand.Execute(record.ObjectId);
-        _imageViewerWindow.Show();
+        viewer.Show();
     }
 
     private void CloseWithLock() => DialogResult = false;
