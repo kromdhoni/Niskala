@@ -28,7 +28,12 @@ public interface IVlcMediaPlayer
 /// </summary>
 public sealed class VlcMediaPlayer : IVlcMediaPlayer, IDisposable
 {
-    private const string PlaybackMediaOption = ":demux=avi";
+    private const string VideoTitleOption = "--no-video-title-show";
+    private const string NoMetadataNetworkOption = "--no-metadata-network-access";
+    private const string NoSubtitleAutodetectOption = "--no-sub-autodetect-file";
+
+    private static readonly object SharedGate = new();
+    private static LibVLC? _sharedLibVlc;
 
     private readonly LibVLC _libVlc;
     private readonly MediaPlayer _mediaPlayer;
@@ -46,16 +51,50 @@ public sealed class VlcMediaPlayer : IVlcMediaPlayer, IDisposable
         ArgumentNullException.ThrowIfNull(stream);
 
         // Runtime native disiapkan dari libvlc.zip (sekali per proses) sebelum
-        // LibVLCSharp membuat instance.
-        LibVlcRuntime.EnsureInitialized();
+        // LibVLCSharp membuat instance. Instance LibVLC dipakai bersama semua
+        // pemutar agar inisialisasi plugin tidak diulang tiap video.
+        _libVlc = GetSharedLibVlc();
         _adapter = new LibVlcStreamAdapter(stream);
-        _libVlc = new LibVLC("--no-video-title-show");
         _mediaPlayer = new MediaPlayer(_libVlc);
 
         _mediaPlayer.Playing += OnPlaying;
         _mediaPlayer.Stopped += OnStopped;
         _mediaPlayer.EncounteredError += OnEncounteredError;
         _mediaPlayer.EndReached += OnEndReached;
+    }
+
+    /// <summary>
+    /// Lepas instance LibVLC bersama. Dipanggil saat aplikasi berakhir; pemutar
+    /// baru boleh dibuat lagi setelahnya (runtime tetap di disk).
+    /// </summary>
+    public static void Shutdown()
+    {
+        lock (SharedGate)
+        {
+            _sharedLibVlc?.Dispose();
+            _sharedLibVlc = null;
+        }
+    }
+
+    private static LibVLC GetSharedLibVlc()
+    {
+        lock (SharedGate)
+        {
+            if (_sharedLibVlc is not null)
+            {
+                return _sharedLibVlc;
+            }
+
+            LibVlcRuntime.EnsureInitialized();
+
+            // Metadata/cover art tidak boleh menghubungi internet, dan VLC
+            // tidak boleh membuka file subtitle di disk berdasarkan isi media.
+            _sharedLibVlc = new LibVLC(
+                VideoTitleOption,
+                NoMetadataNetworkOption,
+                NoSubtitleAutodetectOption);
+            return _sharedLibVlc;
+        }
     }
 
     public event EventHandler? PlaybackStarted;
@@ -114,7 +153,7 @@ public sealed class VlcMediaPlayer : IVlcMediaPlayer, IDisposable
             _media?.Dispose();
             _media = null;
 
-            _media = new LibVLCSharp.Shared.Media(_libVlc, _adapter, PlaybackMediaOption);
+            _media = new LibVLCSharp.Shared.Media(_libVlc, _adapter);
             _mediaPlayer.Hwnd = hwnd;
 
             _startedRaised = false;
@@ -209,7 +248,6 @@ public sealed class VlcMediaPlayer : IVlcMediaPlayer, IDisposable
         _mediaPlayer.Dispose();
         _media?.Dispose();
         _adapter.Dispose();
-        _libVlc.Dispose();
     }
 
     private void OnPlaying(object? sender, EventArgs e) => RaisePlaybackStarted();
