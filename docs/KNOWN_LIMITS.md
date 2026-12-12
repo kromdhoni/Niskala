@@ -23,8 +23,12 @@ Jangan mengklaim kemampuan di luar daftar ini.
   yang di-decode menjadi thumbnail nyata (maks. sumber 32 MB, keluaran ≤320 px).
 - **LibVLC dikirim sebagai `libvlc.zip`** dan diekstrak sekali saat video pertama
   diputar ke `%LOCALAPPDATA%\NiskalaData\runtime\libvlc`. Pemutaran pertama lebih
-  lambat ±1–3 detik; folder runtime ±100 MB tetap tertinggal setelah uninstall
-  (aman dihapus manual bila aplikasi tidak terpasang).
+  lambat ±1–3 detik (ekstraksi berjalan sinkron sampai layar pemutar video ada);
+  folder runtime ±100 MB tetap tertinggal setelah uninstall (aman dihapus manual
+  bila aplikasi tidak terpasang). Bila arsip hilang setelah ekstraksi sukses
+  (mis. dikarantina antivirus), aplikasi tetap memakai runtime yang sudah utuh.
+- **Versi portable tidak sepenuhnya mandiri:** seperti versi MSI, ia menulis vault,
+  log, dan runtime LibVLC ke `%LOCALAPPDATA%\NiskalaData`, bukan ke foldernya sendiri.
 - **Layar pemutar video belum ada di shell.** Klik item video di Gallery saat ini
   membuka penampil gambar, sehingga video gagal dimuat dengan pesan gambar tidak
   valid. Service pemutar (LibVLC) tersedia dan runtime-nya disiapkan, tetapi UI

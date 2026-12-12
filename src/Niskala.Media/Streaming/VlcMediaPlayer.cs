@@ -43,10 +43,12 @@ public sealed class VlcMediaPlayer : IVlcMediaPlayer, IDisposable
 
     public VlcMediaPlayer(DecryptedObjectStream stream)
     {
+        ArgumentNullException.ThrowIfNull(stream);
+
         // Runtime native disiapkan dari libvlc.zip (sekali per proses) sebelum
         // LibVLCSharp membuat instance.
         LibVlcRuntime.EnsureInitialized();
-        _adapter = new LibVlcStreamAdapter(stream ?? throw new ArgumentNullException(nameof(stream)));
+        _adapter = new LibVlcStreamAdapter(stream);
         _libVlc = new LibVLC("--no-video-title-show");
         _mediaPlayer = new MediaPlayer(_libVlc);
 

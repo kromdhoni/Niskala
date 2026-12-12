@@ -119,6 +119,34 @@ public sealed class LibVlcRuntimeTests : IDisposable
     }
 
     [Fact]
+    public void EnsureExtracted_TargetWithTrailingSeparator_IsIdempotent()
+    {
+        WriteArchive(new byte[] { 1, 2, 3 });
+        var targetWithSeparator = Target + Path.DirectorySeparatorChar;
+
+        var first = LibVlcRuntime.EnsureExtracted(Archive, targetWithSeparator);
+        var second = LibVlcRuntime.EnsureExtracted(Archive, targetWithSeparator);
+
+        Assert.Equal(Path.Combine(Target, "win-x64"), first);
+        Assert.Equal(first, second);
+        Assert.True(File.Exists(RuntimeDll));
+    }
+
+    [Fact]
+    public void EnsureExtracted_StaleStagingFolder_IsRemoved()
+    {
+        WriteArchive(new byte[] { 1, 2, 3 });
+        var stale = Target + ".tmp-dead";
+        Directory.CreateDirectory(stale);
+        File.WriteAllText(Path.Combine(stale, "leftover.dll"), "x");
+        Directory.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddHours(-2));
+
+        LibVlcRuntime.EnsureExtracted(Archive, Target);
+
+        Assert.False(Directory.Exists(stale));
+    }
+
+    [Fact]
     public void EnsureExtracted_TargetIsAFile_ThrowsTypedException()
     {
         WriteArchive(new byte[] { 1 });

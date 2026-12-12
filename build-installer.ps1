@@ -44,6 +44,10 @@ Write-Host ""
 # Step 1: Publish Desktop app
 # ---------------------------------------------------------------------------
 Write-Host "[1/5] Publishing Niskala.Desktop (win-x64)..." -ForegroundColor Cyan
+# Start clean so a stale zip/folder from a previous package cannot survive.
+if (Test-Path $PublishDir) {
+    Remove-Item $PublishDir -Recurse -Force
+}
 New-Item -ItemType Directory -Path $PublishDir -Force | Out-Null
 
 $publishArgs = @(
@@ -71,20 +75,21 @@ if (Test-Path $winX86) {
 # hundreds of plugin files. The app extracts it once on first video playback.
 $libVlcDir = Join-Path $PublishDir "libvlc"
 $libVlcZip = Join-Path $PublishDir "libvlc.zip"
-if (Test-Path $libVlcDir) {
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    if (Test-Path $libVlcZip) {
-        Remove-Item $libVlcZip -Force
-    }
-    [System.IO.Compression.ZipFile]::CreateFromDirectory(
-        $libVlcDir, $libVlcZip,
-        [System.IO.Compression.CompressionLevel]::Optimal,
-        $false)
-    $libVlcCount = (Get-ChildItem $libVlcDir -Recurse -File).Count
-    Remove-Item $libVlcDir -Recurse -Force
-    $zipMb = [math]::Round((Get-Item $libVlcZip).Length / 1MB, 1)
-    Write-Host "Packed $libVlcCount LibVLC files into libvlc.zip ($zipMb MB)." -ForegroundColor Green
+if (-not (Test-Path $libVlcDir)) {
+    Write-Error "Publish output has no 'libvlc' folder; LibVLCSharp must publish its native binaries before the installer can be built."
 }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+if (Test-Path $libVlcZip) {
+    Remove-Item $libVlcZip -Force
+}
+[System.IO.Compression.ZipFile]::CreateFromDirectory(
+    $libVlcDir, $libVlcZip,
+    [System.IO.Compression.CompressionLevel]::Optimal,
+    $false)
+$libVlcCount = (Get-ChildItem $libVlcDir -Recurse -File).Count
+Remove-Item $libVlcDir -Recurse -Force
+$zipMb = [math]::Round((Get-Item $libVlcZip).Length / 1MB, 1)
+Write-Host "Packed $libVlcCount LibVLC files into libvlc.zip ($zipMb MB)." -ForegroundColor Green
 Write-Host "Publish complete: $PublishDir" -ForegroundColor Green
 
 # ---------------------------------------------------------------------------
@@ -162,6 +167,27 @@ if ((Test-Path "$WixBin\candle.exe") -and (Test-Path "$WixBin\light.exe")) {
     if ($LASTEXITCODE -ne 0) {
         Write-Error "light.exe failed with exit code $LASTEXITCODE"
     }
+
+    # Guard: the MSI must carry the single LibVLC archive, not 400 loose files.
+    $msiCom = New-Object -ComObject WindowsInstaller.Installer
+    $msiDb = $msiCom.GetType().InvokeMember(
+        "OpenDatabase", "InvokeMethod", $null, $msiCom, @($MsiOutput, 0))
+    $msiView = $msiDb.GetType().InvokeMember(
+        "OpenView", "InvokeMethod", $null, $msiDb,
+        @("SELECT FileName FROM File WHERE FileName = 'libvlc.zip'"))
+    $msiView.GetType().InvokeMember("Execute", "InvokeMethod", $null, $msiView, $null)
+    $zipRecord = $msiView.GetType().InvokeMember("Fetch", "InvokeMethod", $null, $msiView, $null)
+    if (-not $zipRecord) {
+        Write-Error "MSI does not contain libvlc.zip; LibVLC packaging failed."
+    }
+
+    # Release the MSI handles before signing: an open Windows Installer
+    # database keeps the file locked and signtool fails with "in use".
+    foreach ($comObject in @($zipRecord, $msiView, $msiDb, $msiCom)) {
+        [System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($comObject) | Out-Null
+    }
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
 
     $msiSize = [math]::Round((Get-Item $MsiOutput).Length / 1MB, 1)
     Write-Host "MSI created: $MsiOutput ($msiSize MB)" -ForegroundColor Green

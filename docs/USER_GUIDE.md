@@ -107,7 +107,7 @@ Setelah vault terbuka, jendela utama menampilkan:
 | **Dashboard** | Statistik vault: total foto, video, kategori, ukuran, impor terakhir, dan status integritas. |
 | **Gallery** | Daftar semua objek media yang diimpor, dengan thumbnail dan kategori. |
 | **Image Viewer** | Melihat foto yang diimpor (didekripsi dari memori). |
-| **Video Player** (LibVLC) | Memutar video dari stream terdekripsi (tidak ada plaintext cache di disk). |
+| **Video Player** (LibVLC) | *Belum tersedia di versi ini.* Runtime pemutar sudah dikirim; layar pemutar menyusul. Lihat `docs/KNOWN_LIMITS.md`. |
 | **Security Center** | Pemindaian integritas objek, statistik enkripsi, dan manajemen kunci. |
 | **Backup & Restore** | Membuat dan memulihkan cadangan vault terenkripsi. |
 | **Change Password** | Mengganti password tanpa mengenkripsi ulang media. |
@@ -127,7 +127,7 @@ Setelah vault terbuka, jendela utama menampilkan:
 ### 6.2 Melihat dan Memutar Media
 
 - **Foto:** Klik item di Gallery untuk membuka Image Viewer. Foto didekripsi ke memori dan ditampilkan.
-- **Video:** Klik item video untuk memutar melalui LibVLC. Stream terdekripsi langsung dari objek terenkripsi tanpa menulis plaintext ke disk.
+- **Video:** layar pemutar video belum tersedia di versi ini. Klik item video saat ini membuka penampil gambar dan menampilkan pesan bahwa gambar tidak dapat dimuat. Runtime LibVLC sudah disiapkan, jadi pemutaran video dari stream terdekripsi (tanpa plaintext di disk) akan aktif saat layar pemutar ditambahkan.
 
 ### 6.3 Pemindaian Integritas (Security Center)
 

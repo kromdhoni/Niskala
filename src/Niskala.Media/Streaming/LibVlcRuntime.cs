@@ -83,9 +83,15 @@ public static class LibVlcRuntime
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(archivePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(targetDirectory);
+        targetDirectory = Path.TrimEndingDirectorySeparator(targetDirectory);
 
         lock (Gate)
         {
+            // Staging yatim dari proses yang mati saat ekstraksi dibersihkan
+            // saat pemanggilan berikutnya. Hanya folder tua yang disentuh agar
+            // staging proses lain yang sedang berjalan tidak terhapus.
+            SweepStaleStaging(targetDirectory);
+
             var archive = new FileInfo(archivePath);
             var runtimeDirectory = Path.Combine(targetDirectory, RuntimeFolderName);
             var runtimeDll = Path.Combine(runtimeDirectory, "libvlc.dll");
@@ -213,6 +219,35 @@ public static class LibVlcRuntime
         catch (UnauthorizedAccessException)
         {
             return false;
+        }
+    }
+
+    private static void SweepStaleStaging(string targetDirectory)
+    {
+        try
+        {
+            var parent = Path.GetDirectoryName(Path.GetFullPath(targetDirectory));
+            if (string.IsNullOrEmpty(parent) || !Directory.Exists(parent))
+            {
+                return;
+            }
+
+            var prefix = Path.GetFileName(targetDirectory) + ".tmp-";
+            var cutoff = DateTime.UtcNow.AddHours(-1);
+            foreach (var stale in Directory.EnumerateDirectories(parent, prefix + "*"))
+            {
+                if (Directory.GetLastWriteTimeUtc(stale) < cutoff)
+                {
+                    TryDeleteDirectory(stale);
+                }
+            }
+        }
+        catch (IOException)
+        {
+            // Best-effort: pembersihan tidak boleh menggagalkan pemutaran.
+        }
+        catch (UnauthorizedAccessException)
+        {
         }
     }
 

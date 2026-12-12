@@ -56,9 +56,18 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         VideoPlayer = new VideoPlayerViewModel(objectId =>
         {
             var stream = (DecryptedObjectStream)_storage!.OpenObject(objectId);
-            var player = new VlcMediaPlayer(stream);
-            _videoPlayer = player;
-            return player;
+            try
+            {
+                var player = new VlcMediaPlayer(stream);
+                _videoPlayer = player;
+                return player;
+            }
+            catch
+            {
+                // Runtime belum siap: jangan tinggalkan stream objek terbuka.
+                stream.Dispose();
+                throw;
+            }
         });
         SecurityCenter = new SecurityCenterViewModel(storage);
         Backup = backupViewModel;
