@@ -1,4 +1,4 @@
-# NISKALA — Batas yang Diketahui (v1.0.15)
+# NISKALA — Batas yang Diketahui (v1.0.16)
 
 Dokumen ini mencatat batasan yang **diterima secara sadar** dan tidak dianggap cacat.
 Semua item di bawah sudah ditinjau pada review independen round 9 (`disposition: accept`).
@@ -21,6 +21,14 @@ Jangan mengklaim kemampuan di luar daftar ini.
 
 - **Thumbnail video dan audio** adalah placeholder ikon sesuai desain; hanya foto
   yang di-decode menjadi thumbnail nyata (maks. sumber 32 MB, keluaran ≤320 px).
+- **LibVLC dikirim sebagai `libvlc.zip`** dan diekstrak sekali saat video pertama
+  diputar ke `%LOCALAPPDATA%\NiskalaData\runtime\libvlc`. Pemutaran pertama lebih
+  lambat ±1–3 detik; folder runtime ±100 MB tetap tertinggal setelah uninstall
+  (aman dihapus manual bila aplikasi tidak terpasang).
+- **Layar pemutar video belum ada di shell.** Klik item video di Gallery saat ini
+  membuka penampil gambar, sehingga video gagal dimuat dengan pesan gambar tidak
+  valid. Service pemutar (LibVLC) tersedia dan runtime-nya disiapkan, tetapi UI
+  video adalah pekerjaan terpisah.
 - Thumbnail foto dibuat sinkron saat filter pertama dijalankan, lalu di-cache per
   objek selama vault terbuka. Galeri tidak memakai virtualisasi; koleksi sangat besar
   akan terasa lebih lambat saat pemuatan pertama.
@@ -40,7 +48,7 @@ Jangan mengklaim kemampuan di luar daftar ini.
 
 ## Rilis
 
-- MSI saat ini: **1.0.15.0**, UpgradeCode tetap
+- MSI saat ini: **1.0.16.0**, UpgradeCode tetap
   `7C3A1F2E-8B4D-4E1A-9C3F-5D6B7E8F9A0B`.
 - Saat menaikkan versi, ikuti `docs/MSI_UPDATE_GUIDE.md` (satu paket: WiX
   `Version`/`Description`/`Comments`/`ARPCOMMENTS`, csproj `<Version>`, USER_GUIDE,

@@ -38,7 +38,7 @@ Local-first zero-knowledge private vault: no external NISKALA server ever receiv
 - Name: NISKALA; monogram "N" logo; primary color Emerald Green (PRD §2).
 - UI language: Bahasa Indonesia (English expandable later).
 - Footer tagline per approved mockup: "Your Private Vault, Your Control." (PRD's older tagline "Your Memories. Your Privacy. Your Sanctuary." stays in docs, not in the shell UI).
-- Version label derives from the assembly version (currently v1.0.15), never the mockup's illustrative "v2.0.0".
+- Version label derives from the assembly version (currently v1.0.16), never the mockup's illustrative "v2.0.0".
 
 ## Evidence on Hand
 

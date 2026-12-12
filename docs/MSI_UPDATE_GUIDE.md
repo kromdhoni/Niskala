@@ -16,7 +16,7 @@ UpgradeCode="7C3A1F2E-8B4D-4E1A-9C3F-5D6B7E8F9A0B"
 ### 2. Selalu Naikkan `Product Version` untuk Setiap Rilis Baru
 **File:** `tools/Niskala.Installer/NiskalaInstaller.wxs`
 ```xml
-Version="1.0.15.0"   <!-- versi saat ini -->
+Version="1.0.16.0"   <!-- versi saat ini -->
 ```
 - Untuk rilis baru, naikkan versi (misalnya `1.0.16.0`, `1.1.0.0`, dst.).
 - **Bump satu paket, bukan satu baris:** ubah juga `Description` ("Niskala x.y.z - …"), `Comments` ("… Version: x.y.z.0"), dan `ARPCOMMENTS` ("Niskala x.y.z - …") di file yang sama, plus `<Version>` di `src/Niskala.Desktop/Niskala.Desktop.csproj` (label footer/Settings diturunkan dari sini), header `docs/USER_GUIDE.md`, dan versi di `PRODUCT.md`.

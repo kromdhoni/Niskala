@@ -1,6 +1,6 @@
 # NISKALA — Panduan Pengguna
 
-Versi 1.0.15 | Windows 11 | .NET 10
+Versi 1.0.16 | Windows 11 | .NET 10
 
 ---
 

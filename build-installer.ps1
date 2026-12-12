@@ -66,6 +66,25 @@ if (Test-Path $winX86) {
     Remove-Item $winX86 -Recurse -Force
     Write-Host "Removed unused win-x86 LibVLC binaries." -ForegroundColor Yellow
 }
+
+# Pack LibVLC into a single archive so the MSI copies one file instead of
+# hundreds of plugin files. The app extracts it once on first video playback.
+$libVlcDir = Join-Path $PublishDir "libvlc"
+$libVlcZip = Join-Path $PublishDir "libvlc.zip"
+if (Test-Path $libVlcDir) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    if (Test-Path $libVlcZip) {
+        Remove-Item $libVlcZip -Force
+    }
+    [System.IO.Compression.ZipFile]::CreateFromDirectory(
+        $libVlcDir, $libVlcZip,
+        [System.IO.Compression.CompressionLevel]::Optimal,
+        $false)
+    $libVlcCount = (Get-ChildItem $libVlcDir -Recurse -File).Count
+    Remove-Item $libVlcDir -Recurse -Force
+    $zipMb = [math]::Round((Get-Item $libVlcZip).Length / 1MB, 1)
+    Write-Host "Packed $libVlcCount LibVLC files into libvlc.zip ($zipMb MB)." -ForegroundColor Green
+}
 Write-Host "Publish complete: $PublishDir" -ForegroundColor Green
 
 # ---------------------------------------------------------------------------
