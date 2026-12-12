@@ -1,6 +1,6 @@
 # NISKALA — Panduan Pengguna
 
-Versi 1.0.16 | Windows 11 | .NET 10
+Versi 1.0.17 | Windows 11 | .NET 10
 
 ---
 
@@ -107,7 +107,7 @@ Setelah vault terbuka, jendela utama menampilkan:
 | **Dashboard** | Statistik vault: total foto, video, kategori, ukuran, impor terakhir, dan status integritas. |
 | **Gallery** | Daftar semua objek media yang diimpor, dengan thumbnail dan kategori. |
 | **Image Viewer** | Melihat foto yang diimpor (didekripsi dari memori). |
-| **Video Player** (LibVLC) | *Belum tersedia di versi ini.* Runtime pemutar sudah dikirim; layar pemutar menyusul. Lihat `docs/KNOWN_LIMITS.md`. |
+| **Video Player** (LibVLC) | Memutar video yang diimpor langsung dari stream terdekripsi di memori (tanpa plaintext di disk). Klik item video di Gallery untuk membuka jendela pemutar. Kontrol: putar otomatis, Jeda/Lanjut, Stop, dan teks posisi. |
 | **Security Center** | Pemindaian integritas objek, statistik enkripsi, dan manajemen kunci. |
 | **Backup & Restore** | Membuat dan memulihkan cadangan vault terenkripsi. |
 | **Change Password** | Mengganti password tanpa mengenkripsi ulang media. |
@@ -127,7 +127,7 @@ Setelah vault terbuka, jendela utama menampilkan:
 ### 6.2 Melihat dan Memutar Media
 
 - **Foto:** Klik item di Gallery untuk membuka Image Viewer. Foto didekripsi ke memori dan ditampilkan.
-- **Video:** layar pemutar video belum tersedia di versi ini. Klik item video saat ini membuka penampil gambar dan menampilkan pesan bahwa gambar tidak dapat dimuat. Runtime LibVLC sudah disiapkan, jadi pemutaran video dari stream terdekripsi (tanpa plaintext di disk) akan aktif saat layar pemutar ditambahkan.
+- **Video:** Klik item video di Gallery untuk membuka jendela Video Player (LibVLC). Video di-stream langsung dari memori terdekripsi — tidak pernah ditulis sebagai plaintext ke disk. Pemutar memulai otomatis; gunakan tombol Jeda/Lanjut dan Stop. Format yang didukung tergantung pada demuxer LibVLC (MP4, AVI, MKV, MOV, dll. divalidasi melalui probing kontainer).
 
 ### 6.3 Pemindaian Integritas (Security Center)
 
