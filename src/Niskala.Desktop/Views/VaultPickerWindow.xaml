@@ -3,17 +3,21 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Style="{StaticResource WindowBaseStyle}"
         Title="NISKALA — Pilih"
-        Width="440" Height="320"
+        Width="440" Height="380"
+        WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize">
-    <StackPanel Margin="36,30">
-        <TextBlock Text="Pilih vault" Style="{StaticResource TitleTextStyle}" Margin="0,0,0,16" />
-        <ListBox x:Name="VaultList" Background="{StaticResource SurfaceAltBrush}"
-                 Foreground="{StaticResource SilverBrush}" BorderBrush="{StaticResource BorderBrush}"
-                 BorderThickness="1" Height="150" />
-        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-            <Button x:Name="PickButton" Content="Pilih" Style="{StaticResource PrimaryButtonStyle}" MinWidth="110" />
-            <Button x:Name="CancelButton" Content="Batal" Style="{StaticResource GhostButtonStyle}"
-                    Margin="12,0,0,0" MinWidth="100" />
+    <Border Style="{StaticResource SurfaceCardStyle}" Margin="28" CornerRadius="24" Padding="28,26">
+        <StackPanel>
+            <TextBlock Text="Pilih vault" Style="{StaticResource TitleTextStyle}" />
+            <TextBlock Text="Pilih vault terenkripsi yang ingin dibuka."
+                       Style="{StaticResource BaseTextStyle}" Margin="0,8,0,0" />
+
+            <ListBox x:Name="VaultList" Height="150" Margin="0,18,0,0" />
+            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                <Button x:Name="PickButton" Content="Pilih" Style="{StaticResource PrimaryButtonStyle}" MinWidth="110" />
+                <Button x:Name="CancelButton" Content="Batal" Style="{StaticResource GhostButtonStyle}"
+                        Margin="12,0,0,0" MinWidth="100" />
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+    </Border>
 </Window>

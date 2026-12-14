@@ -16,32 +16,66 @@
         </Grid.RowDefinitions>
 
         <!--  Header  -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
             <TextBlock Text="Media Saya" Style="{StaticResource TitleTextStyle}" />
             <TextBlock Text="Koleksi media terenkripsi Anda. Klik item untuk membuka."
                        Style="{StaticResource BaseTextStyle}" Margin="0,8,0,0" />
 
-            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                <TextBlock Text="Cari:" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <TextBox x:Name="SearchBox" Width="220" Margin="0,0,12,0"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Kategori:" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <ComboBox x:Name="CategoryFilter" Width="180" Margin="0,0,12,0"
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!--  Search: same glass well as the shell search  -->
+                <Border Grid.Column="0" Style="{StaticResource SearchPillStyle}" Width="290" Height="36">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Grid.Column="0" Style="{StaticResource IconStyle}"
+                              Data="{x:Static icons:Icons.Search}" Width="14" Height="14"
+                              VerticalAlignment="Center" Stroke="{StaticResource MutedBrush}" />
+                        <TextBox Grid.Column="1" x:Name="SearchBox" Margin="9,0,0,0"
+                                 Style="{StaticResource SearchBoxStyle}"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Column="1" Text="Kategori" Style="{StaticResource CaptionTextStyle}"
+                           VerticalAlignment="Center" Margin="14,0,8,0" />
+                <ComboBox Grid.Column="2" x:Name="CategoryFilter" Width="170"
                           ItemsSource="{Binding Categories}"
                           SelectionChanged="OnCategoryFilterChanged" />
-                <Button Content="Muat Ulang" Style="{StaticResource GhostButtonStyle}"
-                        Click="OnReloadClick" MinWidth="110" />
-            </StackPanel>
 
+                <Button Grid.Column="4" Content="Muat Ulang" Style="{StaticResource GhostButtonStyle}"
+                        Click="OnReloadClick" MinWidth="120" Height="36" />
+            </Grid>
+
+            <!--  Redundant with the empty state below: hide the count when the gallery is empty  -->
             <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}"
-                       Style="{StaticResource CaptionTextStyle}"
-                       Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                       Margin="0,10,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Items.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </StackPanel>
 
         <!--  Grid gallery  -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl x:Name="MediaGrid" ItemsSource="{Binding Items}">
+        <Grid Grid.Row="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="MediaGrid" ItemsSource="{Binding Items}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <WrapPanel />
@@ -49,31 +83,43 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Width="200" Height="220" Margin="8"
-                            Background="{StaticResource GlassBrush}"
-                            BorderBrush="{StaticResource GlassEdgeBrush}"
-                            BorderThickness="1" CornerRadius="16"
-                            Effect="{StaticResource GlassShadowEffect}"
+                    <Border Width="204" Height="228" Margin="7" Cursor="Hand"
                             MouseLeftButtonUp="OnItemClick">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource GlassRimBrush}" />
+                                <Setter Property="BorderThickness" Value="1" />
+                                <Setter Property="CornerRadius" Value="20" />
+                                <Setter Property="Effect" Value="{StaticResource GlassShadowEffect}" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentSoftBrush}" />
+                                        <Setter Property="Effect" Value="{StaticResource GlassShadowHoverEffect}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="140" />
+                                <RowDefinition Height="146" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <!--  Thumbnail placeholder  -->
+                            <!--  Thumbnail / placeholder  -->
                             <Border Grid.Row="0" Background="{StaticResource SurfaceAltBrush}"
-                                    CornerRadius="6,6,0,0">
+                                    CornerRadius="19,19,0,0">
                                 <Grid>
                                     <Image x:Name="Thumbnail" Stretch="UniformToFill"
                                            Source="{Binding ThumbnailBytes, Converter={StaticResource ByteToImageConverter}}" />
-                                    <TextBlock x:Name="PlaceholderText"
-                                               Text="{Binding MediaType}"
-                                               VerticalAlignment="Center" HorizontalAlignment="Center"
-                                               Foreground="{StaticResource MutedBrush}" FontSize="24">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
+                                    <Path x:Name="PlaceholderIcon"
+                                          Width="30" Height="30"
+                                          VerticalAlignment="Center" HorizontalAlignment="Center"
+                                          Stroke="{StaticResource MutedBrush}">
+                                        <Path.Style>
+                                            <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
+                                                <Setter Property="Data" Value="{x:Static icons:Icons.Image}" />
                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding ThumbnailBytes}" Value="{x:Null}">
@@ -81,8 +127,8 @@
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </Path.Style>
+                                    </Path>
                                     <!--  Pindahkan ke Trash  -->
                                     <Button Width="28" Height="28"
                                             HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -101,17 +147,36 @@
                             </Border>
 
                             <!--  Info  -->
-                            <StackPanel Grid.Row="1" Margin="12,10,12,4">
+                            <StackPanel Grid.Row="1" Margin="14,11,14,4">
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource BaseTextStyle}"
                                            FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding SizeDisplay}" Style="{StaticResource CaptionTextStyle}"
-                                           Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
                             </StackPanel>
                         </Grid>
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </ScrollViewer>
+            </ScrollViewer>
+
+            <!--  Empty state  -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,48"
+                        Visibility="{Binding Items.Count, Converter={StaticResource ZeroCountToVisibilityConverter}}">
+                <Border Width="68" Height="68" CornerRadius="23"
+                        Background="{StaticResource AccentTintBrush}" HorizontalAlignment="Center">
+                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
+                          Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Stroke="{StaticResource AccentBrush}" />
+                </Border>
+                <TextBlock Text="Tidak ada media untuk ditampilkan"
+                           FontSize="15" FontWeight="SemiBold"
+                           Foreground="{StaticResource SlateBrush}"
+                           HorizontalAlignment="Center" Margin="0,14,0,0" />
+                <TextBlock Text="Impor foto atau video, atau ubah filter pencarian."
+                           Style="{StaticResource CaptionTextStyle}"
+                           HorizontalAlignment="Center" Margin="0,5,0,0" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

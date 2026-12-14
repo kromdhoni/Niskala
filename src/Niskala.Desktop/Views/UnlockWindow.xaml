@@ -3,24 +3,35 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Style="{StaticResource WindowBaseStyle}"
         Title="NISKALA — Buka"
-        Width="460" Height="400"
+        Width="460" Height="500"
+        WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize">
-    <StackPanel Margin="36,30">
-        <TextBlock Text="Buka Vault" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
-        <TextBlock Text="Masukkan password untuk membuka vault."
-                   Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
+    <Border Style="{StaticResource SurfaceCardStyle}" Margin="28" CornerRadius="24" Padding="30,28">
+        <StackPanel>
+            <Border Width="44" Height="44" CornerRadius="13" HorizontalAlignment="Left"
+                    BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
+                    Background="{StaticResource AccentGradientBrush}">
+                <TextBlock Text="N" FontSize="20" FontWeight="Bold"
+                           Foreground="{StaticResource TextOnAccentBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
 
-        <TextBlock Text="Password" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,6" />
-        <PasswordBox x:Name="PasswordBox" Style="{StaticResource InputBoxStyle}"
-                     KeyDown="OnPasswordKeyDown" />
+            <TextBlock Text="Buka Vault" Style="{StaticResource TitleTextStyle}" Margin="0,18,0,4" />
+            <TextBlock Text="Masukkan password untuk membuka vault."
+                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
 
-        <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorTextStyle}" Margin="0,12,0,0"
-                   Visibility="Collapsed" />
+            <TextBlock Text="Password" Style="{StaticResource CaptionTextStyle}" Margin="0,0,0,6" />
+            <PasswordBox x:Name="PasswordBox" Style="{StaticResource InputBoxStyle}"
+                         KeyDown="OnPasswordKeyDown" />
 
-        <Button x:Name="UnlockButton" Content="Buka" Style="{StaticResource PrimaryButtonStyle}"
-                Margin="0,22,0,0" HorizontalAlignment="Left" MinWidth="140" />
+            <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorTextStyle}" Margin="0,12,0,0"
+                       Visibility="Collapsed" />
 
-        <Button x:Name="RecoveryLinkButton" Content="Gunakan Recovery Key" Style="{StaticResource LinkButtonStyle}"
-                Margin="0,16,0,0" HorizontalAlignment="Left" />
-    </StackPanel>
+            <Button x:Name="UnlockButton" Content="Buka" Style="{StaticResource PrimaryButtonStyle}"
+                    Margin="0,22,0,0" HorizontalAlignment="Left" MinWidth="140" />
+
+            <Button x:Name="RecoveryLinkButton" Content="Gunakan Recovery Key" Style="{StaticResource LinkButtonStyle}"
+                    Margin="0,16,0,0" HorizontalAlignment="Left" />
+        </StackPanel>
+    </Border>
 </Window>

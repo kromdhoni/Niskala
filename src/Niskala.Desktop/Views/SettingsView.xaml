@@ -44,7 +44,8 @@
             </Border>
 
             <!--  Kanan: panel pengaturan  -->
-            <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}" Padding="24">
+            <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}" Padding="24"
+                    VerticalAlignment="Top" HorizontalAlignment="Left" MaxWidth="780">
                 <Grid>
 
                 <!--  Umum  -->
@@ -79,9 +80,10 @@
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding VaultStatus}"
                                    Style="{StaticResource BaseTextStyle}" Margin="0,0,0,12" />
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Auto Lock"
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Kunci Otomatis"
                                    Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                        <CheckBox Grid.Row="3" Grid.Column="1" Content="Aktifkan kunci otomatis"
+                        <CheckBox Grid.Row="3" Grid.Column="1" Content="Aktifkan"
+                                  Style="{StaticResource CheckBoxStyle}"
                                   IsChecked="{Binding AutoLockEnabled}" />
 
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="Waktu Idle (menit)"
@@ -128,8 +130,8 @@
                 <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
                     <TextBlock Text="Tentang" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,16" />
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="44" Height="44" CornerRadius="12"
-                                Background="{StaticResource EmeraldGradientBrush}">
+                        <Border Width="44" Height="44" CornerRadius="13"
+                                Background="{StaticResource AccentGradientBrush}">
                             <TextBlock Text="N" FontSize="20" FontWeight="Bold"
                                        Foreground="{StaticResource TextOnAccentBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -143,7 +145,7 @@
                     </StackPanel>
                     <TextBlock Text="Your Private Vault, Your Control."
                                FontSize="13" FontWeight="SemiBold"
-                               Foreground="{StaticResource EmeraldDeepBrush}" Margin="0,14,0,0" />
+                               Foreground="{StaticResource AccentDeepBrush}" Margin="0,14,0,0" />
                     <TextBlock Text="Aplikasi desktop Windows untuk menyimpan, mengelola, dan melindungi foto serta video pribadi dengan enkripsi AES-256-GCM. Bekerja sepenuhnya offline — password, kunci, dan media Anda tidak pernah dikirim ke server mana pun."
                                Style="{StaticResource BaseTextStyle}" FontSize="13"
                                TextWrapping="Wrap" Margin="0,10,0,0" />

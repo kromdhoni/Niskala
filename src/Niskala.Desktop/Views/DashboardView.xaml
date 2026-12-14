@@ -18,147 +18,163 @@
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="280" />
+                    <ColumnDefinition Width="292" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!--  Emerald gradient banner  -->
+                <!--  Accent-tinted glass banner  -->
                 <Border Grid.Column="0" Background="{StaticResource BannerGradientBrush}"
-                        BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
-                        CornerRadius="24" Padding="28,24" MinHeight="190"
+                        BorderBrush="{StaticResource GlassRimBrush}" BorderThickness="1"
+                        CornerRadius="24"
                         Effect="{StaticResource GlassShadowEffect}" ClipToBounds="True">
                     <Border.Style>
                         <Style TargetType="Border">
-                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                            <Setter Property="Padding" Value="30,26" />
+                            <Setter Property="MinHeight" Value="196" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
-                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Padding" Value="24,22" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="210" />
-                        </Grid.ColumnDefinitions>
+                        <!--  Specular sheen: one soft light pool, then the content above it  -->
+                        <Border Background="{StaticResource GlassSheenBrush}" CornerRadius="23"
+                                Margin="1" IsHitTestVisible="False" />
 
-                        <!--  Copy + CTA  -->
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock FontSize="23" FontWeight="Bold" TextWrapping="Wrap"
-                                       Foreground="{StaticResource SlateBrush}">
-                                <Run Text="Selamat Datang di " />
-                                <Run Text="NISKALA" Foreground="{StaticResource EmeraldDeepBrush}" />
-                            </TextBlock>
-                            <TextBlock Text="Simpan, Lindungi, dan Kelola Media Pribadi Anda dengan Aman dan Nyaman."
-                                       FontSize="13.5" Foreground="{StaticResource SlateBrush}"
-                                       TextWrapping="Wrap" MaxWidth="400" Margin="0,8,0,0" />
-                            <Button Style="{StaticResource PillButtonStyle}"
-                                    HorizontalAlignment="Left" Margin="0,18,0,0"
-                                    Click="OnLearnMoreClick">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Width="24" Height="24" CornerRadius="12"
-                                            Background="{StaticResource SurfaceBrush}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!--  Copy + CTA  -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           Foreground="{StaticResource SlateBrush}">
+                                    <Run Text="Selamat Datang di " />
+                                    <Run Text="NISKALA" Foreground="{StaticResource AccentDeepBrush}" />
+                                </TextBlock>
+                                <TextBlock Text="Simpan, Lindungi, dan Kelola Media Pribadi Anda dengan Aman dan Nyaman."
+                                           FontSize="14" Foreground="{StaticResource SlateBrush}"
+                                           TextWrapping="Wrap" MaxWidth="400" Margin="0,10,0,0"
+                                           HorizontalAlignment="Left" />
+                                <Button Style="{StaticResource PillButtonStyle}"
+                                        HorizontalAlignment="Left" Margin="0,20,0,0"
+                                        Click="OnLearnMoreClick">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="22" Height="22" CornerRadius="11"
+                                                Background="{StaticResource SurfaceBrush}">
+                                            <Path Style="{StaticResource IconStyle}"
+                                                  Data="{x:Static icons:Icons.Play}" Width="9" Height="9"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Stroke="{StaticResource AccentDeepBrush}" />
+                                        </Border>
+                                        <TextBlock Text="Pelajari Lebih Lanjut" Margin="10,0,0,0"
+                                                   VerticalAlignment="Center" />
                                         <Path Style="{StaticResource IconStyle}"
-                                              Data="{x:Static icons:Icons.Play}" Width="10" Height="10"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              Stroke="{StaticResource EmeraldDeepBrush}" />
-                                    </Border>
-                                    <TextBlock Text="Pelajari Lebih Lanjut" Margin="10,0,0,0"
-                                               VerticalAlignment="Center" />
-                                    <Path Style="{StaticResource IconStyle}"
-                                          Data="{x:Static icons:Icons.ArrowRight}" Width="14" Height="14"
-                                          Margin="8,0,0,0" VerticalAlignment="Center"
-                                          Stroke="{StaticResource TextOnAccentBrush}" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
+                                              Data="{x:Static icons:Icons.ArrowRight}" Width="14" Height="14"
+                                              Margin="8,0,0,0" VerticalAlignment="Center"
+                                              Stroke="{StaticResource TextOnAccentBrush}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
 
-                        <!--  Signature: vault monogram with floating media tiles  -->
-                        <Canvas Grid.Column="1" Width="210" Height="170"
-                                VerticalAlignment="Center" HorizontalAlignment="Right">
-                            <Ellipse Canvas.Left="55" Canvas.Top="38" Width="200" Height="200"
-                                     Fill="{StaticResource EmeraldSoftBrush}" Opacity="0.55" />
-                            <Border Canvas.Left="64" Canvas.Top="44" Width="84" Height="84"
-                                    CornerRadius="24" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
-                                    Background="{StaticResource EmeraldGradientBrush}"
-                                    Effect="{StaticResource TileShadowEffect}">
-                                <TextBlock Text="N" FontSize="36" FontWeight="Bold"
-                                           Foreground="{StaticResource TextOnAccentBrush}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <Border Canvas.Left="16" Canvas.Top="8" Width="36" Height="36"
-                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileBlueBrush}"
-                                    Effect="{StaticResource TileShadowEffect}"
-                                    RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform>
-                                    <RotateTransform Angle="-8" />
-                                </Border.RenderTransform>
-                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
-                                      Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      Stroke="{StaticResource TileBlueIconBrush}" />
-                            </Border>
-                            <Border Canvas.Left="4" Canvas.Top="102" Width="36" Height="36"
-                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TilePurpleBrush}"
-                                    Effect="{StaticResource TileShadowEffect}"
-                                    RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform>
-                                    <RotateTransform Angle="7" />
-                                </Border.RenderTransform>
-                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Play}"
-                                      Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      Stroke="{StaticResource TilePurpleIconBrush}" />
-                            </Border>
-                            <Border Canvas.Left="160" Canvas.Top="20" Width="36" Height="36"
-                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileAmberBrush}"
-                                    Effect="{StaticResource TileShadowEffect}"
-                                    RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform>
-                                    <RotateTransform Angle="7" />
-                                </Border.RenderTransform>
-                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Folder}"
-                                      Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      Stroke="{StaticResource TileAmberIconBrush}" />
-                            </Border>
-                            <Border Canvas.Left="164" Canvas.Top="118" Width="36" Height="36"
-                                    CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileBlueBrush}"
-                                    Effect="{StaticResource TileShadowEffect}"
-                                    RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform>
-                                    <RotateTransform Angle="-7" />
-                                </Border.RenderTransform>
-                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Music}"
-                                      Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      Stroke="{StaticResource TileBlueIconBrush}" />
-                            </Border>
-                        </Canvas>
+                            <!--  Signature: vault monogram with floating media tiles (hidden when the banner gets narrow)  -->
+                            <Canvas Grid.Column="1" Width="210" Height="170"
+                                    VerticalAlignment="Center" HorizontalAlignment="Right">
+                                <Canvas.Style>
+                                    <Style TargetType="Canvas">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Canvas.Style>
+                                <Ellipse Canvas.Left="55" Canvas.Top="38" Width="200" Height="200"
+                                         Fill="{StaticResource AccentSoftBrush}" Opacity="0.55" />
+                                <Border Canvas.Left="64" Canvas.Top="44" Width="84" Height="84"
+                                        CornerRadius="24" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1"
+                                        Background="{StaticResource AccentGradientBrush}"
+                                        Effect="{StaticResource TileShadowEffect}">
+                                    <TextBlock Text="N" FontSize="36" FontWeight="Bold"
+                                               Foreground="{StaticResource TextOnAccentBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Border Canvas.Left="16" Canvas.Top="8" Width="36" Height="36"
+                                        CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileBlueBrush}"
+                                        Effect="{StaticResource TileShadowEffect}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="-8" />
+                                    </Border.RenderTransform>
+                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
+                                          Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Stroke="{StaticResource TileBlueIconBrush}" />
+                                </Border>
+                                <Border Canvas.Left="4" Canvas.Top="102" Width="36" Height="36"
+                                        CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TilePurpleBrush}"
+                                        Effect="{StaticResource TileShadowEffect}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="7" />
+                                    </Border.RenderTransform>
+                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Play}"
+                                          Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Stroke="{StaticResource TilePurpleIconBrush}" />
+                                </Border>
+                                <Border Canvas.Left="160" Canvas.Top="20" Width="36" Height="36"
+                                        CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileAmberBrush}"
+                                        Effect="{StaticResource TileShadowEffect}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="7" />
+                                    </Border.RenderTransform>
+                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Folder}"
+                                          Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Stroke="{StaticResource TileAmberIconBrush}" />
+                                </Border>
+                                <Border Canvas.Left="164" Canvas.Top="118" Width="36" Height="36"
+                                        CornerRadius="12" BorderBrush="{StaticResource GlassEdgeBrush}" BorderThickness="1" Background="{StaticResource TileBlueBrush}"
+                                        Effect="{StaticResource TileShadowEffect}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="-7" />
+                                    </Border.RenderTransform>
+                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Music}"
+                                          Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Stroke="{StaticResource TileBlueIconBrush}" />
+                                </Border>
+                            </Canvas>
+                        </Grid>
                     </Grid>
                 </Border>
 
                 <!--  Vault Aman card  -->
-                <Button Click="OnVaultStatusClick">
+                <Button Grid.Column="1" Click="OnVaultStatusClick">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource CardButtonStyle}">
-                            <Setter Property="Grid.Column" Value="1" />
-                            <Setter Property="Grid.Row" Value="0" />
+                            <Setter Property="Width" Value="292" />
                             <Setter Property="Margin" Value="16,0,0,0" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
-                                    <Setter Property="Grid.Row" Value="1" />
-                                    <Setter Property="Margin" Value="0,16,0,0" />
+                                    <Setter Property="Width" Value="264" />
+                                    <Setter Property="Margin" Value="12,0,0,0" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <Border Width="46" Height="46" CornerRadius="23"
-                                Background="{StaticResource TileMintBrush}" HorizontalAlignment="Center">
+                                Background="{StaticResource AccentTintBrush}" HorizontalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ShieldCheck}"
                                   Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Stroke="{StaticResource TileMintIconBrush}" />
+                                  Stroke="{StaticResource AccentBrush}" />
                         </Border>
                         <TextBlock Text="Vault Aman" FontSize="15" FontWeight="SemiBold"
                                    Foreground="{StaticResource SlateBrush}"
@@ -178,9 +194,9 @@
                                 Margin="0,14,0,10" />
                         <Grid>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                <Ellipse Width="7" Height="7" Fill="{StaticResource DotGreenBrush}"
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource DotActiveBrush}"
                                          VerticalAlignment="Center" />
-                                <TextBlock Text="Enkripsi Aktif" FontSize="12.5" FontWeight="SemiBold"
+                                <TextBlock Text="Enkripsi Aktif" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{StaticResource SlateBrush}" Margin="7,0,0,0" />
                             </StackPanel>
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ChevronRight}"
@@ -211,11 +227,11 @@
                             <Setter Property="Grid.Column" Value="0" />
                             <Setter Property="Grid.Row" Value="0" />
                             <Setter Property="Grid.ColumnSpan" Value="1" />
-                            <Setter Property="Margin" Value="0,0,7,0" />
+                            <Setter Property="Margin" Value="0,0,8,0" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
                                     <Setter Property="Grid.ColumnSpan" Value="2" />
-                                    <Setter Property="Margin" Value="0,0,7,16" />
+                                    <Setter Property="Margin" Value="0,0,8,16" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -226,7 +242,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12"
+                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="14"
                                 Background="{StaticResource TileBlueBrush}" VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
                                   Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -243,7 +259,7 @@
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Stroke="{StaticResource EmeraldDeepBrush}" />
+                                  Stroke="{StaticResource AccentDeepBrush}" />
                         </Border>
                     </Grid>
                 </Button>
@@ -255,12 +271,12 @@
                             <Setter Property="Grid.Column" Value="1" />
                             <Setter Property="Grid.Row" Value="0" />
                             <Setter Property="Grid.ColumnSpan" Value="1" />
-                            <Setter Property="Margin" Value="7,0,7,0" />
+                            <Setter Property="Margin" Value="8,0,8,0" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
                                     <Setter Property="Grid.Column" Value="2" />
                                     <Setter Property="Grid.ColumnSpan" Value="2" />
-                                    <Setter Property="Margin" Value="7,0,0,16" />
+                                    <Setter Property="Margin" Value="8,0,0,16" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -271,7 +287,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12"
+                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="14"
                                 Background="{StaticResource TilePurpleBrush}" VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Video}"
                                   Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -288,7 +304,7 @@
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Stroke="{StaticResource EmeraldDeepBrush}" />
+                                  Stroke="{StaticResource AccentDeepBrush}" />
                         </Border>
                     </Grid>
                 </Button>
@@ -300,13 +316,13 @@
                             <Setter Property="Grid.Column" Value="2" />
                             <Setter Property="Grid.Row" Value="0" />
                             <Setter Property="Grid.ColumnSpan" Value="1" />
-                            <Setter Property="Margin" Value="7,0,7,0" />
+                            <Setter Property="Margin" Value="8,0,8,0" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
                                     <Setter Property="Grid.Column" Value="0" />
                                     <Setter Property="Grid.Row" Value="1" />
                                     <Setter Property="Grid.ColumnSpan" Value="2" />
-                                    <Setter Property="Margin" Value="0,0,7,0" />
+                                    <Setter Property="Margin" Value="0,0,8,0" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -317,7 +333,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12"
+                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="14"
                                 Background="{StaticResource TileAmberBrush}" VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Grid}"
                                   Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -334,7 +350,7 @@
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Stroke="{StaticResource EmeraldDeepBrush}" />
+                                  Stroke="{StaticResource AccentDeepBrush}" />
                         </Border>
                     </Grid>
                 </Button>
@@ -346,12 +362,13 @@
                             <Setter Property="Grid.Column" Value="3" />
                             <Setter Property="Grid.Row" Value="0" />
                             <Setter Property="Grid.ColumnSpan" Value="1" />
-                            <Setter Property="Margin" Value="7,0,0,0" />
+                            <Setter Property="Margin" Value="8,0,0,0" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource LessThanConverter}, ConverterParameter=920}" Value="True">
                                     <Setter Property="Grid.Column" Value="2" />
                                     <Setter Property="Grid.Row" Value="1" />
                                     <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="8,0,0,0" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -362,11 +379,11 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12"
-                                Background="{StaticResource TileMintBrush}" VerticalAlignment="Center">
+                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="14"
+                                Background="{StaticResource TileSlateBrush}" VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Database}"
                                   Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Stroke="{StaticResource TileMintIconBrush}" />
+                                  Stroke="{StaticResource TileSlateIconBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Ukuran" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
@@ -379,7 +396,7 @@
                                 VerticalAlignment="Center">
                             <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowRight}"
                                   Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Stroke="{StaticResource EmeraldDeepBrush}" />
+                                  Stroke="{StaticResource AccentDeepBrush}" />
                         </Border>
                     </Grid>
                 </Button>
@@ -395,94 +412,123 @@
             <Grid Grid.Row="3" Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="340" />
+                    <ColumnDefinition Width="352" />
                 </Grid.ColumnDefinitions>
 
                 <!--  Aktivitas Terbaru  -->
                 <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}"
                         Padding="20,18" Margin="0,0,16,0">
-                    <StackPanel>
-                        <Grid>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Clock}"
                                       Width="16" Height="16" VerticalAlignment="Center"
-                                      Stroke="{StaticResource EmeraldDeepBrush}" />
+                                      Stroke="{StaticResource AccentDeepBrush}" />
                                 <TextBlock Text="Aktivitas Terbaru" Style="{StaticResource SectionTitleTextStyle}"
                                            Margin="9,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
-                            <Button Style="{StaticResource LinkButtonStyle}"
-                                    Content="{Binding ActivitiesToggleLabel}"
+                            <Button Content="{Binding ActivitiesToggleLabel}"
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Click="OnToggleActivities" />
+                                    Click="OnToggleActivities">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource LinkButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AllActivities.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                         </Grid>
 
-                        <ItemsControl ItemsSource="{Binding VisibleActivities}" Margin="0,14,0,0">
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding VisibleActivities}"
+                                      Margin="0,10,0,0" VerticalAlignment="Top">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,0,0,14">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="38" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                    <Border BorderBrush="#E9EDF4" BorderThickness="0,1,0,0" Padding="0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="10"
-                                                VerticalAlignment="Center">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{StaticResource TileMintBrush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Kind}" Value="video">
-                                                            <Setter Property="Background" Value="{StaticResource TilePurpleBrush}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Kind}" Value="dokumen">
-                                                            <Setter Property="Background" Value="{StaticResource TileAmberBrush}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <Path Width="16" Height="16"
-                                                  HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Path.Style>
-                                                    <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
-                                                        <Setter Property="Data" Value="{x:Static icons:Icons.Image}" />
-                                                        <Setter Property="Stroke" Value="{StaticResource TileMintIconBrush}" />
+                                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11"
+                                                    VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource TileBlueBrush}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Kind}" Value="video">
-                                                                <Setter Property="Data" Value="{x:Static icons:Icons.Video}" />
-                                                                <Setter Property="Stroke" Value="{StaticResource TilePurpleIconBrush}" />
+                                                                <Setter Property="Background" Value="{StaticResource TilePurpleBrush}" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Kind}" Value="dokumen">
-                                                                <Setter Property="Data" Value="{x:Static icons:Icons.Folder}" />
-                                                                <Setter Property="Stroke" Value="{StaticResource TileAmberIconBrush}" />
+                                                                <Setter Property="Background" Value="{StaticResource TileAmberBrush}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </Path.Style>
-                                            </Path>
-                                        </Border>
+                                                </Border.Style>
+                                                <Path Width="16" Height="16"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
+                                                            <Setter Property="Data" Value="{x:Static icons:Icons.Image}" />
+                                                            <Setter Property="Stroke" Value="{StaticResource TileBlueIconBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Kind}" Value="video">
+                                                                    <Setter Property="Data" Value="{x:Static icons:Icons.Video}" />
+                                                                    <Setter Property="Stroke" Value="{StaticResource TilePurpleIconBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Kind}" Value="dokumen">
+                                                                    <Setter Property="Data" Value="{x:Static icons:Icons.Folder}" />
+                                                                    <Setter Property="Stroke" Value="{StaticResource TileAmberIconBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                            </Border>
 
-                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
-                                                       Foreground="{StaticResource SlateBrush}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding TimeLabel}"
-                                                       Style="{StaticResource CaptionTextStyle}" Margin="0,2,0,0" />
-                                        </StackPanel>
+                                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource SlateBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding TimeLabel}"
+                                                           Style="{StaticResource CaptionTextStyle}" Margin="0,2,0,0" />
+                                            </StackPanel>
 
-                                        <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}"
-                                                   Style="{StaticResource CaptionTextStyle}"
-                                                   VerticalAlignment="Center" />
-                                    </Grid>
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}"
+                                                       Style="{StaticResource CaptionTextStyle}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="Belum ada aktivitas — impor media untuk memulai."
-                                   Style="{StaticResource CaptionTextStyle}" Margin="0,4,0,0"
-                                   Visibility="{Binding AllActivities.Count,
-                                            Converter={StaticResource ZeroCountToVisibilityConverter}}" />
-                    </StackPanel>
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Margin="0,22,0,18"
+                                    Visibility="{Binding AllActivities.Count,
+                                             Converter={StaticResource ZeroCountToVisibilityConverter}}">
+                            <Border Width="52" Height="52" CornerRadius="18"
+                                    Background="{StaticResource AccentTintBrush}" HorizontalAlignment="Center">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Clock}"
+                                      Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="{StaticResource AccentBrush}" />
+                            </Border>
+                            <TextBlock Text="Belum ada aktivitas" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{StaticResource SlateBrush}"
+                                       HorizontalAlignment="Center" Margin="0,12,0,0" />
+                            <TextBlock Text="Impor media pertama Anda untuk memulai."
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!--  Aksi Cepat  -->
@@ -492,7 +538,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Bolt}"
                                       Width="16" Height="16" VerticalAlignment="Center"
-                                      Stroke="{StaticResource TileAmberIconBrush}" />
+                                      Stroke="{StaticResource AccentDeepBrush}" />
                                 <TextBlock Text="Aksi Cepat" Style="{StaticResource SectionTitleTextStyle}"
                                            Margin="9,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
@@ -510,45 +556,24 @@
 
                             <!--  Impor Foto  -->
                             <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource QuickActionStyle}"
-                                    Background="{StaticResource TileMintBrush}" Margin="0,0,5,5"
+                                    Background="{StaticResource TileBlueBrush}" Margin="0,0,5,5"
                                     Click="OnQuickImportPhotoClick">
                                 <StackPanel>
                                     <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
                                           Width="20" Height="20"
-                                          Stroke="{StaticResource TileMintIconBrush}" />
-                                    <Grid Margin="0,10,0,0">
-                                        <TextBlock Text="Impor Foto" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource SlateBrush}"
-                                                   VerticalAlignment="Center" />
-                                        <Border Width="24" Height="24" CornerRadius="12"
-                                                Background="{StaticResource GlassStrongBrush}"
-                                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
-                                                HorizontalAlignment="Right">
-                                            <Path Style="{StaticResource IconStyle}"
-                                                  Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
-                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                  Stroke="{StaticResource TileMintIconBrush}" />
-                                        </Border>
-                                    </Grid>
-                                </StackPanel>
-                            </Button>
-
-                            <!--  Impor Video  -->
-                            <Button Grid.Row="0" Grid.Column="1" Style="{StaticResource QuickActionStyle}"
-                                    Background="{StaticResource TileBlueBrush}" Margin="5,0,0,5"
-                                    Click="OnQuickImportVideoClick">
-                                <StackPanel>
-                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Video}"
-                                          Width="20" Height="20"
                                           Stroke="{StaticResource TileBlueIconBrush}" />
-                                    <Grid Margin="0,10,0,0">
-                                        <TextBlock Text="Impor Video" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource SlateBrush}"
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Impor Foto" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SlateBrush}" TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center" />
-                                        <Border Width="24" Height="24" CornerRadius="12"
+                                        <Border Grid.Column="1" Width="24" Height="24" CornerRadius="12"
                                                 Background="{StaticResource GlassStrongBrush}"
                                                 BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
-                                                HorizontalAlignment="Right">
+                                                Margin="6,0,0,0">
                                             <Path Style="{StaticResource IconStyle}"
                                                   Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -558,26 +583,59 @@
                                 </StackPanel>
                             </Button>
 
-                            <!--  Ekspor Data  -->
-                            <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource QuickActionStyle}"
-                                    Background="{StaticResource TilePurpleBrush}" Margin="0,5,5,0"
-                                    Click="OnQuickExportClick">
+                            <!--  Impor Video  -->
+                            <Button Grid.Row="0" Grid.Column="1" Style="{StaticResource QuickActionStyle}"
+                                    Background="{StaticResource TilePurpleBrush}" Margin="5,0,0,5"
+                                    Click="OnQuickImportVideoClick">
                                 <StackPanel>
-                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Download}"
+                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Video}"
                                           Width="20" Height="20"
                                           Stroke="{StaticResource TilePurpleIconBrush}" />
-                                    <Grid Margin="0,10,0,0">
-                                        <TextBlock Text="Ekspor Data" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource SlateBrush}"
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Impor Video" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SlateBrush}" TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center" />
-                                        <Border Width="24" Height="24" CornerRadius="12"
+                                        <Border Grid.Column="1" Width="24" Height="24" CornerRadius="12"
                                                 Background="{StaticResource GlassStrongBrush}"
                                                 BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
-                                                HorizontalAlignment="Right">
+                                                Margin="6,0,0,0">
                                             <Path Style="{StaticResource IconStyle}"
                                                   Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   Stroke="{StaticResource TilePurpleIconBrush}" />
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Button>
+
+                            <!--  Ekspor Data  -->
+                            <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource QuickActionStyle}"
+                                    Background="{StaticResource TileSlateBrush}" Margin="0,5,5,0"
+                                    Click="OnQuickExportClick">
+                                <StackPanel>
+                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Download}"
+                                          Width="20" Height="20"
+                                          Stroke="{StaticResource TileSlateIconBrush}" />
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Ekspor Data" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SlateBrush}" TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" Width="24" Height="24" CornerRadius="12"
+                                                Background="{StaticResource GlassStrongBrush}"
+                                                BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
+                                                Margin="6,0,0,0">
+                                            <Path Style="{StaticResource IconStyle}"
+                                                  Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Stroke="{StaticResource TileSlateIconBrush}" />
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -591,14 +649,18 @@
                                     <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Lock}"
                                           Width="20" Height="20"
                                           Stroke="{StaticResource TileAmberIconBrush}" />
-                                    <Grid Margin="0,10,0,0">
-                                        <TextBlock Text="Ubah Password" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource SlateBrush}"
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Ubah Password" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SlateBrush}" TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center" />
-                                        <Border Width="24" Height="24" CornerRadius="12"
+                                        <Border Grid.Column="1" Width="24" Height="24" CornerRadius="12"
                                                 Background="{StaticResource GlassStrongBrush}"
                                                 BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
-                                                HorizontalAlignment="Right">
+                                                Margin="6,0,0,0">
                                             <Path Style="{StaticResource IconStyle}"
                                                   Data="{x:Static icons:Icons.ChevronRight}" Width="11" Height="11"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"

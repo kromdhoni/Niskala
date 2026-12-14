@@ -22,23 +22,24 @@
 
         <!--  Drop zone  -->
         <Border Grid.Row="1" Margin="0,20,0,0"
-                Background="{StaticResource SurfaceAltBrush}"
-                BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="2"
-                CornerRadius="16"
-                Padding="40"
+                Background="{StaticResource GlassBrush}"
+                BorderBrush="{StaticResource GlassRimBrush}"
+                BorderThickness="1"
+                CornerRadius="22"
+                Padding="44"
+                Effect="{StaticResource GlassShadowEffect}"
                 AllowDrop="True"
                 DragOver="OnDragOver"
                 Drop="OnDrop">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border Width="76" Height="76" CornerRadius="38"
-                        Background="{StaticResource TileMintBrush}" HorizontalAlignment="Center">
+                        Background="{StaticResource AccentTintBrush}" HorizontalAlignment="Center">
                     <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Upload}"
                           Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Stroke="{StaticResource TileMintIconBrush}" />
+                          Stroke="{StaticResource AccentBrush}" />
                 </Border>
                 <TextBlock Text="Seret folder atau file ke sini"
-                           Style="{StaticResource SectionTitleTextStyle}" FontSize="17"
+                           Style="{StaticResource SectionTitleTextStyle}"
                            Margin="0,18,0,6" HorizontalAlignment="Center" />
                 <TextBlock Text="Semua file akan dienkripsi dan disimpan di vault."
                            Style="{StaticResource CaptionTextStyle}"

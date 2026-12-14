@@ -35,7 +35,7 @@ Local-first zero-knowledge private vault: no external NISKALA server ever receiv
 
 ## Brand Commitments
 
-- Name: NISKALA; monogram "N" logo; primary color Emerald Green (PRD §2).
+- Name: NISKALA; monogram "N" logo; primary color iOS Blue (#0B63CE) — the 2026-12-14 UI pass replaced PRD's Emerald Green with blue at the user's request; light Liquid Glass theme per the 2026-12-11 mockup.
 - UI language: Bahasa Indonesia (English expandable later).
 - Footer tagline per approved mockup: "Your Private Vault, Your Control." (PRD's older tagline "Your Memories. Your Privacy. Your Sanctuary." stays in docs, not in the shell UI).
 - Version label derives from the assembly version (currently v1.0.17), never the mockup's illustrative "v2.0.0".

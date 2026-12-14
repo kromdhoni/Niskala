@@ -18,7 +18,7 @@
 
         <!--  Header  -->
         <StackPanel Grid.Row="0">
-            <TextBlock Text="Security Center" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+            <TextBlock Text="Pusat Keamanan" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
             <TextBlock Text="Status enkripsi, integritas objek, dan manajemen kunci."
                        Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
         </StackPanel>
@@ -32,34 +32,40 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="{StaticResource GlassBrush}" BorderBrush="{StaticResource GlassEdgeBrush}"
-                    BorderThickness="1" CornerRadius="20" Padding="20" Effect="{StaticResource GlassShadowEffect}" Margin="0,0,8,0">
+            <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Padding="20" Margin="0,0,8,0">
                 <StackPanel>
                     <TextBlock Text="Total Objek" Style="{StaticResource CaptionTextStyle}" />
                     <TextBlock Text="{Binding TotalObjects}" Style="{StaticResource TitleTextStyle}" />
                 </StackPanel>
             </Border>
-            <Border Grid.Column="1" Background="{StaticResource GlassBrush}" BorderBrush="{StaticResource GlassEdgeBrush}"
-                    BorderThickness="1" CornerRadius="20" Padding="20" Effect="{StaticResource GlassShadowEffect}" Margin="8,0,8,0">
+            <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}" Padding="20" Margin="8,0,8,0">
                 <StackPanel>
                     <TextBlock Text="Kategori" Style="{StaticResource CaptionTextStyle}" />
                     <TextBlock Text="{Binding TotalCategories}" Style="{StaticResource TitleTextStyle}" />
                 </StackPanel>
             </Border>
-            <Border Grid.Column="2" Background="{StaticResource GlassBrush}" BorderBrush="{StaticResource GlassEdgeBrush}"
-                    BorderThickness="1" CornerRadius="20" Padding="20" Effect="{StaticResource GlassShadowEffect}" Margin="8,0,8,0">
+            <Border Grid.Column="2" Style="{StaticResource SurfaceCardStyle}" Padding="20" Margin="8,0,8,0">
                 <StackPanel>
                     <TextBlock Text="Utuh" Style="{StaticResource CaptionTextStyle}" />
                     <TextBlock Text="{Binding HealthyObjects}" Style="{StaticResource TitleTextStyle}"
-                               Foreground="{StaticResource EmeraldBrush}" FontWeight="SemiBold" />
+                               Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" />
                 </StackPanel>
             </Border>
-            <Border Grid.Column="3" Background="{StaticResource GlassBrush}" BorderBrush="{StaticResource GlassEdgeBrush}"
-                    BorderThickness="1" CornerRadius="20" Padding="20" Effect="{StaticResource GlassShadowEffect}" Margin="8,0,0,0">
+            <Border Grid.Column="3" Style="{StaticResource SurfaceCardStyle}" Padding="20" Margin="8,0,0,0">
                 <StackPanel>
                     <TextBlock Text="Rusak" Style="{StaticResource CaptionTextStyle}" />
-                    <TextBlock Text="{Binding CorruptObjects}" Style="{StaticResource TitleTextStyle}"
-                               Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding CorruptObjects}" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource TitleTextStyle}">
+                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CorruptObjects}" Value="0">
+                                        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </StackPanel>
             </Border>
         </Grid>
@@ -79,10 +85,12 @@
             <TextBlock Text="{Binding IntegrityStatus}" Style="{StaticResource BaseTextStyle}"
                        Margin="0,8,0,0" FontWeight="SemiBold" />
 
-            <TextBlock Text="Objek yang rusak:" Style="{StaticResource CaptionTextStyle}"
-                       Margin="0,16,0,8" />
-            <ListBox ItemsSource="{Binding CorruptObjectNames}" Height="120"
-                     Visibility="{Binding HasCorruptObjects, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+            <StackPanel Margin="0,16,0,0"
+                        Visibility="{Binding HasCorruptObjects, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <TextBlock Text="Objek yang rusak:" Style="{StaticResource CaptionTextStyle}"
+                           Margin="0,0,0,8" />
+                <ListBox ItemsSource="{Binding CorruptObjectNames}" Height="120" />
+            </StackPanel>
         </StackPanel>
     </Grid>
 </UserControl>

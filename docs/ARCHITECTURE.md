@@ -75,7 +75,7 @@ Recovery Key (32 B, Base32 52 char) ─Argon2id─► KEKr ─┘        │
 | Delay login | in-memory, 0/1/2/4/8/16/30 s (password & recovery) | proteksi UI, bukan proteksi offline |
 | Audit | hash-chain SHA-256 per baris | tamper terdeteksi (`VerifyChain`) |
 | AES-GCM | BCL `AesGcm` (tag 16 B, nonce 12 B acak) | lolos KAT NIST Case 16 |
-| UI | WPF MVVM, CommunityToolkit, tema Obsidian/Emerald | VM testable tanpa dispatcher |
+| UI | WPF MVVM, CommunityToolkit, tema Liquid Glass / iOS Blue | VM testable tanpa dispatcher |
 
 ## Struktur solusi
 
