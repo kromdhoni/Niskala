@@ -12,11 +12,29 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0">
-            <TextBlock Text="Tong Sampah" Style="{StaticResource TitleTextStyle}" Margin="0,0,0,6" />
-            <TextBlock Text="Objek yang dihapus sementara. Pulihkan atau hapus permanen."
-                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
-        </StackPanel>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Tong Sampah" Style="{StaticResource TitleTextStyle}" Margin="0,0,0,6" />
+                <TextBlock Text="Objek yang dihapus sementara. Pulihkan atau hapus permanen."
+                           Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" />
+            </StackPanel>
+
+            <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Height="34" Padding="14,6"
+                    VerticalAlignment="Top" Click="OnBackClick"
+                    ToolTip="Kembali ke Pengaturan › Data &amp; Media">
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowLeft}"
+                          Width="14" Height="14" VerticalAlignment="Center"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="Pengaturan" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
 
         <Grid Grid.Row="1">
             <ScrollViewer VerticalScrollBarVisibility="Auto">

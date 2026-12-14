@@ -37,6 +37,10 @@ public partial class ShellWindow : Window
         // Satu langganan untuk seumur hidup shell: GalleryViewModel dibuat sekali.
         _viewModel.Gallery.ItemSelected += OnGalleryItemSelected;
 
+        // Setelah impor selesai, galeri yang sedang tampil dimuat ulang agar
+        // media baru langsung terlihat tanpa perlu pindah halaman.
+        _viewModel.Import.ImportCompleted += OnImportCompleted;
+
         _viewModel.TouchActivity(_clock.UtcNow);
 
         _timer = new DispatcherTimer(DispatcherPriority.Background)
@@ -73,6 +77,14 @@ public partial class ShellWindow : Window
         _imageViewerWindow = null;
         _videoWindow?.Close();
         _videoWindow = null;
+    }
+
+    private void OnImportCompleted(object? sender, EventArgs e)
+    {
+        if (ContentArea.Content is GalleryView)
+        {
+            _viewModel.Gallery.LoadItems();
+        }
     }
 
     private void OnUserActivity(object sender, MouseEventArgs args)
@@ -133,14 +145,21 @@ public partial class ShellWindow : Window
                 {
                     return;
                 }
-                ContentArea.Content = new ImportView(_viewModel.Import);
+                Wire(new ImportView(_viewModel.Import));
                 break;
             case "Export":
+                if (_viewModel.Export is null)
+                {
+                    return;
+                }
+                Wire(new ExportView(_viewModel.Export));
+                break;
+            case "Backup":
                 if (_viewModel.Backup is null)
                 {
                     return;
                 }
-                ContentArea.Content = new BackupView(_viewModel.Backup);
+                Wire(new BackupView(_viewModel.Backup));
                 break;
             case "Security":
                 if (_viewModel.SecurityCenter is null)
@@ -154,7 +173,7 @@ public partial class ShellWindow : Window
                 {
                     return;
                 }
-                ContentArea.Content = new ChangePasswordView(_viewModel.ChangePasswordViewModel);
+                Wire(new ChangePasswordView(_viewModel.ChangePasswordViewModel));
                 break;
             case "Trash":
                 if (_viewModel.Trash is null)
@@ -162,34 +181,61 @@ public partial class ShellWindow : Window
                     return;
                 }
                 _viewModel.Trash.LoadTrashedItems();
-                ContentArea.Content = new TrashView(_viewModel.Trash);
+                Wire(new TrashView(_viewModel.Trash));
                 break;
             case "Settings":
                 if (_viewModel.Settings is null)
                 {
                     return;
                 }
-                var settings = new SettingsView(_viewModel.Settings);
-                settings.NavigateRequested += Navigate;
-                ContentArea.Content = settings;
+                Wire(new SettingsView(_viewModel.Settings));
                 break;
         }
 
         SetActiveNav(key);
     }
 
+    /// <summary>
+    /// Halaman yang dibuka dari Pengaturan memakai tombol kembali: setiap
+    /// permintaan navigasi dari dalam halaman diteruskan ke shell.
+    /// </summary>
+    private void Wire(FrameworkElement view)
+    {
+        switch (view)
+        {
+            case SettingsView settings:
+                settings.NavigateRequested += Navigate;
+                break;
+            case ImportView import:
+                import.NavigateRequested += Navigate;
+                break;
+            case ExportView export:
+                export.NavigateRequested += Navigate;
+                break;
+            case BackupView backup:
+                backup.NavigateRequested += Navigate;
+                break;
+            case TrashView trash:
+                trash.NavigateRequested += Navigate;
+                break;
+            case ChangePasswordView changePassword:
+                changePassword.NavigateRequested += Navigate;
+                break;
+        }
+
+        ContentArea.Content = view;
+    }
+
     private void SetActiveNav(string key)
     {
+        // Import, Ekspor, Cadangkan & Pulihkan, Tong Sampah, dan Ganti Password
+        // sekarang hidup di dalam Pengaturan: rel menandai Pengaturan sebagai aktif.
         RadioButton? target = key switch
         {
             "Dashboard" => BtnDashboard,
             "Gallery" => BtnGallery,
-            "Import" => BtnImport,
-            "Export" => BtnExport,
             "Security" => BtnSecurity,
-            "ChangePassword" => BtnChangePassword,
-            "Trash" => BtnTrash,
-            "Settings" => BtnSettings,
+            "Settings" or "Import" or "Export" or "Backup" or "Trash" or "ChangePassword" => BtnSettings,
             _ => null,
         };
 
@@ -203,15 +249,7 @@ public partial class ShellWindow : Window
 
     private void OnGalleryClick(object sender, RoutedEventArgs e) => Navigate("Gallery");
 
-    private void OnImportClick(object sender, RoutedEventArgs e) => Navigate("Import");
-
-    private void OnExportClick(object sender, RoutedEventArgs e) => Navigate("Export");
-
     private void OnSecurityClick(object sender, RoutedEventArgs e) => Navigate("Security");
-
-    private void OnTrashClick(object sender, RoutedEventArgs e) => Navigate("Trash");
-
-    private void OnChangePasswordClick(object sender, RoutedEventArgs e) => Navigate("ChangePassword");
 
     private void OnSettingsClick(object sender, RoutedEventArgs e) => Navigate("Settings");
 

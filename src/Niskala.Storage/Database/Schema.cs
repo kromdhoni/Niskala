@@ -23,7 +23,9 @@ internal static class Schema
             chunk_count   INTEGER NOT NULL,
             manifest_hash BLOB NOT NULL,
             object_path   TEXT NOT NULL,
-            is_deleted    INTEGER NOT NULL DEFAULT 0
+            is_deleted    INTEGER NOT NULL DEFAULT 0,
+            folder        TEXT NOT NULL DEFAULT '',
+            is_hidden     INTEGER NOT NULL DEFAULT 0
         );
         """;
 
@@ -32,9 +34,20 @@ internal static class Schema
         ALTER TABLE objects ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0;
         """;
 
+    /// <summary>Migrasi untuk basis data yang dibuat sebelum folder media ada.</summary>
+    public const string AddFolderColumn = """
+        ALTER TABLE objects ADD COLUMN folder TEXT NOT NULL DEFAULT '';
+        """;
+
+    /// <summary>Migrasi untuk basis data yang dibuat sebelum fitur sembunyikan media ada.</summary>
+    public const string AddIsHiddenColumn = """
+        ALTER TABLE objects ADD COLUMN is_hidden INTEGER NOT NULL DEFAULT 0;
+        """;
+
     public const string CreateIndexes = """
         CREATE INDEX IF NOT EXISTS idx_objects_vault_id ON objects(vault_id);
         CREATE INDEX IF NOT EXISTS idx_objects_created_at ON objects(created_at);
+        CREATE INDEX IF NOT EXISTS idx_objects_folder ON objects(folder);
         """;
 
     public const string CategoryTableName = "categories";
@@ -51,10 +64,30 @@ internal static class Schema
 
     public const string InsertDefaultCategories = """
         INSERT OR IGNORE INTO categories (id, name, color_hex, created_at, is_system) VALUES
-        ('photos', 'Foto', '#2ECC9B', $now, 1),
-        ('videos', 'Video', '#10B981', $now, 1),
-        ('documents', 'Dokumen', '#3B82F6', $now, 1),
-        ('archives', 'Arsip', '#6366F1', $now, 1),
-        ('others', 'Lainnya', '#6B7280', $now, 1);
+        ('photos', 'Foto', '#2563EB', $now, 1),
+        ('videos', 'Video', '#7C3AED', $now, 1),
+        ('documents', 'Dokumen', '#475569', $now, 1),
+        ('archives', 'Arsip', '#475569', $now, 1),
+        ('others', 'Lainnya', '#5D6B7C', $now, 1);
+        """;
+
+    /// <summary>
+    /// Folder pengguna di dalam dua kategori utama Media (Foto / Video).
+    /// Folder hanya mengelompokkan objek; berkas objek tetap di objects/.
+    /// </summary>
+    public const string FolderTableName = "folders";
+
+    public const string CreateFolderTable = """
+        CREATE TABLE IF NOT EXISTS folders (
+            id         TEXT PRIMARY KEY,
+            name       TEXT NOT NULL,
+            kind       TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            is_hidden  INTEGER NOT NULL DEFAULT 0
+        );
+        """;
+
+    public const string CreateFolderIndex = """
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_folders_kind_name ON folders(kind, name);
         """;
 }

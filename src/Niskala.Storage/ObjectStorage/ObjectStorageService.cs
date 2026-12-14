@@ -54,7 +54,8 @@ public sealed class ObjectStorageService : IDisposable
         string name,
         string? contentType,
         long sizeBytes,
-        Guid vaultId)
+        Guid vaultId,
+        string? folder = null)
     {
         ArgumentNullException.ThrowIfNull(plaintext);
         ArgumentException.ThrowIfNullOrWhiteSpace(category);
@@ -107,7 +108,10 @@ public sealed class ObjectStorageService : IDisposable
                 DekNonce: dekNonce,
                 ChunkCount: (int)((sizeBytes + ObjectCryptoService.ChunkSize - 1) / ObjectCryptoService.ChunkSize),
                 ManifestHash: manifestHash,
-                ObjectPath: objectPath);
+                ObjectPath: objectPath)
+            {
+                Folder = folder ?? string.Empty,
+            };
 
             _metadataStore.Insert(record);
             return record;
@@ -346,6 +350,59 @@ public sealed class ObjectStorageService : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
         return _metadataStore.RestoreDeleted(objectId);
     }
+
+    /// <summary>
+    /// Sembunyikan objek dari tampilan Media tanpa memindahkannya ke Trash
+    /// dan tanpa menghapus berkasnya.
+    /// </summary>
+    public bool SetObjectHidden(string objectId, bool hidden)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+        return _metadataStore.SetHidden(objectId, hidden);
+    }
+
+    /// <summary>Pindahkan objek ke folder pengguna (kosong = tanpa folder).</summary>
+    public bool MoveObjectToFolder(string objectId, string? folder)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectId);
+        return _metadataStore.SetFolder(objectId, folder);
+    }
+
+    #region Folder pengguna
+
+    /// <summary>Daftar folder pengguna untuk satu kategori utama Media.</summary>
+    public IReadOnlyList<FolderRecord> ListFolders(string? kind = null)
+    {
+        return _metadataStore.ListFolders(kind);
+    }
+
+    /// <summary>
+    /// Buat folder baru di dalam kategori Foto atau Video. Nama folder unik
+    /// per kategori; mengembalikan null bila nama sudah dipakai.
+    /// </summary>
+    public FolderRecord? AddFolder(string name, string kind)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+
+        var folder = new FolderRecord(
+            Guid.NewGuid().ToString("N"),
+            name.Trim(),
+            kind,
+            DateTime.UtcNow,
+            IsHidden: false);
+
+        return _metadataStore.InsertFolder(folder) ? folder : null;
+    }
+
+    /// <summary>Sembunyikan atau tampilkan kembali folder di tampilan Media.</summary>
+    public bool SetFolderHidden(string folderId, bool hidden)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(folderId);
+        return _metadataStore.SetFolderHidden(folderId, hidden);
+    }
+
+    #endregion
 
     /// <summary>
     /// Pemulihan saat startup: hapus berkas sementara (.tmp), berkas objek

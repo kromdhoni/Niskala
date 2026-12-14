@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:icons="clr-namespace:Niskala.Desktop"
         mc:Ignorable="d">
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
@@ -34,6 +35,9 @@
                     <RadioButton x:Name="TabSecurity" GroupName="SettingsNav"
                                  Content="Keamanan" Style="{StaticResource NavItemStyle}"
                                  Click="OnTabSecurityClick" />
+                    <RadioButton x:Name="TabData" GroupName="SettingsNav"
+                                 Content="Data &amp; Media" Style="{StaticResource NavItemStyle}"
+                                 Click="OnTabDataClick" />
                     <RadioButton x:Name="TabStorage" GroupName="SettingsNav"
                                  Content="Penyimpanan" Style="{StaticResource NavItemStyle}"
                                  Click="OnTabStorageClick" />
@@ -110,6 +114,113 @@
                                FontWeight="SemiBold" Margin="0,0,0,8" />
                     <TextBlock Text="Ctrl+L — kunci vault · Ctrl+Shift+L — kunci panik · Ctrl+K — cari media"
                                Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!--  Data & Media  -->
+                <StackPanel x:Name="PanelData" Visibility="Collapsed">
+                    <TextBlock Text="Data &amp; Media" Style="{StaticResource SectionTitleTextStyle}" Margin="0,0,0,6" />
+                    <TextBlock Text="Kelola pemasukan dan pengeluaran media, cadangan menyeluruh, serta pemulihan berkas yang dihapus."
+                               Style="{StaticResource BaseTextStyle}" TextWrapping="Wrap" Margin="0,0,0,18" />
+
+                    <!--  Impor  -->
+                    <Button Style="{StaticResource ActionRowStyle}" Click="OnImportClick" Margin="0,0,0,10"
+                            ToolTip="Salin foto dan video dari komputer ke vault">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11"
+                                    Background="{StaticResource AccentTintBrush}" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Upload}"
+                                      Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="{StaticResource AccentBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="Impor Media" Style="{StaticResource BaseTextStyle}" FontWeight="SemiBold" />
+                                <TextBlock Text="Salin foto dan video dari komputer ke dalam vault terenkripsi."
+                                           Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Path Grid.Column="2" Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ChevronRight}"
+                                  Width="13" Height="13" VerticalAlignment="Center" Stroke="{StaticResource MutedBrush}" />
+                        </Grid>
+                    </Button>
+
+                    <!--  Ekspor  -->
+                    <Button Style="{StaticResource ActionRowStyle}" Click="OnExportClick" Margin="0,0,0,10"
+                            ToolTip="Keluarkan salinan foto dan video ke folder pilihan Anda">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11"
+                                    Background="{StaticResource TileSlateBrush}" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Download}"
+                                      Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="{StaticResource TileSlateIconBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="Ekspor Media" Style="{StaticResource BaseTextStyle}" FontWeight="SemiBold" />
+                                <TextBlock Text="Simpan salinan foto dan video ke folder pilihan Anda (tidak terenkripsi)."
+                                           Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Path Grid.Column="2" Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ChevronRight}"
+                                  Width="13" Height="13" VerticalAlignment="Center" Stroke="{StaticResource MutedBrush}" />
+                        </Grid>
+                    </Button>
+
+                    <!--  Cadangkan & Pulihkan  -->
+                    <Button Style="{StaticResource ActionRowStyle}" Click="OnBackupClick" Margin="0,0,0,10"
+                            ToolTip="Cadangkan seluruh data NISKALA ke satu berkas terenkripsi, atau pulihkan dari cadangan">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11"
+                                    Background="{StaticResource TileAmberBrush}" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ShieldCheck}"
+                                      Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="{StaticResource TileAmberIconBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="Cadangkan &amp; Pulihkan" Style="{StaticResource BaseTextStyle}" FontWeight="SemiBold" />
+                                <TextBlock Text="Cadangkan vault beserta metadata dan log audit ke satu berkas terenkripsi."
+                                           Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Path Grid.Column="2" Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ChevronRight}"
+                                  Width="13" Height="13" VerticalAlignment="Center" Stroke="{StaticResource MutedBrush}" />
+                        </Grid>
+                    </Button>
+
+                    <!--  Tong Sampah  -->
+                    <Button Style="{StaticResource ActionRowStyle}" Click="OnTrashClick"
+                            ToolTip="Pulihkan atau hapus permanen objek yang berada di Tong Sampah">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11"
+                                    Background="{StaticResource TileBlueBrush}" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Trash}"
+                                      Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="{StaticResource TileBlueIconBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="Tong Sampah" Style="{StaticResource BaseTextStyle}" FontWeight="SemiBold" />
+                                <TextBlock Text="Pulihkan objek yang terhapus, atau hapus permanen bila sudah yakin."
+                                           Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Path Grid.Column="2" Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ChevronRight}"
+                                  Width="13" Height="13" VerticalAlignment="Center" Stroke="{StaticResource MutedBrush}" />
+                        </Grid>
+                    </Button>
                 </StackPanel>
 
                 <!--  Penyimpanan  -->

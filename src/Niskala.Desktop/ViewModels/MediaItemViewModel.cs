@@ -14,22 +14,38 @@ public sealed partial class MediaItemViewModel : ObservableObject
         string name,
         string mediaType,
         long sizeBytes,
-        byte[]? thumbnailBytes = null)
+        byte[]? thumbnailBytes = null,
+        string folder = "",
+        bool isHidden = false)
     {
         ObjectId = objectId;
         Name = name;
         MediaType = mediaType;
         SizeBytes = sizeBytes;
         ThumbnailBytes = thumbnailBytes;
+        Folder = folder ?? string.Empty;
+        _isHidden = isHidden;
     }
 
     public string ObjectId { get; }
 
     public string Name { get; }
 
+    /// <summary>Kategori utama media: "Foto" atau "Video".</summary>
     public string MediaType { get; }
 
     public long SizeBytes { get; }
+
+    /// <summary>Nama folder pengguna; kosong berarti belum dikelompokkan.</summary>
+    public string Folder { get; }
+
+    public bool HasFolder => Folder.Length > 0;
+
+    public string FolderDisplay => HasFolder ? Folder : "Tanpa folder";
+
+    /// <summary>Disembunyikan dari tampilan Media tanpa dihapus.</summary>
+    [ObservableProperty]
+    private bool _isHidden;
 
     [ObservableProperty]
     private byte[]? _thumbnailBytes;

@@ -18,20 +18,56 @@
         <!--  Header  -->
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
             <TextBlock Text="Media Saya" Style="{StaticResource TitleTextStyle}" />
-            <TextBlock Text="Koleksi media terenkripsi Anda. Klik item untuk membuka."
-                       Style="{StaticResource BaseTextStyle}" Margin="0,8,0,0" />
+            <TextBlock Text="Koleksi foto dan video terenkripsi Anda. Pilih kategori, kelompokkan ke folder, lalu klik item untuk membukanya."
+                       Style="{StaticResource BaseTextStyle}" Margin="0,8,0,0" TextWrapping="Wrap" />
 
-            <Grid Margin="0,18,0,0">
+            <Grid Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!--  Search: same glass well as the shell search  -->
-                <Border Grid.Column="0" Style="{StaticResource SearchPillStyle}" Width="290" Height="36">
+                <!--  Dua kategori utama: Foto dan Video  -->
+                <Border Grid.Column="0" Background="{StaticResource GlassWellBrush}"
+                        BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
+                        CornerRadius="20" Padding="3" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="TabPhotos" GroupName="MediaKind" IsChecked="True"
+                                     Style="{StaticResource SegmentItemStyle}" Click="OnPhotoKindClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
+                                      Width="15" Height="15" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Foto" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                <Border Background="{StaticResource GlassStrongBrush}" CornerRadius="7"
+                                        Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding PhotoCount}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{StaticResource MutedBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="TabVideos" GroupName="MediaKind"
+                                     Style="{StaticResource SegmentItemStyle}" Click="OnVideoKindClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Video}"
+                                      Width="15" Height="15" VerticalAlignment="Center"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Video" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                <Border Background="{StaticResource GlassStrongBrush}" CornerRadius="7"
+                                        Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding VideoCount}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{StaticResource MutedBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <!--  Pencarian: sumur kaca yang sama dengan pencarian shell  -->
+                <Border Grid.Column="2" Style="{StaticResource SearchPillStyle}" Width="250" Height="36"
+                        VerticalAlignment="Center">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -46,23 +82,17 @@
                     </Grid>
                 </Border>
 
-                <TextBlock Grid.Column="1" Text="Kategori" Style="{StaticResource CaptionTextStyle}"
-                           VerticalAlignment="Center" Margin="14,0,8,0" />
-                <ComboBox Grid.Column="2" x:Name="CategoryFilter" Width="170"
-                          ItemsSource="{Binding Categories}"
-                          SelectionChanged="OnCategoryFilterChanged" />
-
-                <Button Grid.Column="4" Content="Muat Ulang" Style="{StaticResource GhostButtonStyle}"
-                        Click="OnReloadClick" MinWidth="120" Height="36" />
+                <Button Grid.Column="3" Content="Muat Ulang" Style="{StaticResource GhostButtonStyle}"
+                        Click="OnReloadClick" MinWidth="118" Height="36" Margin="10,0,0,0"
+                        VerticalAlignment="Center" ToolTip="Baca ulang daftar media dari vault" />
             </Grid>
 
-            <!--  Redundant with the empty state below: hide the count when the gallery is empty  -->
             <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}"
                        Margin="0,10,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding Items.Count}" Value="0">
+                            <DataTrigger Binding="{Binding IsFolderEmpty}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -71,112 +101,310 @@
             </TextBlock>
         </StackPanel>
 
-        <!--  Grid gallery  -->
+        <!--  Isi: rel folder + grid media  -->
         <Grid Grid.Row="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl x:Name="MediaGrid" ItemsSource="{Binding Items}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border Width="204" Height="228" Margin="7" Cursor="Hand"
-                            MouseLeftButtonUp="OnItemClick">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Background" Value="{StaticResource GlassBrush}" />
-                                <Setter Property="BorderBrush" Value="{StaticResource GlassRimBrush}" />
-                                <Setter Property="BorderThickness" Value="1" />
-                                <Setter Property="CornerRadius" Value="20" />
-                                <Setter Property="Effect" Value="{StaticResource GlassShadowEffect}" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="BorderBrush" Value="{StaticResource AccentSoftBrush}" />
-                                        <Setter Property="Effect" Value="{StaticResource GlassShadowHoverEffect}" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="146" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="216" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-                            <!--  Thumbnail / placeholder  -->
-                            <Border Grid.Row="0" Background="{StaticResource SurfaceAltBrush}"
-                                    CornerRadius="19,19,0,0">
+            <!--  Rel folder  -->
+            <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Padding="8,12"
+                    Margin="0,0,14,0" VerticalAlignment="Top">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Folder" Style="{StaticResource CaptionTextStyle}"
+                               FontWeight="SemiBold" Margin="10,0,0,6" />
+
+                    <ListBox Grid.Row="1" x:Name="FolderList" ItemsSource="{Binding FolderEntries}"
+                             SelectedItem="{Binding SelectedFolderEntry, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" MaxHeight="330">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
                                 <Grid>
-                                    <Image x:Name="Thumbnail" Stretch="UniformToFill"
-                                           Source="{Binding ThumbnailBytes, Converter={StaticResource ByteToImageConverter}}" />
-                                    <Path x:Name="PlaceholderIcon"
-                                          Width="30" Height="30"
-                                          VerticalAlignment="Center" HorizontalAlignment="Center"
-                                          Stroke="{StaticResource MutedBrush}">
-                                        <Path.Style>
-                                            <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
-                                                <Setter Property="Data" Value="{x:Static icons:Icons.Image}" />
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding ThumbnailBytes}" Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Path.Style>
-                                    </Path>
-                                    <!--  Pindahkan ke Trash  -->
-                                    <Button Width="28" Height="28"
-                                            HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Margin="8" Style="{StaticResource IconButtonStyle}"
-                                            Background="{StaticResource GlassStrongBrush}"
-                                            ToolTip="Pindahkan ke Trash"
-                                            MouseLeftButtonUp="OnItemActionClick"
-                                            Command="{Binding DataContext.MoveToTrashCommand,
-                                                     RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}">
-                                        <Path Style="{StaticResource IconStyle}"
-                                              Data="{x:Static icons:Icons.Trash}" Width="14" Height="14"
-                                              Stroke="{StaticResource DangerBrush}" />
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                                        <TextBlock Text="Tersembunyi" FontSize="11"
+                                                   Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0"
+                                                   Visibility="{Binding IsHidden, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="{StaticResource GlassStrongBrush}"
+                                            CornerRadius="7" Padding="6,1" VerticalAlignment="Center" Margin="6,0,0,0">
+                                        <TextBlock Text="{Binding CountDisplay}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource MutedBrush}" />
+                                    </Border>
+                                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0"
+                                            Style="{StaticResource IconButtonStyle}"
+                                            ToolTip="Sembunyikan atau tampilkan folder ini"
+                                            CommandParameter="{Binding}"
+                                            Command="{Binding DataContext.ToggleFolderHiddenCommand,
+                                                      RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            Visibility="{Binding IsSystemEntry, Converter={StaticResource BooleanToCollapsedConverter}}">
+                                        <Path Width="13" Height="13">
+                                            <Path.Style>
+                                                <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
+                                                    <Setter Property="Data" Value="{x:Static icons:Icons.EyeOff}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource MutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                                            <Setter Property="Data" Value="{x:Static icons:Icons.Eye}" />
+                                                            <Setter Property="Stroke" Value="{StaticResource AccentDeepBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
                                     </Button>
                                 </Grid>
-                            </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
-                            <!--  Info  -->
-                            <StackPanel Grid.Row="1" Margin="14,11,14,4">
-                                <TextBlock Text="{Binding Name}" Style="{StaticResource BaseTextStyle}"
-                                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding SizeDisplay}" Style="{StaticResource CaptionTextStyle}"
-                                           Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                    <CheckBox Grid.Row="2" x:Name="ShowHiddenCheck" Content="Tampilkan tersembunyi"
+                              Style="{StaticResource CheckBoxStyle}" Margin="10,10,0,0"
+                              IsChecked="{Binding ShowHidden, Mode=TwoWay}"
+                              ToolTip="Tampilkan file dan folder yang Anda sembunyikan, tanpa mengubah berkasnya" />
+
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <Button Content="Tambah Folder" Style="{StaticResource GhostButtonStyle}"
+                                Click="OnAddFolderClick" Height="34"
+                                HorizontalAlignment="Stretch"
+                                ToolTip="Buat folder baru di kategori yang sedang dibuka"
+                                Visibility="{Binding IsAddingFolder, Converter={StaticResource BooleanToCollapsedConverter}}">
+                            <Button.ContentTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.FolderPlus}"
+                                              Width="14" Height="14" VerticalAlignment="Center"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        <TextBlock Text="{Binding}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </Button.ContentTemplate>
+                        </Button>
+
+                        <StackPanel Visibility="{Binding IsAddingFolder, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBox x:Name="NewFolderBox" Style="{StaticResource InputTextBoxStyle}"
+                                     Text="{Binding NewFolderName, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="34" KeyDown="OnNewFolderKeyDown" />
+                            <TextBlock Text="Tekan Enter atau Simpan untuk membuat folder."
+                                       Style="{StaticResource CaptionTextStyle}" Margin="2,6,0,0" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Simpan" Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding SaveFolderCommand}" Height="32" Padding="14,6" />
+                                <Button Content="Batal" Style="{StaticResource GhostButtonStyle}"
+                                        Command="{Binding CancelAddFolderCommand}" Height="32" Padding="14,6"
+                                        Margin="8,0,0,0" />
                             </StackPanel>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            </ScrollViewer>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-            <!--  Empty state  -->
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,48"
-                        Visibility="{Binding Items.Count, Converter={StaticResource ZeroCountToVisibilityConverter}}">
-                <Border Width="68" Height="68" CornerRadius="23"
-                        Background="{StaticResource AccentTintBrush}" HorizontalAlignment="Center">
-                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
-                          Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Stroke="{StaticResource AccentBrush}" />
+            <!--  Grid media  -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Bilah pindah folder  -->
+                <Border Grid.Row="0" Background="{StaticResource GlassAccentTintBrush}"
+                        BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
+                        CornerRadius="18" Padding="14,10" Margin="0,0,0,12"
+                        Visibility="{Binding IsMoving, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Path Grid.Column="0" Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Folder}"
+                              Width="16" Height="16" VerticalAlignment="Center"
+                              Stroke="{StaticResource AccentDeepBrush}" />
+                        <TextBlock Grid.Column="1" Margin="9,0,10,0" VerticalAlignment="Center"
+                                   Text="{Binding PendingMoveName, StringFormat='Pindahkan &quot;{0}&quot; ke folder:'}"
+                                   Style="{StaticResource BaseTextStyle}" FontWeight="SemiBold" />
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding MoveTargets}" DisplayMemberPath="Name"
+                                  SelectedItem="{Binding MoveTarget, Mode=TwoWay}" Width="200"
+                                  HorizontalAlignment="Left" />
+                        <Button Grid.Column="3" Content="Pindahkan" Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding CommitMoveCommand}" Height="34" Padding="16,6" />
+                        <Button Grid.Column="4" Content="Batal" Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding CancelMoveCommand}" Height="34" Padding="14,6" Margin="8,0,0,0" />
+                    </Grid>
                 </Border>
-                <TextBlock Text="Tidak ada media untuk ditampilkan"
-                           FontSize="15" FontWeight="SemiBold"
-                           Foreground="{StaticResource SlateBrush}"
-                           HorizontalAlignment="Center" Margin="0,14,0,0" />
-                <TextBlock Text="Impor foto atau video, atau ubah filter pencarian."
-                           Style="{StaticResource CaptionTextStyle}"
-                           HorizontalAlignment="Center" Margin="0,5,0,0" />
-            </StackPanel>
+
+                <Grid Grid.Row="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="MediaGrid" ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="196" Height="228" Margin="6" Cursor="Hand"
+                                            MouseLeftButtonUp="OnItemClick">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource GlassRimBrush}" />
+                                                <Setter Property="BorderThickness" Value="1" />
+                                                <Setter Property="CornerRadius" Value="20" />
+                                                <Setter Property="Effect" Value="{StaticResource GlassShadowEffect}" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentSoftBrush}" />
+                                                        <Setter Property="Effect" Value="{StaticResource GlassShadowHoverEffect}" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="140" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <!--  Thumbnail / placeholder  -->
+                                            <Border Grid.Row="0" Background="{StaticResource SurfaceAltBrush}"
+                                                    CornerRadius="19,19,0,0">
+                                                <Grid>
+                                                    <Image x:Name="Thumbnail" Stretch="UniformToFill"
+                                                           Source="{Binding ThumbnailBytes, Converter={StaticResource ByteToImageConverter}}" />
+                                                    <Path x:Name="PlaceholderIcon"
+                                                          Width="30" Height="30"
+                                                          VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                          Stroke="{StaticResource MutedBrush}">
+                                                        <Path.Style>
+                                                            <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
+                                                                <Setter Property="Data" Value="{x:Static icons:Icons.Image}" />
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ThumbnailBytes}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding MediaType}" Value="Video">
+                                                                        <Setter Property="Data" Value="{x:Static icons:Icons.Video}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Path.Style>
+                                                    </Path>
+
+                                                    <!--  Penanda item tersembunyi  -->
+                                                    <Border HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                                            Margin="8" Padding="7,2" CornerRadius="8"
+                                                            Background="{StaticResource GlassStrongBrush}"
+                                                            BorderBrush="{StaticResource GlassHairlineBrush}" BorderThickness="1"
+                                                            Visibility="{Binding IsHidden, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                        <TextBlock Text="Tersembunyi" FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource MutedBrush}" />
+                                                    </Border>
+
+                                                    <!--  Aksi kartu  -->
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                                VerticalAlignment="Top" Margin="8">
+                                                        <Button Width="26" Height="26" Style="{StaticResource IconButtonStyle}"
+                                                                ToolTip="Pindahkan ke folder"
+                                                                MouseLeftButtonUp="OnItemActionClick"
+                                                                Command="{Binding DataContext.BeginMoveCommand,
+                                                                          RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Folder}"
+                                                                  Width="12" Height="12" Stroke="{StaticResource SlateBrush}" />
+                                                        </Button>
+                                                        <Button Width="26" Height="26" Style="{StaticResource IconButtonStyle}"
+                                                                Margin="4,0,0,0"
+                                                                ToolTip="Sembunyikan atau tampilkan item ini"
+                                                                MouseLeftButtonUp="OnItemActionClick"
+                                                                Command="{Binding DataContext.ToggleItemHiddenCommand,
+                                                                          RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Path Width="12" Height="12">
+                                                                <Path.Style>
+                                                                    <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
+                                                                        <Setter Property="Data" Value="{x:Static icons:Icons.EyeOff}" />
+                                                                        <Setter Property="Stroke" Value="{StaticResource SlateBrush}" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                                                                <Setter Property="Data" Value="{x:Static icons:Icons.Eye}" />
+                                                                                <Setter Property="Stroke" Value="{StaticResource AccentDeepBrush}" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Path.Style>
+                                                            </Path>
+                                                        </Button>
+                                                        <Button Width="26" Height="26" Style="{StaticResource IconButtonStyle}"
+                                                                Margin="4,0,0,0" ToolTip="Pindahkan ke Tong Sampah"
+                                                                MouseLeftButtonUp="OnItemActionClick"
+                                                                Command="{Binding DataContext.MoveToTrashCommand,
+                                                                          RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Path Style="{StaticResource IconStyle}"
+                                                                  Data="{x:Static icons:Icons.Trash}" Width="12" Height="12"
+                                                                  Stroke="{StaticResource DangerBrush}" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+
+                                            <!--  Info  -->
+                                            <StackPanel Grid.Row="1" Margin="13,10,13,2">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource BaseTextStyle}"
+                                                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding SizeDisplay}" Style="{StaticResource CaptionTextStyle}"
+                                                           Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Row="2" Text="{Binding FolderDisplay}"
+                                                       Style="{StaticResource CaptionTextStyle}"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       Margin="13,0,13,12" TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!--  Empty state  -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,48"
+                                Visibility="{Binding IsFolderEmpty, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Border Width="68" Height="68" CornerRadius="23"
+                                Background="{StaticResource AccentTintBrush}" HorizontalAlignment="Center">
+                            <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Image}"
+                                  Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Stroke="{StaticResource AccentBrush}" />
+                        </Border>
+                        <TextBlock Text="{Binding EmptyTitle}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{StaticResource SlateBrush}"
+                                   HorizontalAlignment="Center" Margin="0,14,0,0" TextAlignment="Center" />
+                        <TextBlock Text="{Binding EmptyHint}" Style="{StaticResource CaptionTextStyle}"
+                                   HorizontalAlignment="Center" Margin="0,5,0,0" MaxWidth="360"
+                                   TextAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

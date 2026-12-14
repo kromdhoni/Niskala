@@ -612,7 +612,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <!--  Ekspor Data  -->
+                            <!--  Ekspor Media  -->
                             <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource QuickActionStyle}"
                                     Background="{StaticResource TileSlateBrush}" Margin="0,5,5,0"
                                     Click="OnQuickExportClick">
@@ -625,7 +625,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Ekspor Data" FontSize="13" FontWeight="SemiBold"
+                                        <TextBlock Grid.Column="0" Text="Ekspor Media" FontSize="13" FontWeight="SemiBold"
                                                    Foreground="{StaticResource SlateBrush}" TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center" />
                                         <Border Grid.Column="1" Width="24" Height="24" CornerRadius="12"

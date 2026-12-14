@@ -26,6 +26,7 @@ public partial class SettingsView : UserControl
     {
         PanelGeneral.Visibility = Visibility.Collapsed;
         PanelSecurity.Visibility = Visibility.Collapsed;
+        PanelData.Visibility = Visibility.Collapsed;
         PanelStorage.Visibility = Visibility.Collapsed;
         PanelAbout.Visibility = Visibility.Collapsed;
         target.Visibility = Visibility.Visible;
@@ -35,9 +36,23 @@ public partial class SettingsView : UserControl
 
     private void OnTabSecurityClick(object sender, RoutedEventArgs e) => Show(PanelSecurity);
 
+    private void OnTabDataClick(object sender, RoutedEventArgs e) => Show(PanelData);
+
     private void OnTabStorageClick(object sender, RoutedEventArgs e) => Show(PanelStorage);
 
     private void OnTabAboutClick(object sender, RoutedEventArgs e) => Show(PanelAbout);
+
+    private void OnImportClick(object sender, RoutedEventArgs e)
+        => NavigateRequested?.Invoke("Import");
+
+    private void OnExportClick(object sender, RoutedEventArgs e)
+        => NavigateRequested?.Invoke("Export");
+
+    private void OnBackupClick(object sender, RoutedEventArgs e)
+        => NavigateRequested?.Invoke("Backup");
+
+    private void OnTrashClick(object sender, RoutedEventArgs e)
+        => NavigateRequested?.Invoke("Trash");
 
     private void OnChangePasswordClick(object sender, RoutedEventArgs e)
         => NavigateRequested?.Invoke("ChangePassword");

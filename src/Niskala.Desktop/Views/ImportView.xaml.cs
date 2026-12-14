@@ -14,12 +14,17 @@ public partial class ImportView : UserControl
 {
     private readonly ImportViewModel _viewModel;
 
+    public event Action<string>? NavigateRequested;
+
     public ImportView(ImportViewModel viewModel)
     {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = _viewModel;
     }
+
+    private void OnBackClick(object sender, RoutedEventArgs e)
+        => NavigateRequested?.Invoke("Settings");
 
     private void OnDragOver(object sender, DragEventArgs e)
     {

@@ -7,10 +7,30 @@
         mc:Ignorable="d">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20">
-            <TextBlock Text="Cadangan &amp; Pemulihan" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
-            <TextBlock Text="Cadangkan vault ke berkas terenkripsi dan pulihkan dari cadangan."
-                       Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" TextWrapping="Wrap"
-                       MaxWidth="720" HorizontalAlignment="Left" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Cadangkan &amp; Pulihkan" Style="{StaticResource TitleTextStyle}" Margin="0,6,0,4" />
+                    <TextBlock Text="Cadangkan seluruh data NISKALA — vault, nama dan kategori media, folder, serta log audit — ke satu berkas terenkripsi, lalu pulihkan bila diperlukan."
+                               Style="{StaticResource BaseTextStyle}" Margin="0,0,0,22" TextWrapping="Wrap"
+                               MaxWidth="720" HorizontalAlignment="Left" />
+                </StackPanel>
+
+                <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Height="34" Padding="14,6"
+                        VerticalAlignment="Top" Click="OnBackClick"
+                        ToolTip="Kembali ke Pengaturan › Data &amp; Media">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.ArrowLeft}"
+                              Width="14" Height="14" VerticalAlignment="Center"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        <TextBlock Text="Pengaturan" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
 
             <Border Style="{StaticResource SurfaceCardStyle}" Padding="24,22"
                     MaxWidth="620" HorizontalAlignment="Left">

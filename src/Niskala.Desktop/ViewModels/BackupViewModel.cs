@@ -2,13 +2,15 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
+using Niskala.Desktop.Logging;
 using Niskala.Storage.Backup;
 
 namespace Niskala.Desktop.ViewModels;
 
 /// <summary>
-/// ViewModel Backup &amp; Restore: cadangkan vault ke file terenkripsi dan
-/// pulihkan dari cadangan. (PRD §6.9)
+/// ViewModel Cadangkan &amp; Pulihkan: membuat satu berkas cadangan
+/// terenkripsi dari seluruh data aplikasi (vault, metadata, dan log audit),
+/// lalu memulihkannya bila diperlukan. (PRD §6.9)
 /// </summary>
 public sealed partial class BackupViewModel : ObservableObject
 {
@@ -30,12 +32,27 @@ public sealed partial class BackupViewModel : ObservableObject
     [ObservableProperty]
     private string? _backupPassword;
 
+    [ObservableProperty]
+    private bool _isFinished;
+
+    [ObservableProperty]
+    private string? _summaryTitle;
+
+    public bool CanStart => !IsBusy;
+
+    partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanStart));
+
     [RelayCommand]
-    private void Backup()
+    private async Task BackupAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         var saveDialog = new SaveFileDialog
         {
-            Title = "Simpan cadangan vault",
+            Title = "Simpan cadangan data NISKALA",
             Filter = "NISKALA Backup (*.niskbackup)|*.niskbackup|All files (*.*)|*.*",
             FileName = $"Niskala-Backup-{DateTime.UtcNow:yyyyMMdd-HHmmss}.niskbackup",
         };
@@ -47,19 +64,33 @@ public sealed partial class BackupViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(BackupPassword))
         {
-            StatusMessage = "Masukkan password cadangan terlebih dahulu.";
+            StatusMessage = "Masukkan password cadangan terlebih dahulu. Password ini yang membuka berkas cadangan.";
             return;
         }
 
         IsBusy = true;
+        IsFinished = false;
+        SummaryTitle = null;
+        StatusMessage = "Membuat cadangan di latar belakang — Anda tetap bisa memakai aplikasi.";
+
         try
         {
-            _backupService.CreateBackup(saveDialog.FileName, BackupPassword);
-            StatusMessage = $"Cadangan berhasil disimpan: {saveDialog.FileName}";
+            var password = BackupPassword;
+            var path = saveDialog.FileName;
+
+            await Task.Run(() => _backupService.CreateBackup(path, password))
+                .ConfigureAwait(true);
+
+            SummaryTitle = "Cadangan selesai";
+            StatusMessage = $"Cadangan lengkap disimpan ke {path}. Simpan password cadangan — tanpa password itu berkas tidak dapat dipulihkan.";
+            IsFinished = true;
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            SafeLog.LogFailure("Membuat cadangan", error);
+            SummaryTitle = "Cadangan gagal";
             StatusMessage = "Gagal membuat cadangan. Periksa lokasi dan izin folder tujuan, lalu coba lagi.";
+            IsFinished = true;
         }
         finally
         {
@@ -68,8 +99,13 @@ public sealed partial class BackupViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Restore()
+    private async Task RestoreAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         var openDialog = new OpenFileDialog
         {
             Title = "Pilih berkas cadangan NISKALA",
@@ -83,19 +119,33 @@ public sealed partial class BackupViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(BackupPassword))
         {
-            StatusMessage = "Masukkan password cadangan terlebih dahulu.";
+            StatusMessage = "Masukkan password cadangan terlebih dahulu. Password ini yang membuka berkas cadangan.";
             return;
         }
 
         IsBusy = true;
+        IsFinished = false;
+        SummaryTitle = null;
+        StatusMessage = "Memulihkan cadangan di latar belakang — jangan tutup aplikasi sampai selesai.";
+
         try
         {
-            _backupService.RestoreBackup(openDialog.FileName, BackupPassword, _vaultRoot);
-            StatusMessage = "Pemulihan berhasil. Silakan restart aplikasi.";
+            var password = BackupPassword;
+            var path = openDialog.FileName;
+
+            await Task.Run(() => _backupService.RestoreBackup(path, password, _vaultRoot))
+                .ConfigureAwait(true);
+
+            SummaryTitle = "Pemulihan selesai";
+            StatusMessage = "Data aplikasi berhasil dipulihkan. Tutup lalu buka kembali NISKALA agar seluruh data dimuat ulang.";
+            IsFinished = true;
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            StatusMessage = "Gagal memulihkan cadangan. Pastikan file dan password cadangan benar, lalu coba lagi.";
+            SafeLog.LogFailure("Memulihkan cadangan", error);
+            SummaryTitle = "Pemulihan gagal";
+            StatusMessage = "Gagal memulihkan cadangan. Pastikan berkas cadangan dan password benar, lalu coba lagi.";
+            IsFinished = true;
         }
         finally
         {

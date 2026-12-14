@@ -26,11 +26,15 @@ public sealed class VaultDbContext : IDisposable
         using var connection = _factory.CreateConnection();
         connection.Open();
         ExecuteNonQuery(connection, Schema.CreateTable);
-        EnsureIsDeletedColumn(connection);
+        EnsureColumn(connection, Schema.TableName, "is_deleted", Schema.AddIsDeletedColumn);
+        EnsureColumn(connection, Schema.TableName, "folder", Schema.AddFolderColumn);
+        EnsureColumn(connection, Schema.TableName, "is_hidden", Schema.AddIsHiddenColumn);
         ExecuteNonQuery(connection, Schema.CreateIndexes);
         ExecuteNonQuery(connection, Schema.CreateCategoryTable);
         ExecuteNonQuery(connection, Schema.InsertDefaultCategories,
             ("$now", DateTime.UtcNow.ToString("o")));
+        ExecuteNonQuery(connection, Schema.CreateFolderTable);
+        ExecuteNonQuery(connection, Schema.CreateFolderIndex);
         SetWalMode(connection);
     }
 
@@ -50,21 +54,21 @@ public sealed class VaultDbContext : IDisposable
     }
 
     /// <summary>
-    /// Tambah kolom <c>is_deleted</c> pada basis data lama yang dibuat
-    /// sebelum fitur Secure Trash ada (CREATE TABLE IF NOT EXISTS tidak
-    /// mengubah tabel yang sudah ada).
+    /// Tambah kolom yang belum ada pada basis data lama (CREATE TABLE IF NOT
+    /// EXISTS tidak mengubah tabel yang sudah ada). Dipakai untuk migrasi
+    /// kolom Secure Trash, folder media, dan sembunyikan media.
     /// </summary>
-    private static void EnsureIsDeletedColumn(DbConnection connection)
+    private static void EnsureColumn(DbConnection connection, string table, string column, string migrationSql)
     {
         using var check = connection.CreateCommand();
-        check.CommandText = "PRAGMA table_info(objects);";
+        check.CommandText = $"PRAGMA table_info({table});";
 
         var hasColumn = false;
         using (var reader = check.ExecuteReader())
         {
             while (reader.Read())
             {
-                if (string.Equals(reader.GetString(1), "is_deleted", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(reader.GetString(1), column, StringComparison.OrdinalIgnoreCase))
                 {
                     hasColumn = true;
                     break;
@@ -74,7 +78,7 @@ public sealed class VaultDbContext : IDisposable
 
         if (!hasColumn)
         {
-            ExecuteNonQuery(connection, Schema.AddIsDeletedColumn);
+            ExecuteNonQuery(connection, migrationSql);
         }
     }
 

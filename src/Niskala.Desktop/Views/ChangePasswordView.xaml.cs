@@ -1,14 +1,16 @@
+using System.Windows;
 using System.Windows.Controls;
-using Niskala.Desktop.ViewModels;
 
 namespace Niskala.Desktop.Views;
 
 /// <summary>
-/// Layar ganti password vault. Hosted as UserControl inside ShellWindow.
+/// Layar ganti password vault. Dibuka dari Pengaturan › Keamanan.
 /// </summary>
 public partial class ChangePasswordView : UserControl
 {
     private readonly ViewModels.ChangePasswordViewModel _viewModel;
+
+    public event Action<string>? NavigateRequested;
 
     public ChangePasswordView(ViewModels.ChangePasswordViewModel viewModel)
     {
@@ -21,4 +23,7 @@ public partial class ChangePasswordView : UserControl
         NewPasswordBox.PasswordChanged += (_, _) => _viewModel.NewPassword = NewPasswordBox.Password;
         ConfirmPasswordBox.PasswordChanged += (_, _) => _viewModel.ConfirmPassword = ConfirmPasswordBox.Password;
     }
+
+    private void OnBackClick(object sender, RoutedEventArgs e)
+        => NavigateRequested?.Invoke("Settings");
 }

@@ -106,24 +106,6 @@
                                     <TextBlock Text="Media Saya" Margin="12,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="BtnImport" GroupName="MainNav"
-                                         Style="{StaticResource NavItemStyle}" Click="OnImportClick">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Upload}"
-                                          Width="18" Height="18" VerticalAlignment="Center"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                    <TextBlock Text="Impor" Margin="12,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="BtnExport" GroupName="MainNav"
-                                         Style="{StaticResource NavItemStyle}" Click="OnExportClick">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Download}"
-                                          Width="18" Height="18" VerticalAlignment="Center"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                    <TextBlock Text="Ekspor" Margin="12,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
                             <RadioButton x:Name="BtnSecurity" GroupName="MainNav"
                                          Style="{StaticResource NavItemStyle}" Click="OnSecurityClick">
                                 <StackPanel Orientation="Horizontal">
@@ -131,24 +113,6 @@
                                           Width="18" Height="18" VerticalAlignment="Center"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                                     <TextBlock Text="Keamanan" Margin="12,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="BtnChangePassword" GroupName="MainNav"
-                                         Style="{StaticResource NavItemStyle}" Click="OnChangePasswordClick">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Lock}"
-                                          Width="18" Height="18" VerticalAlignment="Center"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                    <TextBlock Text="Ganti Password" Margin="12,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="BtnTrash" GroupName="MainNav"
-                                         Style="{StaticResource NavItemStyle}" Click="OnTrashClick">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Style="{StaticResource IconStyle}" Data="{x:Static icons:Icons.Trash}"
-                                          Width="18" Height="18" VerticalAlignment="Center"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                    <TextBlock Text="Trash" Margin="12,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="BtnSettings" GroupName="MainNav"

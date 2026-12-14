@@ -56,6 +56,22 @@ public static class Icons
     public static Geometry Folder { get; } = Parse(
         "M4.5 6.5 H10 L11.8 8.8 H19.5 V18.5 H4.5 Z");
 
+    public static Geometry FolderPlus { get; } = Parse(
+        "M4.5 6.5 H10 L11.8 8.8 H19.5 V18.5 H4.5 Z M12 14.6 H16 M14 12.6 V16.6");
+
+    public static Geometry Eye { get; } = Parse(
+        "M2.8 12 C5.3 8.2 8.5 6.4 12 6.4 C15.5 6.4 18.7 8.2 21.2 12 "
+        + "C18.7 15.8 15.5 17.6 12 17.6 C8.5 17.6 5.3 15.8 2.8 12 Z "
+        + "M9.4 12 A2.6 2.6 0 1 1 14.6 12 A2.6 2.6 0 1 1 9.4 12 Z");
+
+    public static Geometry EyeOff { get; } = Parse(
+        "M3.4 9.4 C5.7 7.2 8.7 6.4 12 6.4 C15.5 6.4 18.7 8.2 21.2 12 "
+        + "C20.1 13.7 18.8 15.1 17.3 16.1 "
+        + "M6 8.1 C4.9 8.9 3.7 10.2 2.8 12 C5.3 15.8 8.5 17.6 12 17.6 "
+        + "C13.4 17.6 14.8 17.2 16.1 16.5 M4 4 L20 20");
+
+    public static Geometry ArrowLeft { get; } = Parse("M19.5 12 H5 M10.5 6.5 L5 12 L10.5 17.5");
+
     public static Geometry Music { get; } = Parse(
         "M9.5 17.5 V6.5 L18.5 4.7 V15.7 M9.5 9.5 L18.5 7.7 "
         + "M5.1 17.9 A2.1 2.1 0 1 1 9.3 17.9 A2.1 2.1 0 1 1 5.1 17.9 Z "

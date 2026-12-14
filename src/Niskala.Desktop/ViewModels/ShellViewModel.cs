@@ -74,6 +74,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         ChangePasswordViewModel = changePasswordViewModel;
         Trash = new TrashViewModel(storage);
         Import = importViewModel;
+        Export = new ExportViewModel(storage);
         Settings = settingsViewModel;
     }
 
@@ -106,6 +107,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public TrashViewModel Trash { get; }
 
     public ImportViewModel Import { get; }
+
+    public ExportViewModel Export { get; }
 
     public SettingsViewModel Settings { get; }
 
